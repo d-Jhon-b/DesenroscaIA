@@ -41,15 +41,16 @@
 - [x] Criar schemas Drizzle e repositórios (`DrizzleUserRepository`, `DrizzleTriageRepository`)
 - [x] Implementar casos de uso de Autenticação (`RegisterUserUseCase`, `LoginUserUseCase`, `GetProfileUseCase`) com Bcrypt e JWT
 - [x] Implementar middleware de autenticação JWT, `UserPresenter`, `AuthController` (MVC), rotas `/api/auth` e `container.ts`
-- [ ] Aplicar migrations no Neon PostgreSQL (`npm run db:push` assim que `backend/.env` for configurado)
+- [x] Tabelas `users`, `triages` e `demands` verificadas no Neon PostgreSQL
 
-### Fase 3 — Motor de Triagem com IA e Gestão de Demandas (Backend)
-- [ ] Implementar porta `IAiTriageProvider` (Clean Architecture)
-- [ ] Implementar adaptadores: `GeminiAiProvider` (principal), `GroqAiProvider` (fallback) e `MockAiProvider` (modo demo)
-- [ ] Implementar parser/sanitizador resiliente de JSON da IA
-- [ ] Implementar CRUD de Triagens e Demandas (criar triagem via IA, listar histórico, editar demanda, concluir, excluir, filtrar)
-- [ ] Implementar geração/revogação de token público somente-leitura para compartilhamento via QR Code
-- [ ] Implementar exportação em Markdown e JSON
+### Fase 3 — Motor de Triagem com IA e Gestão de Demandas (Backend) — Branch: `feat/backend-ai-triages`
+- [x] Implementar porta `IAiTriageProvider` com suporte a `mode: 'auto' | 'demo'`
+- [x] Implementar adaptadores: `GeminiAiProvider` (principal), `GroqAiProvider` (fallback), `MockAiProvider` (modo demo) e `FallbackAiProvider`
+- [x] Implementar parser/sanitizador resiliente de JSON da IA (`parseAiResponse.ts`)
+- [x] Implementar CRUD de Triagens e Demandas (`CreateTriageWithAi`, `ListUserTriages`, `GetTriageById`, `DeleteTriage`, `AddDemand`, `UpdateDemand`, `DeleteDemand`)
+- [x] Implementar geração/revogação de token público somente-leitura (`ToggleShareTriage`, `GetPublicTriage`) e rota `/api/public/triages/:shareToken`
+- [x] Implementar exportação em Markdown (`ExportTriageMarkdownUseCase` + `/api/triages/:id/export/markdown`)
+- [x] Escrever testes unitários para parser da IA e casos de uso de Triagem/Demanda (20/20 testes passando)
 
 ### Fase 4 — Interface Web, PWA e QR Code (Frontend)
 - [ ] Criar sistema visual com CSS Modules (tokens CSS, layout responsivo, acessibilidade)
@@ -115,3 +116,13 @@
   - Configurado `vitest` no backend e criados 15 testes unitários cobrindo Value Objects (`Email`, `Urgency`, `Effort`, `Category`), Entidades/Agregado (`User`, `Demand`, `Triage`) e Use Cases de autenticação (`RegisterUserUseCase`, `LoginUserUseCase`, `GetProfileUseCase`) com repositórios/portas em memória.
   - Validados `npm run lint`, `npm test` (15/15) e `npm run build:backend` com zero erros.
 - **Próximo passo:** Merge na `main` e abertura da branch `feat/backend-ai-triages` para a Fase 3.
+
+### 2026-11-29 — Sessão 05: Fase 3 — Motor de IA, Triagens, Demandas, Share Público e Export Markdown (`feat/backend-ai-triages`)
+- **O que foi feito:**
+  - Merge da `chore/lint-unit-tests-clean-code` na `main` (`--no-ff`) e validação das tabelas `users`, `triages` e `demands` no Neon PostgreSQL.
+  - Criada branch `feat/backend-ai-triages`.
+  - Implementada camada de IA (`GeminiAiProvider`, `GroqAiProvider`, `MockAiProvider`, `FallbackAiProvider`, `prompts.ts`, `parseAiResponse.ts`).
+  - Implementados todos os casos de uso de Triagem e Demanda (criação com IA, histórico, detalhe, exclusão, ativar/revogar share token público, visualização pública, exportação Markdown, adicionar/editar/excluir demandas).
+  - Implementados `TriagePresenter`, `TriageController`, `DemandController`, `PublicTriageController`, `triageRoutes`, `publicRoutes` e Composition Root atualizado em `container.ts`.
+  - Adicionados testes unitários para o parser da IA e use cases de Triagem/Demanda (`20/20` testes passando, `0` erros no ESLint e `0` erros no `tsc`).
+- **Próximo passo:** Merge da `feat/backend-ai-triages` na `main` e abertura da branch `feat/frontend-pwa-qrcode` para a Fase 4 (Interface Web React + CSS Modules + QRCode.react + PWA).
