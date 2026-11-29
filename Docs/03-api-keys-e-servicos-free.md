@@ -26,7 +26,7 @@ GEMINI_MODEL="gemini-3.8-flash"
 
 # IA Fallback Opcional (Groq API - Free Tier)
 GROQ_API_KEY="gsk_..."
-GROQ_MODEL="llama-3.3-70b-versatile"
+GROQ_MODEL="openai/gpt-oss-20b"
 ```
 
 > **Atenção:** Nunca commite o arquivo `.env` no Git. Apenas o `.env.example` (com valores fictícios) deve ir para o repositório.
