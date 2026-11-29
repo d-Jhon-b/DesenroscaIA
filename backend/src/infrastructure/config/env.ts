@@ -9,7 +9,7 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16).default('dev-only-secret-change-in-production-123456'),
   JWT_EXPIRES_IN: z.string().default('7d'),
   GEMINI_API_KEY: z.string().optional().default(''),
-  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().default('gemini-3.8-flash'),
   GROQ_API_KEY: z.string().optional().default(''),
   GROQ_MODEL: z.string().default('llama-3.3-70b-versatile'),
 });
