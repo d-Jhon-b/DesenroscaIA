@@ -1,0 +1,399 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Download,
+  Plus,
+  QrCode,
+} from 'lucide-react';
+import { AppHeader } from '../components/layout/AppHeader';
+import { ExportModal } from '../components/modals/ExportModal';
+import { ShareQrModal } from '../components/modals/ShareQrModal';
+import { DemandCard } from '../components/triage/DemandCard';
+import { ApiClientError } from '../services/api';
+import { triageService } from '../services/triageService';
+import type {
+  Categoria,
+  Esforco,
+  Triage,
+  Urgencia,
+} from '../types/models';
+import styles from './TriageDetailPage.module.css';
+
+const URGENCY_WEIGHT: Record<Urgencia, number> = {
+  Alta: 3,
+  Média: 2,
+  Baixa: 1,
+};
+
+export function TriageDetailPage() {
+  const { id } = useParams<{ id: string }>();
+
+  const [triage, setTriage] = useState<Triage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [urgencyFilter, setUrgencyFilter] = useState<string>('Todas');
+  const [categoryFilter, setCategoryFilter] = useState<string>('Todas');
+  const [effortFilter, setEffortFilter] = useState<string>('Todos');
+  const [statusFilter, setStatusFilter] = useState<string>('Todas');
+
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [exportData, setExportData] = useState<{
+    filename: string;
+    markdown: string;
+  } | null>(null);
+
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newTitulo, setNewTitulo] = useState('');
+  const [newCategoria, setNewCategoria] = useState<Categoria>('Estudo');
+  const [newUrgencia, setNewUrgencia] = useState<Urgencia>('Média');
+  const [newEsforco, setNewEsforco] = useState<Esforco>('P');
+  const [newProximoPasso, setNewProximoPasso] = useState('');
+  const [newJustificativa, setNewJustificativa] = useState('');
+
+  useEffect(() => {
+    if (!id) return;
+    triageService
+      .getById(id)
+      .then((res) => setTriage(res.triage))
+      .catch((err) =>
+        setError(
+          err instanceof ApiClientError
+            ? err.message
+            : 'Não foi possível carregar os detalhes da triagem.'
+        )
+      )
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  const filteredDemands = useMemo(() => {
+    if (!triage) return [];
+    return [...triage.demands]
+      .filter((d) => urgencyFilter === 'Todas' || d.urgencia === urgencyFilter)
+      .filter((d) => categoryFilter === 'Todas' || d.categoria === categoryFilter)
+      .filter((d) => effortFilter === 'Todos' || d.esforco === effortFilter)
+      .filter((d) => {
+        if (statusFilter === 'Pendentes') return !d.concluida;
+        if (statusFilter === 'Concluídas') return d.concluida;
+        return true;
+      })
+      .sort((a, b) => {
+        if (URGENCY_WEIGHT[b.urgencia] !== URGENCY_WEIGHT[a.urgencia]) {
+          return URGENCY_WEIGHT[b.urgencia] - URGENCY_WEIGHT[a.urgencia];
+        }
+        return a.ordem - b.ordem;
+      });
+  }, [triage, urgencyFilter, categoryFilter, effortFilter, statusFilter]);
+
+  const handleToggleDone = async (demandId: string, concluida: boolean) => {
+    if (!triage) return;
+    const updated = await triageService.updateDemand(triage.id, demandId, {
+      concluida,
+    });
+    setTriage((prev) =>
+      prev
+        ? {
+            ...prev,
+            demands: prev.demands.map((d) => (d.id === demandId ? updated : d)),
+          }
+        : prev
+    );
+  };
+
+  const handleUpdateDemand = async (
+    demandId: string,
+    changes: {
+      titulo: string;
+      categoria: Categoria;
+      urgencia: Urgencia;
+      esforco: Esforco;
+      proximoPasso: string;
+      justificativa: string;
+    }
+  ) => {
+    if (!triage) return;
+    const updated = await triageService.updateDemand(triage.id, demandId, changes);
+    setTriage((prev) =>
+      prev
+        ? {
+            ...prev,
+            demands: prev.demands.map((d) => (d.id === demandId ? updated : d)),
+          }
+        : prev
+    );
+  };
+
+  const handleDeleteDemand = async (demandId: string) => {
+    if (!triage) return;
+    await triageService.deleteDemand(triage.id, demandId);
+    setTriage((prev) =>
+      prev
+        ? {
+            ...prev,
+            demands: prev.demands.filter((d) => d.id !== demandId),
+          }
+        : prev
+    );
+  };
+
+  const handleAddDemand = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!triage) return;
+    const created = await triageService.addDemand(triage.id, {
+      titulo: newTitulo,
+      categoria: newCategoria,
+      urgencia: newUrgencia,
+      esforco: newEsforco,
+      proximoPasso: newProximoPasso,
+      justificativa: newJustificativa || undefined,
+    });
+    setTriage((prev) =>
+      prev ? { ...prev, demands: [...prev.demands, created] } : prev
+    );
+    setNewTitulo('');
+    setNewProximoPasso('');
+    setNewJustificativa('');
+    setShowAddForm(false);
+  };
+
+  const handleToggleShare = async (isPublic: boolean) => {
+    if (!triage) return;
+    const updated = await triageService.toggleShare(triage.id, isPublic);
+    setTriage(updated);
+  };
+
+  const handleOpenExport = async () => {
+    if (!triage) return;
+    const data = await triageService.exportMarkdown(triage.id);
+    setExportData(data);
+  };
+
+  const completedCount = triage
+    ? triage.demands.filter((d) => d.concluida).length
+    : 0;
+
+  return (
+    <>
+      <AppHeader />
+      <main className={styles.container}>
+        <Link to="/" className={styles.backLink}>
+          <ArrowLeft size={16} />
+          Voltar para o dashboard
+        </Link>
+
+        {loading && <p className={styles.emptyState}>Carregando triagem...</p>}
+        {error && <div className={styles.errorBox}>{error}</div>}
+
+        {triage && (
+          <>
+            <section className={styles.headerCard}>
+              <div>
+                <h1 className={styles.title}>{triage.title}</h1>
+                <div className={styles.meta}>
+                  <span>
+                    {completedCount}/{triage.demands.length} concluídas
+                  </span>
+                  <span>•</span>
+                  <span>Provedor: {triage.aiProvider}</span>
+                  {triage.isPublic && (
+                    <>
+                      <span>•</span>
+                      <span>Compartilhamento ativo</span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className={styles.headerActions}>
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  onClick={() => setShowAddForm((prev) => !prev)}
+                >
+                  <Plus size={16} />
+                  Nova demanda
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  onClick={handleOpenExport}
+                >
+                  <Download size={16} />
+                  Exportar
+                </button>
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  onClick={() => setShowShareModal(true)}
+                >
+                  <QrCode size={16} />
+                  QR Code
+                </button>
+              </div>
+            </section>
+
+            {showAddForm && (
+              <section className={styles.addCard}>
+                <form onSubmit={handleAddDemand} className={styles.addForm}>
+                  <input
+                    className={styles.input}
+                    placeholder="Título da demanda"
+                    value={newTitulo}
+                    onChange={(e) => setNewTitulo(e.target.value)}
+                    required
+                  />
+                  <div className={styles.addGrid}>
+                    <select
+                      className={styles.select}
+                      value={newUrgencia}
+                      onChange={(e) => setNewUrgencia(e.target.value as Urgencia)}
+                    >
+                      <option value="Alta">Urgência: Alta</option>
+                      <option value="Média">Urgência: Média</option>
+                      <option value="Baixa">Urgência: Baixa</option>
+                    </select>
+                    <select
+                      className={styles.select}
+                      value={newEsforco}
+                      onChange={(e) => setNewEsforco(e.target.value as Esforco)}
+                    >
+                      <option value="P">Esforço: P (até 1h)</option>
+                      <option value="M">Esforço: M (1h–4h)</option>
+                      <option value="G">Esforço: G (+4h)</option>
+                    </select>
+                    <select
+                      className={styles.select}
+                      value={newCategoria}
+                      onChange={(e) => setNewCategoria(e.target.value as Categoria)}
+                    >
+                      <option value="Estudo">Estudo</option>
+                      <option value="Freela">Freela</option>
+                      <option value="Equipe">Equipe</option>
+                      <option value="Pessoal">Pessoal</option>
+                    </select>
+                  </div>
+                  <input
+                    className={styles.input}
+                    placeholder="Próximo passo concreto"
+                    value={newProximoPasso}
+                    onChange={(e) => setNewProximoPasso(e.target.value)}
+                    required
+                  />
+                  <input
+                    className={styles.input}
+                    placeholder="Justificativa (opcional)"
+                    value={newJustificativa}
+                    onChange={(e) => setNewJustificativa(e.target.value)}
+                  />
+                  <div>
+                    <button type="submit" className={styles.primaryBtn}>
+                      Adicionar demanda
+                    </button>
+                  </div>
+                </form>
+              </section>
+            )}
+
+            <section className={styles.filterBar} aria-label="Filtros de demandas">
+              <div className={styles.filterField}>
+                <label htmlFor="filter-urgency">Urgência</label>
+                <select
+                  id="filter-urgency"
+                  className={styles.select}
+                  value={urgencyFilter}
+                  onChange={(e) => setUrgencyFilter(e.target.value)}
+                >
+                  <option value="Todas">Todas</option>
+                  <option value="Alta">Alta</option>
+                  <option value="Média">Média</option>
+                  <option value="Baixa">Baixa</option>
+                </select>
+              </div>
+
+              <div className={styles.filterField}>
+                <label htmlFor="filter-category">Categoria</label>
+                <select
+                  id="filter-category"
+                  className={styles.select}
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                >
+                  <option value="Todas">Todas</option>
+                  <option value="Estudo">Estudo</option>
+                  <option value="Freela">Freela</option>
+                  <option value="Equipe">Equipe</option>
+                  <option value="Pessoal">Pessoal</option>
+                </select>
+              </div>
+
+              <div className={styles.filterField}>
+                <label htmlFor="filter-effort">Esforço</label>
+                <select
+                  id="filter-effort"
+                  className={styles.select}
+                  value={effortFilter}
+                  onChange={(e) => setEffortFilter(e.target.value)}
+                >
+                  <option value="Todos">Todos</option>
+                  <option value="P">P (até 1h)</option>
+                  <option value="M">M (1h–4h)</option>
+                  <option value="G">G (+4h)</option>
+                </select>
+              </div>
+
+              <div className={styles.filterField}>
+                <label htmlFor="filter-status">Status</label>
+                <select
+                  id="filter-status"
+                  className={styles.select}
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="Todas">Todas</option>
+                  <option value="Pendentes">Pendentes</option>
+                  <option value="Concluídas">Concluídas</option>
+                </select>
+              </div>
+            </section>
+
+            {filteredDemands.length === 0 ? (
+              <p className={styles.emptyState}>
+                Nenhuma demanda corresponde aos filtros selecionados.
+              </p>
+            ) : (
+              <section className={styles.list}>
+                {filteredDemands.map((demand) => (
+                  <DemandCard
+                    key={demand.id}
+                    demand={demand}
+                    onToggleDone={handleToggleDone}
+                    onUpdate={handleUpdateDemand}
+                    onDelete={handleDeleteDemand}
+                  />
+                ))}
+              </section>
+            )}
+          </>
+        )}
+      </main>
+
+      {triage && showShareModal && (
+        <ShareQrModal
+          triage={triage}
+          onToggleShare={handleToggleShare}
+          onClose={() => setShowShareModal(false)}
+        />
+      )}
+
+      {triage && exportData && (
+        <ExportModal
+          triage={triage}
+          markdown={exportData.markdown}
+          filename={exportData.filename}
+          onClose={() => setExportData(null)}
+        />
+      )}
+    </>
+  );
+}

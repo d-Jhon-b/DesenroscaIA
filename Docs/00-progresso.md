@@ -52,14 +52,14 @@
 - [x] Implementar exportação em Markdown (`ExportTriageMarkdownUseCase` + `/api/triages/:id/export/markdown`)
 - [x] Escrever testes unitários para parser da IA e casos de uso de Triagem/Demanda (20/20 testes passando)
 
-### Fase 4 — Interface Web, PWA e QR Code (Frontend)
-- [ ] Criar sistema visual com CSS Modules (tokens CSS, layout responsivo, acessibilidade)
-- [ ] Implementar rotas (`React Router`): Login, Cadastro, Dashboard/Nova Triagem, Detalhe da Triagem, Histórico, Visualização Pública (`/share/:token`)
-- [ ] Implementar formulário de entrada + botão *"Carregar exemplo"* + seletor de modo Demo/IA real
-- [ ] Implementar cards de demanda com edição inline, toggle de conclusão, filtros e ordenação
-- [ ] Implementar modal de Compartilhamento com `QRCode.react` (ativar/revogar link público + copiar link)
-- [ ] Implementar modal/ação de Exportação em Markdown e JSON
-- [ ] Configurar `Vite PWA Plugin` (manifest, ícones, Service Worker e cache offline para consulta)
+### Fase 4 — Interface Web, PWA e QR Code (Frontend) — Branch: `feat/frontend-pwa-qrcode`
+- [x] Criar sistema visual com CSS Modules (tokens CSS, layout responsivo, acessibilidade)
+- [x] Implementar rotas (`React Router`): Login (`/login`), Cadastro (`/register`), Dashboard/Nova Triagem (`/`), Detalhe da Triagem (`/triages/:id`), Visualização Pública (`/share/:shareToken`)
+- [x] Implementar formulário de entrada + botão *"Carregar exemplo"* + seletor de modo Demo/IA real
+- [x] Implementar cards de demanda (`DemandCard`) com edição inline, toggle de conclusão, filtros combinados e ordenação por urgência
+- [x] Implementar modal de Compartilhamento (`ShareQrModal`) com `QRCode.react` (ativar/revogar link público + copiar link)
+- [x] Implementar modal de Exportação (`ExportModal`) em Markdown (`.md`) e JSON (`.json`) com cópia e download
+- [x] Configurar `Vite PWA Plugin` (`registerSW`, manifest, Service Worker, banner offline e `offlineCache.ts` para consulta sem internet)
 
 ### Fase 5 — Testes, Validação e Diário de IA
 - [ ] Testes unitários da camada de Domínio e Use Cases (backend)
@@ -126,3 +126,12 @@
   - Implementados `TriagePresenter`, `TriageController`, `DemandController`, `PublicTriageController`, `triageRoutes`, `publicRoutes` e Composition Root atualizado em `container.ts`.
   - Adicionados testes unitários para o parser da IA e use cases de Triagem/Demanda (`20/20` testes passando, `0` erros no ESLint e `0` erros no `tsc`).
 - **Próximo passo:** Merge da `feat/backend-ai-triages` na `main` e abertura da branch `feat/frontend-pwa-qrcode` para a Fase 4 (Interface Web React + CSS Modules + QRCode.react + PWA).
+
+### 2026-11-29 — Sessão 06: Fase 4 — Interface Web React, CSS Modules, QRCode.react e PWA (`feat/frontend-pwa-qrcode`)
+- **O que foi feito:**
+  - Merge da `feat/backend-ai-triages` na `main` (`--no-ff`) e criação da branch `feat/frontend-pwa-qrcode`.
+  - Implementados serviços HTTP (`api.ts`, `authService.ts`, `triageService.ts`), cache offline (`offlineCache.ts`), `AuthContext` + `useAuth` e `useOnlineStatus`.
+  - Implementados componentes modulares com CSS Modules: `AppHeader` (com indicador offline), `ProtectedRoute`, `DemandCard` (edição inline, toggle de conclusão, exclusão e modo somente-leitura), `ShareQrModal` (`QRCodeSVG` via `qrcode.react` + ativar/revogar/copiar link) e `ExportModal` (Markdown `.md` e JSON `.json`).
+  - Implementadas todas as telas: `LoginPage`, `RegisterPage`, `DashboardPage` (formulário de triagem + botão exemplo + modo Demo/IA + histórico), `TriageDetailPage` (filtros combinados + adicionar demanda + QR Code + Exportar) e `PublicSharePage` (`/share/:shareToken`).
+  - Registrado Service Worker PWA (`virtual:pwa-register`) e validados `npm run lint` (0 erros, 0 warnings), `npm run typecheck`, `npm test` (20/20) e `npm run build:frontend` (PWA `sw.js` gerado).
+- **Próximo passo:** Merge da `feat/frontend-pwa-qrcode` na `main` e testes ponta a ponta rodando backend + frontend localmente (Fase 5).
