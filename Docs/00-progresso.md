@@ -12,10 +12,11 @@
 
 | Arquivo | Descrição | Status |
 | :--- | :--- | :--- |
-| [00-progresso.md](./00-progresso.md) | Roadmap, checklist de entregas e log contínuo de progresso | Em andamento |
-| [01-requisitos.md](./01-requisitos.md) | Requisitos Funcionais (RF), Não Funcionais (RNF) e Regras de Negócio (RN) | Concluído (v1) |
-| [02-arquitetura.md](./02-arquitetura.md) | Arquitetura Backend (DDD + Clean Arch + MVC), Banco (Drizzle) e Frontend | Concluído (v1) |
-| [03-api-keys-e-servicos-free.md](./03-api-keys-e-servicos-free.md) | Passo a passo para obter API Keys e serviços 100% gratuitos | Concluído (v1) |
+| [00-progresso.md](./00-progresso.md) | Roadmap, checklist de entregas e log contínuo de progresso | Concluído (v1) |
+| [01-requisitos.md](./01-requisitos.md) | Requisitos Funcionais (RF), Não Funcionais (RNF) e Regras de Negócio (RN) | Concluído (v1.1) |
+| [02-arquitetura.md](./02-arquitetura.md) | Arquitetura Backend (DDD + Clean Arch + MVC), Banco (Drizzle) e Frontend | Concluído (v1.1) |
+| [03-api-keys-e-servicos-free.md](./03-api-keys-e-servicos-free.md) | Passo a passo para obter API Keys e serviços 100% gratuitos | Concluído (v1.1) |
+| [04-diario-de-ia.md](./04-diario-de-ia.md) | Diário de IA (melhor prompt, erros reais, correções e aprendizados) | Concluído (v1) |
 
 ---
 
@@ -61,11 +62,12 @@
 - [x] Implementar modal de Exportação (`ExportModal`) em Markdown (`.md`) e JSON (`.json`) com cópia e download
 - [x] Configurar `Vite PWA Plugin` (`registerSW`, manifest, Service Worker, banner offline e `offlineCache.ts` para consulta sem internet)
 
-### Fase 5 — Testes, Validação e Diário de IA
-- [ ] Testes unitários da camada de Domínio e Use Cases (backend)
-- [ ] Validação do fluxo ponta a ponta (cadastro → triagem IA → edição → compartilhamento QR Code → exportação Markdown → modo offline PWA)
-- [ ] Verificação de segurança (chaves fora do Git, isolamento entre contas)
-- [ ] Consolidação do Diário de IA (seção de aprendizados para entrega final)
+### Fase 5 — Testes, Validação e Diário de IA — Branch: `docs/phase-5-final-docs-and-ai-diary`
+- [x] Testes unitários da camada de Domínio, Application e AI Parser (24/24 passando com Vitest)
+- [x] Validação do fluxo ponta a ponta com Gemini (`gemini-3.8-flash`) e Groq (`openai/gpt-oss-20b`) + Neon PostgreSQL
+- [x] Verificação de segurança (`.env` fora do Git, isolamento entre contas via JWT)
+- [x] Consolidação do Diário de IA (`Docs/04-diario-de-ia.md`) e atualização final de `Docs/01-requisitos.md` e `Docs/02-arquitetura.md`
+- [x] Push final da `main` para o GitHub (`origin/main`)
 
 ---
 
@@ -152,3 +154,10 @@
   - Prompt da IA evoluído para calibrar a profundidade do campo `detalhes`: `TRABALHO` e `DIA A DIA` diretos/enxutos; `EVENTO` e `SERVIÇO` ricos/completos (receitas, ingredientes, preparo, roteiros, escopo); `OUTROS` adaptativo.
   - Adicionado seletor visual de chips de contexto no `DashboardPage`, badge de contexto no histórico/detalhe/página pública e seção expansível **"Ver detalhes"** (com edição inline) no `DemandCard` + suporte no export Markdown.
   - Atualizados testes unitários (24/24 passando).
+
+### 2026-11-29 — Sessão 09: Fechamento da Fase 5 — Documentação Final, Diário de IA e Push (`docs/phase-5-final-docs-and-ai-diary`)
+- **O que foi feito:**
+  - Merge da `feat/triage-context-adaptive-details` na `main` (`--no-ff`).
+  - Atualizados `Docs/01-requisitos.md` e `Docs/02-arquitetura.md` com `TriageContext`, `caveats` (Ressalvas), `detalhes` adaptativos e os modelos ativos (`gemini-3.8-flash` / `openai/gpt-oss-20b`).
+  - Criado `Docs/04-diario-de-ia.md` com os aprendizados reais do desenvolvimento pronto para entrega/PDF.
+  - Executada auditoria final: `npm run lint` (0 erros/warnings), `npm run typecheck` (0 erros), `npm test` (24/24), verificação de `.env` fora do Git e `git push origin main`.

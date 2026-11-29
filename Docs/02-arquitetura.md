@@ -155,6 +155,8 @@ erDiagram
         uuid user_id FK
         varchar title
         text raw_input
+        text caveats "nullable"
+        varchar context_type "TRABALHO | DIA A DIA | SERVIÇO | EVENTO | OUTROS"
         varchar ai_provider
         varchar share_token UK "nullable"
         boolean is_public
@@ -172,6 +174,7 @@ erDiagram
         varchar esforco "P | M | G"
         text proximo_passo
         text justificativa
+        text detalhes "nullable"
         boolean concluida
         integer ordem
         timestamp created_at
