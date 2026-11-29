@@ -2,6 +2,8 @@ import type { CategoryValue } from '../../domain/value-objects/Category';
 import type { EffortValue } from '../../domain/value-objects/Effort';
 import type { UrgencyValue } from '../../domain/value-objects/Urgency';
 
+export type AiTriageMode = 'auto' | 'demo';
+
 export interface AiDemandResult {
   titulo: string;
   descricaoOriginal: string;
@@ -19,5 +21,5 @@ export interface AiTriageResult {
 
 export interface IAiTriageProvider {
   readonly name: string;
-  triage(rawText: string): Promise<AiTriageResult>;
+  triage(rawText: string, mode?: AiTriageMode): Promise<AiTriageResult>;
 }

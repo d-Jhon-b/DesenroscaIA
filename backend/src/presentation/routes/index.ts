@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { env } from '../../infrastructure/config/env';
 import type { AppContainer } from '../../main/container';
 import { createAuthRoutes } from './authRoutes';
+import { createPublicRoutes } from './publicRoutes';
+import { createTriageRoutes } from './triageRoutes';
 
 export function createApiRouter(container: AppContainer): Router {
   const apiRouter = Router();
@@ -25,6 +27,20 @@ export function createApiRouter(container: AppContainer): Router {
       container.controllers.authController,
       container.middlewares.authMiddleware
     )
+  );
+
+  apiRouter.use(
+    '/triages',
+    createTriageRoutes(
+      container.controllers.triageController,
+      container.controllers.demandController,
+      container.middlewares.authMiddleware
+    )
+  );
+
+  apiRouter.use(
+    '/public',
+    createPublicRoutes(container.controllers.publicTriageController)
   );
 
   return apiRouter;
