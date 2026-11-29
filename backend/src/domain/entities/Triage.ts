@@ -1,4 +1,4 @@
-import { Demand } from './Demand';
+import type { Demand } from './Demand';
 import { ValidationDomainError } from '../errors/DomainError';
 
 export interface TriageProps {
