@@ -1,0 +1,146 @@
+import type { NextFunction, Response } from 'express';
+import { z } from 'zod';
+import type { CreateTriageWithAiUseCase } from '../../application/use-cases/triage/CreateTriageWithAiUseCase';
+import type { DeleteTriageUseCase } from '../../application/use-cases/triage/DeleteTriageUseCase';
+import type { ExportTriageMarkdownUseCase } from '../../application/use-cases/triage/ExportTriageMarkdownUseCase';
+import type { GetTriageByIdUseCase } from '../../application/use-cases/triage/GetTriageByIdUseCase';
+import type { ListUserTriagesUseCase } from '../../application/use-cases/triage/ListUserTriagesUseCase';
+import type { ToggleShareTriageUseCase } from '../../application/use-cases/triage/ToggleShareTriageUseCase';
+import { UnauthorizedDomainError } from '../../domain/errors/DomainError';
+import type { AuthenticatedRequest } from '../middlewares/authMiddleware';
+import { TriagePresenter } from '../presenters/TriagePresenter';
+
+const createTriageSchema = z.object({
+  title: z.string().trim().max(160).optional(),
+  rawInput: z
+    .string()
+    .trim()
+    .min(10, 'Informe pelo menos 10 caracteres para realizar a triagem.')
+    .max(6000, 'O texto excede o limite de 6.000 caracteres.'),
+  mode: z.enum(['auto', 'demo']).optional().default('auto'),
+});
+
+const toggleShareSchema = z.object({
+  isPublic: z.boolean(),
+});
+
+export class TriageController {
+  constructor(
+    private readonly createTriageWithAiUseCase: CreateTriageWithAiUseCase,
+    private readonly listUserTriagesUseCase: ListUserTriagesUseCase,
+    private readonly getTriageByIdUseCase: GetTriageByIdUseCase,
+    private readonly deleteTriageUseCase: DeleteTriageUseCase,
+    private readonly toggleShareTriageUseCase: ToggleShareTriageUseCase,
+    private readonly exportTriageMarkdownUseCase: ExportTriageMarkdownUseCase
+  ) {}
+
+  private requireUserId(req: AuthenticatedRequest): string {
+    if (!req.user) {
+      throw new UnauthorizedDomainError('Usuário não autenticado.');
+    }
+    return req.user.id;
+  }
+
+  public create = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = this.requireUserId(req);
+      const payload = createTriageSchema.parse(req.body);
+      const triage = await this.createTriageWithAiUseCase.execute({
+        userId,
+        title: payload.title,
+        rawInput: payload.rawInput,
+        mode: payload.mode,
+      });
+      res.status(201).json({ triage: TriagePresenter.toHTTP(triage) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public list = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = this.requireUserId(req);
+      const summaries = await this.listUserTriagesUseCase.execute(userId);
+      res.status(200).json({
+        triages: summaries.map((item) => TriagePresenter.toSummaryHTTP(item)),
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public getById = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = this.requireUserId(req);
+      const triage = await this.getTriageByIdUseCase.execute(
+        String(req.params.id),
+        userId
+      );
+      res.status(200).json({ triage: TriagePresenter.toHTTP(triage) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public delete = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = this.requireUserId(req);
+      await this.deleteTriageUseCase.execute(String(req.params.id), userId);
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public toggleShare = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = this.requireUserId(req);
+      const payload = toggleShareSchema.parse(req.body);
+      const triage = await this.toggleShareTriageUseCase.execute({
+        triageId: String(req.params.id),
+        userId,
+        isPublic: payload.isPublic,
+      });
+      res.status(200).json({ triage: TriagePresenter.toHTTP(triage) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public exportMarkdown = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = this.requireUserId(req);
+      const result = await this.exportTriageMarkdownUseCase.execute(
+        String(req.params.id),
+        userId
+      );
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+}
