@@ -2,11 +2,13 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './infrastructure/config/env';
-import { apiRouter } from './presentation/routes';
+import { createContainer } from './main/container';
+import { createApiRouter } from './presentation/routes';
 import { errorHandler } from './presentation/middlewares/errorHandler';
 
 export function createApp() {
   const app = express();
+  const container = createContainer();
 
   app.use(helmet());
   app.use(
@@ -17,7 +19,7 @@ export function createApp() {
   );
   app.use(express.json({ limit: '1mb' }));
 
-  app.use('/api', apiRouter);
+  app.use('/api', createApiRouter(container));
 
   app.use((_req, res) => {
     res.status(404).json({
