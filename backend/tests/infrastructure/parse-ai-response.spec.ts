@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ValidationDomainError } from '../../src/domain/errors/DomainError';
 import { parseAiTriageResponse } from '../../src/infrastructure/ai/parseAiResponse';
+import { buildTriageUserMessage } from '../../src/infrastructure/ai/prompts';
 
 describe('parseAiTriageResponse', () => {
   it('strips markdown json fences and normalizes unaccented domain fields', () => {
@@ -51,5 +52,13 @@ describe('parseAiTriageResponse', () => {
     expect(() => parseAiTriageResponse('{ "demandas": [] }')).toThrow(
       ValidationDomainError
     );
+  });
+
+  it('builds structured prompt message with caveats when provided', () => {
+    expect(buildTriageUserMessage('Lista de bolos')).toBe('Lista de bolos');
+    const withCaveats = buildTriageUserMessage('Lista de bolos', 'Sem lactose');
+    expect(withCaveats).toContain('RESSALVAS / PONTOS DE IMPORTÂNCIA');
+    expect(withCaveats).toContain('Sem lactose');
+    expect(withCaveats).toContain('Lista de bolos');
   });
 });

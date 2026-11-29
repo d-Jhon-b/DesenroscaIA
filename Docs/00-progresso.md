@@ -135,3 +135,12 @@
   - Implementadas todas as telas: `LoginPage`, `RegisterPage`, `DashboardPage` (formulário de triagem + botão exemplo + modo Demo/IA + histórico), `TriageDetailPage` (filtros combinados + adicionar demanda + QR Code + Exportar) e `PublicSharePage` (`/share/:shareToken`).
   - Registrado Service Worker PWA (`virtual:pwa-register`) e validados `npm run lint` (0 erros, 0 warnings), `npm run typecheck`, `npm test` (20/20) e `npm run build:frontend` (PWA `sw.js` gerado).
 - **Próximo passo:** Merge da `feat/frontend-pwa-qrcode` na `main` e testes ponta a ponta rodando backend + frontend localmente (Fase 5).
+
+### 2026-11-29 — Sessão 07: Evolução de Produto — Ressalvas & Priorização Abstrata (`feat/triage-caveats-abstract-prioritization`)
+- **Motivação (teste real):** Ao enviar uma lista abstrata de 7 sugestões de bolos sem prazos explícitos, o prompt anterior classificou todos os itens como `Urgência: Baixa`.
+- **O que foi feito:**
+  - Atualizado modelo Gemini para `gemini-3.8-flash` (branch `fix/update-gemini-model` integrada na `main`) e adicionado `npm run dev` unificado com `concurrently`.
+  - Adicionada coluna `caveats` (nullable) na tabela `triages` (Neon PostgreSQL + Drizzle `schema.ts`) e limite de entrada ampliado para 15.000 caracteres.
+  - Evoluído o `TRIAGE_SYSTEM_PROMPT` para lidar com entradas abstratas (demandas, sugestões, receitas, ideias) com precedência clara: (1) Ressalvas do usuário → (2) Prazos/bloqueios explícitos → (3) Semelhança estrutural, convergência e sinergia entre opções (nunca marcando tudo como `Baixa`).
+  - Adicionado bloco de **Ressalvas / Pontos de importância (opcional)** no `DashboardPage`, exibição destacada no `TriageDetailPage` e `PublicSharePage`, e inclusão no export Markdown.
+  - Adicionados novos testes unitários (22/22 passando).
