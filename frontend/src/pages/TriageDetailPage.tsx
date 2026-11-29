@@ -110,6 +110,7 @@ export function TriageDetailPage() {
       esforco: Esforco;
       proximoPasso: string;
       justificativa: string;
+      detalhes: string | null;
     }
   ) => {
     if (!triage) return;
@@ -191,6 +192,8 @@ export function TriageDetailPage() {
               <div>
                 <h1 className={styles.title}>{triage.title}</h1>
                 <div className={styles.meta}>
+                  <span>Contexto: {triage.contextType}</span>
+                  <span>•</span>
                   <span>
                     {completedCount}/{triage.demands.length} concluídas
                   </span>

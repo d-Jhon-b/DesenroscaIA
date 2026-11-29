@@ -12,8 +12,21 @@ import {
 import { AppHeader } from '../components/layout/AppHeader';
 import { ApiClientError } from '../services/api';
 import { triageService } from '../services/triageService';
-import type { AiTriageMode, TriageSummary } from '../types/models';
+import type {
+  AiTriageMode,
+  TriageContextOption,
+  TriageSummary,
+} from '../types/models';
 import styles from './DashboardPage.module.css';
+
+const CONTEXT_OPTIONS: Array<{ value: TriageContextOption; label: string }> = [
+  { value: 'AUTO', label: 'Automático (IA infere)' },
+  { value: 'TRABALHO', label: 'Trabalho' },
+  { value: 'DIA A DIA', label: 'Dia a Dia' },
+  { value: 'SERVIÇO', label: 'Serviço' },
+  { value: 'EVENTO', label: 'Evento' },
+  { value: 'OUTROS', label: 'Outros' },
+];
 
 const EXAMPLE_INPUT =
   'Cliente pediu ajuste no botão de checkout que tá quebrando no mobile antes da apresentação de amanhã 10h. Também preciso revisar os slides do seminário de sexta e responder o João sobre a divisão das tarefas do grupo. Ah, e lembrar de organizar minhas pastas do semestre quando sobrar tempo.';
@@ -24,6 +37,7 @@ export function DashboardPage() {
   const [title, setTitle] = useState('');
   const [rawInput, setRawInput] = useState('');
   const [caveats, setCaveats] = useState('');
+  const [contextType, setContextType] = useState<TriageContextOption>('AUTO');
   const [mode, setMode] = useState<AiTriageMode>('auto');
   const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -62,6 +76,7 @@ export function DashboardPage() {
         title: title.trim() || undefined,
         rawInput,
         caveats: caveats.trim() || undefined,
+        contextType,
         mode,
       });
       navigate(`/triages/${created.id}`);
@@ -123,6 +138,30 @@ export function DashboardPage() {
             </div>
 
             <div className={styles.field}>
+              <label>Tipo / Contexto da anotação</label>
+              <div className={styles.contextChips} role="radiogroup" aria-label="Tipo de anotação">
+                {CONTEXT_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={contextType === option.value}
+                    className={`${styles.contextChip} ${
+                      contextType === option.value ? styles.contextChipActive : ''
+                    }`}
+                    onClick={() => setContextType(option.value)}
+                    disabled={creating}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <span className={styles.fieldHint}>
+                Trabalho e Dia a Dia geram cards diretos; Evento e Serviço preservam instruções completas (receitas, roteiros, escopo) nos detalhes do card.
+              </span>
+            </div>
+
+            <div className={styles.field}>
               <label htmlFor="triage-raw">Texto livre (demandas, sugestões, ideias ou opções)</label>
               <textarea
                 id="triage-raw"
@@ -140,7 +179,9 @@ export function DashboardPage() {
             </div>
 
             <div className={styles.field}>
-              <label htmlFor="triage-caveats">Ressalvas / Pontos de importância (opcional)</label>
+              <label htmlFor="triage-caveats">
+                Ressalvas e direcionamento adicional (opcional)
+              </label>
               <textarea
                 id="triage-caveats"
                 className={`${styles.input} ${styles.caveatsTextarea}`}
@@ -226,6 +267,7 @@ export function DashboardPage() {
                       <h3 className={styles.historyTitle}>{item.title}</h3>
                     </div>
                     <div className={styles.historyMeta}>
+                      <span className={styles.pill}>{item.contextType}</span>
                       <span className={styles.pill}>
                         {item.completedDemands}/{item.totalDemands} concluídas
                       </span>

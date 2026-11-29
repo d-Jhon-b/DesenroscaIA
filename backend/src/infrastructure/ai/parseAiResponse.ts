@@ -3,6 +3,10 @@ import type { AiDemandResult } from '../../application/ports/IAiTriageProvider';
 import { ValidationDomainError } from '../../domain/errors/DomainError';
 import { Category } from '../../domain/value-objects/Category';
 import { Effort } from '../../domain/value-objects/Effort';
+import {
+  TriageContext,
+  type TriageContextValue,
+} from '../../domain/value-objects/TriageContext';
 import { Urgency } from '../../domain/value-objects/Urgency';
 
 const rawDemandSchema = z.object({
@@ -13,11 +17,18 @@ const rawDemandSchema = z.object({
   esforco: z.string().optional().default('M'),
   proximoPasso: z.string().min(1),
   justificativa: z.string().optional().default('Prioridade definida na triagem.'),
+  detalhes: z.string().nullable().optional().default(null),
 });
 
 const rawResponseSchema = z.object({
+  contextoInferido: z.string().optional(),
   demandas: z.array(rawDemandSchema).min(1),
 });
+
+export interface ParsedAiTriage {
+  contextType: TriageContextValue | null;
+  demandas: AiDemandResult[];
+}
 
 function extractJsonPayload(rawText: string): string {
   const withoutFences = rawText
@@ -36,7 +47,7 @@ function extractJsonPayload(rawText: string): string {
   return withoutFences.slice(firstBrace, lastBrace + 1);
 }
 
-export function parseAiTriageResponse(rawText: string): AiDemandResult[] {
+export function parseAiTriageResponse(rawText: string): ParsedAiTriage {
   const jsonString = extractJsonPayload(rawText);
 
   let parsedJson: unknown;
@@ -51,8 +62,13 @@ export function parseAiTriageResponse(rawText: string): AiDemandResult[] {
     throw new ValidationDomainError('A resposta da IA não seguiu o formato esperado de demandas.');
   }
 
-  return validated.data.demandas.map((item) => {
+  const contextType = validated.data.contextoInferido
+    ? TriageContext.create(validated.data.contextoInferido).toString()
+    : null;
+
+  const demandas = validated.data.demandas.map((item) => {
     const titulo = item.titulo.trim().slice(0, 120);
+    const detalhes = item.detalhes ? item.detalhes.trim() || null : null;
     return {
       titulo,
       descricaoOriginal: item.descricaoOriginal.trim() || titulo,
@@ -61,6 +77,9 @@ export function parseAiTriageResponse(rawText: string): AiDemandResult[] {
       esforco: Effort.create(item.esforco).toString(),
       proximoPasso: item.proximoPasso.trim(),
       justificativa: item.justificativa.trim() || 'Prioridade definida na triagem.',
+      detalhes,
     };
   });
+
+  return { contextType, demandas };
 }

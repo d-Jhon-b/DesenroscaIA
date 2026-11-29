@@ -71,6 +71,39 @@
   color: var(--color-text-muted);
 }
 
+.contextChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.contextChip {
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.contextChip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.contextChipActive {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.contextChipActive:hover {
+  color: #ffffff;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;

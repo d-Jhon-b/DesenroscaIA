@@ -1,6 +1,13 @@
 export type Urgencia = 'Alta' | 'Média' | 'Baixa';
 export type Esforco = 'P' | 'M' | 'G';
 export type Categoria = 'Estudo' | 'Freela' | 'Equipe' | 'Pessoal';
+export type TriageContextType =
+  | 'TRABALHO'
+  | 'DIA A DIA'
+  | 'SERVIÇO'
+  | 'EVENTO'
+  | 'OUTROS';
+export type TriageContextOption = 'AUTO' | TriageContextType;
 export type AiTriageMode = 'auto' | 'demo';
 
 export interface User {
@@ -20,6 +27,7 @@ export interface Demand {
   esforco: Esforco;
   proximoPasso: string;
   justificativa: string;
+  detalhes: string | null;
   concluida: boolean;
   ordem: number;
   createdAt: string;
@@ -32,6 +40,7 @@ export interface Triage {
   title: string;
   rawInput: string;
   caveats: string | null;
+  contextType: TriageContextType;
   aiProvider: string;
   shareToken: string | null;
   isPublic: boolean;
@@ -44,6 +53,7 @@ export interface TriageSummary {
   id: string;
   title: string;
   caveats: string | null;
+  contextType: TriageContextType;
   aiProvider: string;
   isPublic: boolean;
   shareToken: string | null;
@@ -61,6 +71,7 @@ export interface PublicDemand {
   esforco: Esforco;
   proximoPasso: string;
   justificativa: string;
+  detalhes: string | null;
   concluida: boolean;
   ordem: number;
 }
@@ -68,6 +79,7 @@ export interface PublicDemand {
 export interface PublicTriage {
   title: string;
   caveats: string | null;
+  contextType: TriageContextType;
   aiProvider: string;
   demands: PublicDemand[];
   createdAt: string;

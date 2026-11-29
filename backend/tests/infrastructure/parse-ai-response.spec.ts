@@ -7,6 +7,7 @@ describe('parseAiTriageResponse', () => {
   it('strips markdown json fences and normalizes unaccented domain fields', () => {
     const raw = `\`\`\`json
     {
+      "contextoInferido": "evento",
       "demandas": [
         {
           "titulo": "Ajustar checkout mobile",
@@ -15,7 +16,8 @@ describe('parseAiTriageResponse', () => {
           "urgencia": "alta",
           "esforco": "p",
           "proximoPasso": "Abrir DevTools em 375px e inspecionar o CSS",
-          "justificativa": "Apresentacao amanha as 10h"
+          "justificativa": "Apresentacao amanha as 10h",
+          "detalhes": "Passo 1: abrir DevTools\\nPasso 2: ajustar padding"
         },
         {
           "titulo": "Revisar slides",
@@ -30,18 +32,21 @@ describe('parseAiTriageResponse', () => {
     }
     \`\`\``;
 
-    const demands = parseAiTriageResponse(raw);
-    expect(demands).toHaveLength(2);
-    expect(demands[0]).toMatchObject({
+    const parsed = parseAiTriageResponse(raw);
+    expect(parsed.contextType).toBe('EVENTO');
+    expect(parsed.demandas).toHaveLength(2);
+    expect(parsed.demandas[0]).toMatchObject({
       titulo: 'Ajustar checkout mobile',
       categoria: 'Freela',
       urgencia: 'Alta',
       esforco: 'P',
+      detalhes: 'Passo 1: abrir DevTools\nPasso 2: ajustar padding',
     });
-    expect(demands[1]).toMatchObject({
+    expect(parsed.demandas[1]).toMatchObject({
       categoria: 'Estudo',
       urgencia: 'Média',
       esforco: 'M',
+      detalhes: null,
     });
   });
 
@@ -54,10 +59,14 @@ describe('parseAiTriageResponse', () => {
     );
   });
 
-  it('builds structured prompt message with caveats when provided', () => {
-    expect(buildTriageUserMessage('Lista de bolos')).toBe('Lista de bolos');
-    const withCaveats = buildTriageUserMessage('Lista de bolos', 'Sem lactose');
-    expect(withCaveats).toContain('RESSALVAS / PONTOS DE IMPORTÂNCIA');
+  it('builds structured prompt message with context and caveats when provided', () => {
+    const autoMsg = buildTriageUserMessage('Lista de bolos');
+    expect(autoMsg).toContain('AUTOMÁTICO');
+    expect(autoMsg).toContain('Lista de bolos');
+
+    const withCaveats = buildTriageUserMessage('Lista de bolos', 'Sem lactose', 'EVENTO');
+    expect(withCaveats).toContain('CONTEXTO DEFINIDO PELO USUÁRIO: EVENTO');
+    expect(withCaveats).toContain('RESSALVAS E DIRECIONAMENTO ADICIONAL');
     expect(withCaveats).toContain('Sem lactose');
     expect(withCaveats).toContain('Lista de bolos');
   });

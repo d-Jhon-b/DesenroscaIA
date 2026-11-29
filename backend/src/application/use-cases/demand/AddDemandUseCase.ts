@@ -13,6 +13,7 @@ export interface AddDemandInput {
   esforco: string;
   proximoPasso: string;
   justificativa?: string;
+  detalhes?: string | null;
 }
 
 export class AddDemandUseCase {
@@ -37,6 +38,7 @@ export class AddDemandUseCase {
       esforco: input.esforco,
       proximoPasso: input.proximoPasso,
       justificativa: input.justificativa ?? 'Adicionada manualmente pelo usuário.',
+      detalhes: input.detalhes ?? null,
       ordem: triage.demands.length,
     });
 

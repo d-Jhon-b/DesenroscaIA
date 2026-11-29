@@ -13,6 +13,7 @@ export interface DemandProps {
   esforco: Effort;
   proximoPasso: string;
   justificativa: string;
+  detalhes: string | null;
   concluida: boolean;
   ordem: number;
   createdAt: Date;
@@ -32,6 +33,7 @@ export class Demand {
     esforco: string;
     proximoPasso: string;
     justificativa: string;
+    detalhes?: string | null;
     concluida?: boolean;
     ordem?: number;
     createdAt?: Date;
@@ -58,6 +60,7 @@ export class Demand {
       esforco: Effort.create(input.esforco),
       proximoPasso,
       justificativa: input.justificativa.trim() || 'Prioridade definida na triagem.',
+      detalhes: input.detalhes?.trim() || null,
       concluida: input.concluida ?? false,
       ordem: input.ordem ?? 0,
       createdAt: input.createdAt ?? now,
@@ -105,6 +108,10 @@ export class Demand {
     return this.props.justificativa;
   }
 
+  public get detalhes(): string | null {
+    return this.props.detalhes;
+  }
+
   public get concluida(): boolean {
     return this.props.concluida;
   }
@@ -129,6 +136,7 @@ export class Demand {
     esforco?: string;
     proximoPasso?: string;
     justificativa?: string;
+    detalhes?: string | null;
     concluida?: boolean;
     ordem?: number;
   }): void {
@@ -166,6 +174,10 @@ export class Demand {
 
     if (changes.justificativa !== undefined) {
       this.props.justificativa = changes.justificativa.trim();
+    }
+
+    if (changes.detalhes !== undefined) {
+      this.props.detalhes = changes.detalhes ? changes.detalhes.trim() || null : null;
     }
 
     if (changes.concluida !== undefined) {

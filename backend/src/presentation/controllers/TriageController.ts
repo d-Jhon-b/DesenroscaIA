@@ -22,6 +22,10 @@ const createTriageSchema = z.object({
     .trim()
     .max(2000, 'As ressalvas excedem o limite de 2.000 caracteres.')
     .optional(),
+  contextType: z
+    .enum(['AUTO', 'TRABALHO', 'DIA A DIA', 'SERVIÇO', 'EVENTO', 'OUTROS'])
+    .optional()
+    .default('AUTO'),
   mode: z.enum(['auto', 'demo']).optional().default('auto'),
 });
 
@@ -59,6 +63,7 @@ export class TriageController {
         title: payload.title,
         rawInput: payload.rawInput,
         caveats: payload.caveats,
+        contextType: payload.contextType,
         mode: payload.mode,
       });
       res.status(201).json({ triage: TriagePresenter.toHTTP(triage) });

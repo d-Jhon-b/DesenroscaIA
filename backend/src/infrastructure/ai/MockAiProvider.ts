@@ -6,6 +6,10 @@ import type {
 } from '../../application/ports/IAiTriageProvider';
 import { Category } from '../../domain/value-objects/Category';
 import { Effort } from '../../domain/value-objects/Effort';
+import {
+  TriageContext,
+  type TriageContextValue,
+} from '../../domain/value-objects/TriageContext';
 import { Urgency } from '../../domain/value-objects/Urgency';
 
 export class MockAiProvider implements IAiTriageProvider {
@@ -15,6 +19,15 @@ export class MockAiProvider implements IAiTriageProvider {
     rawText: string,
     options?: AiTriageOptions
   ): Promise<AiTriageResult> {
+    const requestedContext = options?.contextType ?? 'AUTO';
+    const resolvedContext: TriageContextValue =
+      requestedContext !== 'AUTO'
+        ? TriageContext.create(requestedContext).toString()
+        : TriageContext.inferFromText(rawText).toString();
+
+    const includeDetails =
+      resolvedContext === 'EVENTO' || resolvedContext === 'SERVIÇO';
+
     const segments = rawText
       .split(/\n+|(?<=[.!?])\s+/)
       .map((part) => part.trim())
@@ -28,18 +41,22 @@ export class MockAiProvider implements IAiTriageProvider {
 
     const demandas: AiDemandResult[] =
       segments.length > 0
-        ? segments.map((segment) => this.classifySegment(segment, caveatKeywords))
-        : [this.classifySegment(rawText.trim(), caveatKeywords)];
+        ? segments.map((segment) =>
+            this.classifySegment(segment, caveatKeywords, includeDetails)
+          )
+        : [this.classifySegment(rawText.trim(), caveatKeywords, includeDetails)];
 
     return {
       provider: this.name,
+      contextType: resolvedContext,
       demandas,
     };
   }
 
   private classifySegment(
     segment: string,
-    caveatKeywords: string[]
+    caveatKeywords: string[],
+    includeDetails: boolean
   ): AiDemandResult {
     const lower = segment.toLowerCase();
     const matchedCaveat = caveatKeywords.find((word) => lower.includes(word));
@@ -94,6 +111,7 @@ export class MockAiProvider implements IAiTriageProvider {
           : urgencyRaw === 'Média'
             ? 'Demanda relevante com prazo moderado ou dependência de terceiros (modo demo).'
             : 'Tarefa sem prazo crítico imediato, pode ser executada após as prioridades (modo demo).',
+      detalhes: includeDetails ? segment : null,
     };
   }
 }

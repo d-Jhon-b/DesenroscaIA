@@ -5,6 +5,7 @@ import type {
   ITriageRepository,
   TriageSummary,
 } from '../../../domain/repositories/ITriageRepository';
+import { TriageContext } from '../../../domain/value-objects/TriageContext';
 import { getDb } from '../index';
 import {
   demands,
@@ -24,6 +25,7 @@ function demandToDomain(row: DemandRow): Demand {
     esforco: row.esforco,
     proximoPasso: row.proximoPasso,
     justificativa: row.justificativa,
+    detalhes: row.detalhes,
     concluida: row.concluida,
     ordem: row.ordem,
     createdAt: row.createdAt,
@@ -38,6 +40,7 @@ function triageToDomain(row: TriageRow, demandRows: DemandRow[]): Triage {
     title: row.title,
     rawInput: row.rawInput,
     caveats: row.caveats,
+    contextType: row.contextType,
     aiProvider: row.aiProvider,
     shareToken: row.shareToken,
     isPublic: row.isPublic,
@@ -59,6 +62,7 @@ export class DrizzleTriageRepository implements ITriageRepository {
         title: triage.title,
         rawInput: triage.rawInput,
         caveats: triage.caveats,
+        contextType: triage.contextType,
         aiProvider: triage.aiProvider,
         shareToken: triage.shareToken,
         isPublic: triage.isPublic,
@@ -82,6 +86,7 @@ export class DrizzleTriageRepository implements ITriageRepository {
             esforco: d.esforco,
             proximoPasso: d.proximoPasso,
             justificativa: d.justificativa,
+            detalhes: d.detalhes,
             concluida: d.concluida,
             ordem: d.ordem || index,
             createdAt: d.createdAt,
@@ -153,6 +158,7 @@ export class DrizzleTriageRepository implements ITriageRepository {
         id: row.id,
         title: row.title,
         caveats: row.caveats,
+        contextType: TriageContext.create(row.contextType).toString(),
         aiProvider: row.aiProvider,
         isPublic: row.isPublic,
         shareToken: row.shareToken,
@@ -218,6 +224,7 @@ export class DrizzleTriageRepository implements ITriageRepository {
         esforco: demand.esforco,
         proximoPasso: demand.proximoPasso,
         justificativa: demand.justificativa,
+        detalhes: demand.detalhes,
         concluida: demand.concluida,
         ordem: demand.ordem,
         createdAt: demand.createdAt,
@@ -251,6 +258,7 @@ export class DrizzleTriageRepository implements ITriageRepository {
         esforco: demand.esforco,
         proximoPasso: demand.proximoPasso,
         justificativa: demand.justificativa,
+        detalhes: demand.detalhes,
         concluida: demand.concluida,
         ordem: demand.ordem,
         updatedAt: demand.updatedAt,
