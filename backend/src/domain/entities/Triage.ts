@@ -1,5 +1,9 @@
 import type { Demand } from './Demand';
 import { ValidationDomainError } from '../errors/DomainError';
+import {
+  TriageContext,
+  type TriageContextValue,
+} from '../value-objects/TriageContext';
 
 export interface TriageProps {
   id: string;
@@ -7,6 +11,7 @@ export interface TriageProps {
   title: string;
   rawInput: string;
   caveats: string | null;
+  contextType: TriageContext;
   aiProvider: string;
   shareToken: string | null;
   isPublic: boolean;
@@ -24,6 +29,7 @@ export class Triage {
     title: string;
     rawInput: string;
     caveats?: string | null;
+    contextType?: string | null;
     aiProvider?: string;
     shareToken?: string | null;
     isPublic?: boolean;
@@ -53,6 +59,7 @@ export class Triage {
       title,
       rawInput,
       caveats: normalizedCaveats,
+      contextType: TriageContext.create(input.contextType),
       aiProvider: input.aiProvider ?? 'mock',
       shareToken: input.shareToken ?? null,
       isPublic: input.isPublic ?? false,
@@ -83,6 +90,10 @@ export class Triage {
 
   public get caveats(): string | null {
     return this.props.caveats;
+  }
+
+  public get contextType(): TriageContextValue {
+    return this.props.contextType.toString();
   }
 
   public get aiProvider(): string {

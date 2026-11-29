@@ -3,6 +3,7 @@ import { Demand } from '../../../domain/entities/Demand';
 import { Triage } from '../../../domain/entities/Triage';
 import { ValidationDomainError } from '../../../domain/errors/DomainError';
 import type { ITriageRepository } from '../../../domain/repositories/ITriageRepository';
+import type { TriageContextInput } from '../../../domain/value-objects/TriageContext';
 import type {
   AiTriageMode,
   IAiTriageProvider,
@@ -13,6 +14,7 @@ export interface CreateTriageWithAiInput {
   title?: string;
   rawInput: string;
   caveats?: string;
+  contextType?: TriageContextInput;
   mode?: AiTriageMode;
 }
 
@@ -40,6 +42,7 @@ export class CreateTriageWithAiUseCase {
     const aiResult = await this.aiProvider.triage(rawInput, {
       mode: input.mode ?? 'auto',
       caveats,
+      contextType: input.contextType ?? 'AUTO',
     });
 
     const triageId = randomUUID();
@@ -59,6 +62,7 @@ export class CreateTriageWithAiUseCase {
         esforco: item.esforco,
         proximoPasso: item.proximoPasso,
         justificativa: item.justificativa,
+        detalhes: item.detalhes,
         ordem: index,
       })
     );
@@ -69,6 +73,7 @@ export class CreateTriageWithAiUseCase {
       title: resolvedTitle.slice(0, 160),
       rawInput,
       caveats,
+      contextType: aiResult.contextType,
       aiProvider: aiResult.provider,
       demands,
     });

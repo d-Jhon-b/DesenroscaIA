@@ -15,6 +15,7 @@ const addDemandSchema = z.object({
   esforco: z.string().trim().min(1),
   proximoPasso: z.string().trim().min(1).max(1000),
   justificativa: z.string().trim().max(1000).optional(),
+  detalhes: z.string().trim().max(8000).nullable().optional(),
 });
 
 const updateDemandSchema = z.object({
@@ -25,6 +26,7 @@ const updateDemandSchema = z.object({
   esforco: z.string().trim().min(1).optional(),
   proximoPasso: z.string().trim().min(1).max(1000).optional(),
   justificativa: z.string().trim().max(1000).optional(),
+  detalhes: z.string().trim().max(8000).nullable().optional(),
   concluida: z.boolean().optional(),
   ordem: z.number().int().min(0).optional(),
 });

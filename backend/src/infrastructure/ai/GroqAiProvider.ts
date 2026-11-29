@@ -4,6 +4,7 @@ import type {
   AiTriageResult,
   IAiTriageProvider,
 } from '../../application/ports/IAiTriageProvider';
+import { TriageContext } from '../../domain/value-objects/TriageContext';
 import { env } from '../config/env';
 import { parseAiTriageResponse } from './parseAiResponse';
 import { buildTriageUserMessage, TRIAGE_SYSTEM_PROMPT } from './prompts';
@@ -23,6 +24,7 @@ export class GroqAiProvider implements IAiTriageProvider {
       throw new Error('GROQ_API_KEY não configurada.');
     }
 
+    const requestedContext = options?.contextType ?? 'AUTO';
     const client = new Groq({ apiKey: env.GROQ_API_KEY });
     const completion = await client.chat.completions.create({
       model: env.GROQ_MODEL,
@@ -32,17 +34,22 @@ export class GroqAiProvider implements IAiTriageProvider {
         { role: 'system', content: TRIAGE_SYSTEM_PROMPT },
         {
           role: 'user',
-          content: buildTriageUserMessage(rawText, options?.caveats),
+          content: buildTriageUserMessage(rawText, options?.caveats, requestedContext),
         },
       ],
     });
 
     const content = completion.choices[0]?.message?.content ?? '';
-    const demandas = parseAiTriageResponse(content);
+    const parsed = parseAiTriageResponse(content);
+    const resolvedContext =
+      requestedContext !== 'AUTO'
+        ? TriageContext.create(requestedContext).toString()
+        : (parsed.contextType ?? TriageContext.inferFromText(rawText).toString());
 
     return {
       provider: `${this.name}:${env.GROQ_MODEL}`,
-      demandas,
+      contextType: resolvedContext,
+      demandas: parsed.demandas,
     };
   }
 }

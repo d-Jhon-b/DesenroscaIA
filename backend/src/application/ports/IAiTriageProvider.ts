@@ -1,5 +1,9 @@
 import type { CategoryValue } from '../../domain/value-objects/Category';
 import type { EffortValue } from '../../domain/value-objects/Effort';
+import type {
+  TriageContextInput,
+  TriageContextValue,
+} from '../../domain/value-objects/TriageContext';
 import type { UrgencyValue } from '../../domain/value-objects/Urgency';
 
 export type AiTriageMode = 'auto' | 'demo';
@@ -7,6 +11,7 @@ export type AiTriageMode = 'auto' | 'demo';
 export interface AiTriageOptions {
   mode?: AiTriageMode;
   caveats?: string | null;
+  contextType?: TriageContextInput;
 }
 
 export interface AiDemandResult {
@@ -17,10 +22,12 @@ export interface AiDemandResult {
   esforco: EffortValue;
   proximoPasso: string;
   justificativa: string;
+  detalhes: string | null;
 }
 
 export interface AiTriageResult {
   provider: string;
+  contextType: TriageContextValue;
   demandas: AiDemandResult[];
 }
 

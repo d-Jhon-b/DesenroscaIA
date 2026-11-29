@@ -1,10 +1,12 @@
 import type { Demand } from '../entities/Demand';
 import type { Triage } from '../entities/Triage';
+import type { TriageContextValue } from '../value-objects/TriageContext';
 
 export interface TriageSummary {
   id: string;
   title: string;
   caveats: string | null;
+  contextType: TriageContextValue;
   aiProvider: string;
   isPublic: boolean;
   shareToken: string | null;

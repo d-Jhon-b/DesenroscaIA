@@ -13,6 +13,7 @@ export interface UpdateDemandInput {
   esforco?: string;
   proximoPasso?: string;
   justificativa?: string;
+  detalhes?: string | null;
   concluida?: boolean;
   ordem?: number;
 }
@@ -45,6 +46,7 @@ export class UpdateDemandUseCase {
       esforco: input.esforco,
       proximoPasso: input.proximoPasso,
       justificativa: input.justificativa,
+      detalhes: input.detalhes,
       concluida: input.concluida,
       ordem: input.ordem,
     });

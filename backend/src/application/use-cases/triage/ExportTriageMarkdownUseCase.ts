@@ -16,7 +16,7 @@ export class ExportTriageMarkdownUseCase {
     const lines: string[] = [
       `# ${triage.title}`,
       '',
-      `> Gerado pelo **DesenroscaIA** em ${triage.createdAt.toISOString()} • Provedor: \`${triage.aiProvider}\``,
+      `> Gerado pelo **DesenroscaIA** em ${triage.createdAt.toISOString()} • Contexto: \`${triage.contextType}\` • Provedor: \`${triage.aiProvider}\``,
       '',
     ];
 
@@ -33,6 +33,9 @@ export class ExportTriageMarkdownUseCase {
       );
       lines.push(`  - **Próximo passo:** ${demand.proximoPasso}`);
       lines.push(`  - **Justificativa:** ${demand.justificativa}`);
+      if (demand.detalhes) {
+        lines.push(`  - **Detalhes:** ${demand.detalhes.replace(/\n/g, '\n    ')}`);
+      }
     }
 
     const safeSlug = triage.title
