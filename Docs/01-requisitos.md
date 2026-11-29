@@ -20,8 +20,10 @@ O **DesenroscaIA** é uma aplicação web progressiva (PWA) full-stack onde estu
 - **RF04 — Isolamento de Dados por Conta:** Cada usuário autenticado deve visualizar, editar e excluir apenas suas próprias triagens e demandas.
 
 ### 2.2 Triagem de Demandas com IA
-- **RF05 — Entrada de Texto Livre:** O sistema deve oferecer uma área de texto para o usuário colar uma ou múltiplas demandas soltas e atribuir (ou gerar automaticamente) um título para a triagem.
-- **RF06 — Processamento via IA (Structured Output):** O backend deve enviar o texto ao provedor de IA (Gemini como principal, Groq como fallback opcional) com System Prompt estruturado para separar e classificar cada demanda em JSON padronizado:
+- **RF05 — Entrada de Texto Livre, Contexto e Ressalvas:** O sistema deve oferecer uma área de texto (até 15.000 caracteres) para o usuário colar demandas, sugestões, receitas ou ideias, acompanhada de:
+  - Seletor de **Tipo/Contexto da anotação** (`Automático`, `TRABALHO`, `DIA A DIA`, `SERVIÇO`, `EVENTO`, `OUTROS`), onde o modo `Automático` infere o contexto por palavras-chave com fallback seguro para `OUTROS`.
+  - Bloco opcional de **Ressalvas e direcionamento adicional** (`caveats`, até 2.000 caracteres) para orientar os critérios de prioridade da IA.
+- **RF06 — Processamento via IA (Structured Output Adaptativo):** O backend deve enviar o texto ao provedor de IA (`Gemini gemini-3.8-flash` como principal, `Groq openai/gpt-oss-20b` como fallback opcional) com System Prompt estruturado para retornar JSON padronizado contendo `contextoInferido` e `demandas[]`:
   - `titulo` (máx. 65 caracteres)
   - `descricaoOriginal` (trecho correspondente)
   - `categoria`: `Estudo` | `Freela` | `Equipe` | `Pessoal`
@@ -29,6 +31,7 @@ O **DesenroscaIA** é uma aplicação web progressiva (PWA) full-stack onde estu
   - `esforco`: `P` (até 1h) | `M` (1h a 4h) | `G` (mais de 4h)
   - `proximoPasso` (ação prática e imediata)
   - `justificativa` (motivo objetivo em 1 frase)
+  - `detalhes` (texto detalhado opcional: omitido em `TRABALHO`/`DIA A DIA`; completo com ingredientes, modo de preparo, roteiros ou escopo em `EVENTO`/`SERVIÇO`; adaptativo em `OUTROS`).
 - **RF07 — Modo de Demonstração / Exemplo Pronto:** O sistema deve oferecer um botão *"Carregar exemplo"* e suporte a modo Demo/Mock offline para testar o fluxo completo mesmo sem chave de API externa configurada.
 - **RF08 — Persistência do Histórico de Triagens:** Cada execução de triagem bem-sucedida deve ser salva no banco de dados PostgreSQL associada ao usuário autenticado, permitindo consulta posterior no histórico.
 
@@ -83,8 +86,8 @@ O **DesenroscaIA** é uma aplicação web progressiva (PWA) full-stack onde estu
 
 ## 4. Regras de Negócio (RN)
 
-- **RN01 — Classificação de Urgência:** `Alta` só deve ser atribuída quando houver prazo próximo explícito, bloqueio de outra pessoa ou impacto crítico; caso contrário, `Média` ou `Baixa`.
-- **RN02 — Convenção de Esforço:** `P` = até 1h; `M` = 1h a 4h; `G` = acima de 4h (candidata a quebra em subtarefas).
-- **RN03 — Próximo Passo Acionável:** O campo `proximoPasso` deve descrever uma ação concreta e imediata (nunca genérica como "fazer a tarefa").
-- **RN04 — Limite de Texto de Entrada:** Para evitar abuso de tokens no free tier, o texto enviado para triagem deve ter tamanho mínimo (ex.: 10 caracteres) e máximo (ex.: 6.000 caracteres).
-- **RN05 — Revogação de Compartilhamento:** Ao revogar o compartilhamento de uma triagem, o `shareToken` anterior deve ser invalidado imediatamente (retornando HTTP 404 para quem tentar acessar o link/QR Code antigo).
+- **RN01 — Precedência de Priorização:** (1) Ressalvas e direcionamento adicional informados pelo usuário têm precedência máxima; (2) Prazos próximos, bloqueios de terceiros ou impacto crítico recebem `Alta`; (3) Em textos abstratos sem ressalvas nem prazos, priorizar por semelhança estrutural, recorrência e sinergia entre as opções (nunca marcando tudo como `Baixa`).
+- **RN02 — Convenção de Esforço:** `P` = até 1h ou execução simples; `M` = 1h a 4h ou complexidade moderada; `G` = acima de 4h ou execução trabalhosa.
+- **RN03 — Profundidade Adaptativa por Contexto:** `TRABALHO` e `DIA A DIA` mantêm cards diretos e objetivos; `EVENTO` e `SERVIÇO` preservam instruções completas no campo expansível `detalhes`; `OUTROS` adapta-se à riqueza do texto original.
+- **RN04 — Limite de Texto de Entrada:** O texto de entrada aceita entre 10 e 15.000 caracteres; as ressalvas aceitam até 2.000 caracteres.
+- **RN05 — Revogação de Compartilhamento:** Ao revogar o compartilhamento de uma triagem, o `shareToken` anterior é invalidado imediatamente (retornando HTTP 404 para quem tentar acessar o link/QR Code antigo).
