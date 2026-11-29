@@ -27,6 +27,7 @@ export class TriagePresenter {
       userId: triage.userId,
       title: triage.title,
       rawInput: triage.rawInput,
+      caveats: triage.caveats,
       aiProvider: triage.aiProvider,
       shareToken: triage.shareToken,
       isPublic: triage.isPublic,
@@ -39,6 +40,7 @@ export class TriagePresenter {
   public static toPublicHTTP(triage: Triage) {
     return {
       title: triage.title,
+      caveats: triage.caveats,
       aiProvider: triage.aiProvider,
       demands: triage.demands.map((d) => ({
         id: d.id,
@@ -60,6 +62,7 @@ export class TriagePresenter {
     return {
       id: summary.id,
       title: summary.title,
+      caveats: summary.caveats,
       aiProvider: summary.aiProvider,
       isPublic: summary.isPublic,
       shareToken: summary.shareToken,

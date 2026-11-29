@@ -34,6 +34,7 @@ class InMemoryTriageRepository implements ITriageRepository {
       userId: entry.triage.userId,
       title: entry.triage.title,
       rawInput: entry.triage.rawInput,
+      caveats: entry.triage.caveats,
       aiProvider: entry.triage.aiProvider,
       shareToken: entry.triage.shareToken,
       isPublic: entry.triage.isPublic,
@@ -59,6 +60,7 @@ class InMemoryTriageRepository implements ITriageRepository {
         summaries.push({
           id: entry.triage.id,
           title: entry.triage.title,
+          caveats: entry.triage.caveats,
           aiProvider: entry.triage.aiProvider,
           isPublic: entry.triage.isPublic,
           shareToken: entry.triage.shareToken,
@@ -230,5 +232,29 @@ describe('Triage and Demand Application Use Cases', () => {
 
     const remaining = await repo.listByUser('user-1');
     expect(remaining).toHaveLength(0);
+  });
+
+  it('persists caveats, prioritizes matching items in demo mode, and includes caveats in Markdown export', async () => {
+    const repo = new InMemoryTriageRepository();
+    const createUseCase = new CreateTriageWithAiUseCase(repo, new MockAiProvider());
+    const exportMdUseCase = new ExportTriageMarkdownUseCase(repo);
+
+    const triage = await createUseCase.execute({
+      userId: 'user-1',
+      title: 'Sugestões de Bolo',
+      rawInput:
+        'Bolo de cenoura com cobertura de chocolate.\nBolo de limão com glacê cítrico.',
+      caveats: 'Priorizar opções com chocolate para a festa.',
+      mode: 'demo',
+    });
+
+    expect(triage.caveats).toBe('Priorizar opções com chocolate para a festa.');
+    expect(triage.demands[0].titulo.toLowerCase()).toContain('chocolate');
+    expect(triage.demands[0].urgencia).toBe('Alta');
+
+    const exported = await exportMdUseCase.execute(triage.id, 'user-1');
+    expect(exported.markdown).toContain(
+      '**Ressalvas / Critérios de prioridade:** Priorizar opções com chocolate para a festa.'
+    );
   });
 });

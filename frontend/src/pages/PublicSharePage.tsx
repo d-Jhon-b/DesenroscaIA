@@ -54,6 +54,13 @@ export function PublicSharePage() {
             </p>
           </header>
 
+          {triage.caveats && (
+            <section className={styles.caveatsBox}>
+              <strong>Ressalvas / Critérios de prioridade: </strong>
+              <span>{triage.caveats}</span>
+            </section>
+          )}
+
           <section className={styles.list}>
             {triage.demands.map((demand) => (
               <DemandCard key={demand.id} demand={demand} readOnly />

@@ -233,6 +233,13 @@ export function TriageDetailPage() {
               </div>
             </section>
 
+            {triage.caveats && (
+              <section className={styles.caveatsBox} aria-label="Ressalvas da triagem">
+                <strong>Ressalvas / Critérios de prioridade: </strong>
+                <span>{triage.caveats}</span>
+              </section>
+            )}
+
             {showAddForm && (
               <section className={styles.addCard}>
                 <form onSubmit={handleAddDemand} className={styles.addForm}>

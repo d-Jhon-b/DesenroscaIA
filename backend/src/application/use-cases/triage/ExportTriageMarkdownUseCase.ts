@@ -18,9 +18,13 @@ export class ExportTriageMarkdownUseCase {
       '',
       `> Gerado pelo **DesenroscaIA** em ${triage.createdAt.toISOString()} • Provedor: \`${triage.aiProvider}\``,
       '',
-      '## Checklist de Demandas Priorizadas',
-      '',
     ];
+
+    if (triage.caveats) {
+      lines.push(`**Ressalvas / Critérios de prioridade:** ${triage.caveats}`, '');
+    }
+
+    lines.push('## Checklist de Demandas Priorizadas', '');
 
     for (const demand of triage.demands) {
       const check = demand.concluida ? 'x' : ' ';

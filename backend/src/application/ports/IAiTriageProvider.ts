@@ -4,6 +4,11 @@ import type { UrgencyValue } from '../../domain/value-objects/Urgency';
 
 export type AiTriageMode = 'auto' | 'demo';
 
+export interface AiTriageOptions {
+  mode?: AiTriageMode;
+  caveats?: string | null;
+}
+
 export interface AiDemandResult {
   titulo: string;
   descricaoOriginal: string;
@@ -21,5 +26,5 @@ export interface AiTriageResult {
 
 export interface IAiTriageProvider {
   readonly name: string;
-  triage(rawText: string, mode?: AiTriageMode): Promise<AiTriageResult>;
+  triage(rawText: string, options?: AiTriageOptions): Promise<AiTriageResult>;
 }

@@ -1,11 +1,12 @@
 import { GoogleGenAI } from '@google/genai';
 import type {
+  AiTriageOptions,
   AiTriageResult,
   IAiTriageProvider,
 } from '../../application/ports/IAiTriageProvider';
 import { env } from '../config/env';
 import { parseAiTriageResponse } from './parseAiResponse';
-import { TRIAGE_SYSTEM_PROMPT } from './prompts';
+import { buildTriageUserMessage, TRIAGE_SYSTEM_PROMPT } from './prompts';
 
 export class GeminiAiProvider implements IAiTriageProvider {
   public readonly name = 'gemini';
@@ -14,7 +15,10 @@ export class GeminiAiProvider implements IAiTriageProvider {
     return Boolean(env.GEMINI_API_KEY);
   }
 
-  public async triage(rawText: string): Promise<AiTriageResult> {
+  public async triage(
+    rawText: string,
+    options?: AiTriageOptions
+  ): Promise<AiTriageResult> {
     if (!env.GEMINI_API_KEY) {
       throw new Error('GEMINI_API_KEY não configurada.');
     }
@@ -22,7 +26,7 @@ export class GeminiAiProvider implements IAiTriageProvider {
     const client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
     const response = await client.models.generateContent({
       model: env.GEMINI_MODEL,
-      contents: rawText,
+      contents: buildTriageUserMessage(rawText, options?.caveats),
       config: {
         systemInstruction: TRIAGE_SYSTEM_PROMPT,
         responseMimeType: 'application/json',

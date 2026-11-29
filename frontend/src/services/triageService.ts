@@ -12,7 +12,12 @@ import { apiRequest } from './api';
 import { offlineCache } from './offlineCache';
 
 export const triageService = {
-  async create(input: { title?: string; rawInput: string; mode: AiTriageMode }) {
+  async create(input: {
+    title?: string;
+    rawInput: string;
+    caveats?: string;
+    mode: AiTriageMode;
+  }) {
     const response = await apiRequest<{ triage: Triage }>('/triages', {
       method: 'POST',
       body: input,

@@ -12,6 +12,7 @@ export interface CreateTriageWithAiInput {
   userId: string;
   title?: string;
   rawInput: string;
+  caveats?: string;
   mode?: AiTriageMode;
 }
 
@@ -23,13 +24,24 @@ export class CreateTriageWithAiUseCase {
 
   public async execute(input: CreateTriageWithAiInput): Promise<Triage> {
     const rawInput = input.rawInput.trim();
-    if (rawInput.length < 10 || rawInput.length > 6000) {
+    if (rawInput.length < 10 || rawInput.length > 15000) {
       throw new ValidationDomainError(
-        'O texto da triagem deve ter entre 10 e 6.000 caracteres.'
+        'O texto da triagem deve ter entre 10 e 15.000 caracteres.'
       );
     }
 
-    const aiResult = await this.aiProvider.triage(rawInput, input.mode ?? 'auto');
+    const caveats = input.caveats?.trim() || null;
+    if (caveats && caveats.length > 2000) {
+      throw new ValidationDomainError(
+        'As ressalvas devem ter no máximo 2.000 caracteres.'
+      );
+    }
+
+    const aiResult = await this.aiProvider.triage(rawInput, {
+      mode: input.mode ?? 'auto',
+      caveats,
+    });
+
     const triageId = randomUUID();
     const resolvedTitle =
       input.title?.trim() ||
@@ -56,6 +68,7 @@ export class CreateTriageWithAiUseCase {
       userId: input.userId,
       title: resolvedTitle.slice(0, 160),
       rawInput,
+      caveats,
       aiProvider: aiResult.provider,
       demands,
     });

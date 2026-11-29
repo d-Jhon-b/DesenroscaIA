@@ -16,7 +16,12 @@ const createTriageSchema = z.object({
     .string()
     .trim()
     .min(10, 'Informe pelo menos 10 caracteres para realizar a triagem.')
-    .max(6000, 'O texto excede o limite de 6.000 caracteres.'),
+    .max(15000, 'O texto excede o limite de 15.000 caracteres.'),
+  caveats: z
+    .string()
+    .trim()
+    .max(2000, 'As ressalvas excedem o limite de 2.000 caracteres.')
+    .optional(),
   mode: z.enum(['auto', 'demo']).optional().default('auto'),
 });
 
@@ -53,6 +58,7 @@ export class TriageController {
         userId,
         title: payload.title,
         rawInput: payload.rawInput,
+        caveats: payload.caveats,
         mode: payload.mode,
       });
       res.status(201).json({ triage: TriagePresenter.toHTTP(triage) });
