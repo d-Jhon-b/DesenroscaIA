@@ -1,11 +1,12 @@
 import Groq from 'groq-sdk';
 import type {
+  AiTriageOptions,
   AiTriageResult,
   IAiTriageProvider,
 } from '../../application/ports/IAiTriageProvider';
 import { env } from '../config/env';
 import { parseAiTriageResponse } from './parseAiResponse';
-import { TRIAGE_SYSTEM_PROMPT } from './prompts';
+import { buildTriageUserMessage, TRIAGE_SYSTEM_PROMPT } from './prompts';
 
 export class GroqAiProvider implements IAiTriageProvider {
   public readonly name = 'groq';
@@ -14,7 +15,10 @@ export class GroqAiProvider implements IAiTriageProvider {
     return Boolean(env.GROQ_API_KEY);
   }
 
-  public async triage(rawText: string): Promise<AiTriageResult> {
+  public async triage(
+    rawText: string,
+    options?: AiTriageOptions
+  ): Promise<AiTriageResult> {
     if (!env.GROQ_API_KEY) {
       throw new Error('GROQ_API_KEY não configurada.');
     }
@@ -26,7 +30,10 @@ export class GroqAiProvider implements IAiTriageProvider {
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: TRIAGE_SYSTEM_PROMPT },
-        { role: 'user', content: rawText },
+        {
+          role: 'user',
+          content: buildTriageUserMessage(rawText, options?.caveats),
+        },
       ],
     });
 

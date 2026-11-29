@@ -23,6 +23,7 @@ export const triages = pgTable('triages', {
     .references(() => users.id, { onDelete: 'cascade' }),
   title: varchar('title', { length: 160 }).notNull(),
   rawInput: text('raw_input').notNull(),
+  caveats: text('caveats'),
   aiProvider: varchar('ai_provider', { length: 40 }).notNull().default('mock'),
   shareToken: varchar('share_token', { length: 64 }).unique(),
   isPublic: boolean('is_public').notNull().default(false),

@@ -6,6 +6,7 @@ export interface TriageProps {
   userId: string;
   title: string;
   rawInput: string;
+  caveats: string | null;
   aiProvider: string;
   shareToken: string | null;
   isPublic: boolean;
@@ -22,6 +23,7 @@ export class Triage {
     userId: string;
     title: string;
     rawInput: string;
+    caveats?: string | null;
     aiProvider?: string;
     shareToken?: string | null;
     isPublic?: boolean;
@@ -35,8 +37,13 @@ export class Triage {
     }
 
     const rawInput = input.rawInput.trim();
-    if (rawInput.length < 10 || rawInput.length > 6000) {
-      throw new ValidationDomainError('O texto da triagem deve ter entre 10 e 6.000 caracteres.');
+    if (rawInput.length < 10 || rawInput.length > 15000) {
+      throw new ValidationDomainError('O texto da triagem deve ter entre 10 e 15.000 caracteres.');
+    }
+
+    const normalizedCaveats = input.caveats?.trim() || null;
+    if (normalizedCaveats && normalizedCaveats.length > 2000) {
+      throw new ValidationDomainError('As ressalvas devem ter no máximo 2.000 caracteres.');
     }
 
     const now = new Date();
@@ -45,6 +52,7 @@ export class Triage {
       userId: input.userId,
       title,
       rawInput,
+      caveats: normalizedCaveats,
       aiProvider: input.aiProvider ?? 'mock',
       shareToken: input.shareToken ?? null,
       isPublic: input.isPublic ?? false,
@@ -71,6 +79,10 @@ export class Triage {
 
   public get rawInput(): string {
     return this.props.rawInput;
+  }
+
+  public get caveats(): string | null {
+    return this.props.caveats;
   }
 
   public get aiProvider(): string {

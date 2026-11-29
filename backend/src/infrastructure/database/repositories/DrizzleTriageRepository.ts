@@ -37,6 +37,7 @@ function triageToDomain(row: TriageRow, demandRows: DemandRow[]): Triage {
     userId: row.userId,
     title: row.title,
     rawInput: row.rawInput,
+    caveats: row.caveats,
     aiProvider: row.aiProvider,
     shareToken: row.shareToken,
     isPublic: row.isPublic,
@@ -57,6 +58,7 @@ export class DrizzleTriageRepository implements ITriageRepository {
         userId: triage.userId,
         title: triage.title,
         rawInput: triage.rawInput,
+        caveats: triage.caveats,
         aiProvider: triage.aiProvider,
         shareToken: triage.shareToken,
         isPublic: triage.isPublic,
@@ -150,6 +152,7 @@ export class DrizzleTriageRepository implements ITriageRepository {
       summaries.push({
         id: row.id,
         title: row.title,
+        caveats: row.caveats,
         aiProvider: row.aiProvider,
         isPublic: row.isPublic,
         shareToken: row.shareToken,

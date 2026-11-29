@@ -4,6 +4,7 @@ import type { Triage } from '../entities/Triage';
 export interface TriageSummary {
   id: string;
   title: string;
+  caveats: string | null;
   aiProvider: string;
   isPublic: boolean;
   shareToken: string | null;

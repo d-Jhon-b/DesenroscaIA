@@ -1,5 +1,5 @@
 import type {
-  AiTriageMode,
+  AiTriageOptions,
   AiTriageResult,
   IAiTriageProvider,
 } from '../../application/ports/IAiTriageProvider';
@@ -19,17 +19,18 @@ export class FallbackAiProvider implements IAiTriageProvider {
 
   public async triage(
     rawText: string,
-    mode: AiTriageMode = 'auto'
+    options?: AiTriageOptions
   ): Promise<AiTriageResult> {
+    const mode = options?.mode ?? 'auto';
     if (mode === 'demo') {
-      return this.mockProvider.triage(rawText);
+      return this.mockProvider.triage(rawText, options);
     }
 
     const errors: string[] = [];
 
     if (this.geminiProvider.isConfigured()) {
       try {
-        return await this.geminiProvider.triage(rawText);
+        return await this.geminiProvider.triage(rawText, options);
       } catch (error) {
         errors.push(
           `Gemini: ${error instanceof Error ? error.message : 'erro desconhecido'}`
@@ -39,7 +40,7 @@ export class FallbackAiProvider implements IAiTriageProvider {
 
     if (this.groqProvider.isConfigured()) {
       try {
-        return await this.groqProvider.triage(rawText);
+        return await this.groqProvider.triage(rawText, options);
       } catch (error) {
         errors.push(
           `Groq: ${error instanceof Error ? error.message : 'erro desconhecido'}`
@@ -48,7 +49,7 @@ export class FallbackAiProvider implements IAiTriageProvider {
     }
 
     if (errors.length === 0) {
-      return this.mockProvider.triage(rawText);
+      return this.mockProvider.triage(rawText, options);
     }
 
     throw new DomainError(
