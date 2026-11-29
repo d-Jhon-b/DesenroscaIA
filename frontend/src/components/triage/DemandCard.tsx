@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Circle,
   Pencil,
   Save,
@@ -29,6 +31,7 @@ interface DemandCardProps {
       esforco: Esforco;
       proximoPasso: string;
       justificativa: string;
+      detalhes: string | null;
     }
   ) => Promise<void>;
   onDelete?: (id: string) => Promise<void>;
@@ -49,6 +52,7 @@ export function DemandCard({
 }: DemandCardProps) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const [titulo, setTitulo] = useState(demand.titulo);
   const [categoria, setCategoria] = useState<Categoria>(demand.categoria);
@@ -56,6 +60,7 @@ export function DemandCard({
   const [esforco, setEsforco] = useState<Esforco>(demand.esforco);
   const [proximoPasso, setProximoPasso] = useState(demand.proximoPasso);
   const [justificativa, setJustificativa] = useState(demand.justificativa);
+  const [detalhes, setDetalhes] = useState(demand.detalhes ?? '');
 
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -69,6 +74,7 @@ export function DemandCard({
         esforco,
         proximoPasso,
         justificativa,
+        detalhes: detalhes.trim() || null,
       });
       setEditing(false);
     } finally {
@@ -155,6 +161,17 @@ export function DemandCard({
               className={styles.input}
               value={justificativa}
               onChange={(e) => setJustificativa(e.target.value)}
+            />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor={`det-${demand.id}`}>Detalhes / Instruções completas (opcional)</label>
+            <textarea
+              id={`det-${demand.id}`}
+              className={styles.textarea}
+              value={detalhes}
+              onChange={(e) => setDetalhes(e.target.value)}
+              rows={4}
             />
           </div>
 
@@ -245,6 +262,22 @@ export function DemandCard({
           {demand.justificativa}
         </p>
       </div>
+
+      {demand.detalhes && (
+        <>
+          <button
+            type="button"
+            className={styles.detailsToggle}
+            onClick={() => setExpanded((prev) => !prev)}
+            aria-expanded={expanded}
+          >
+            {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            <span>{expanded ? 'Ocultar detalhes' : 'Ver detalhes'}</span>
+          </button>
+
+          {expanded && <div className={styles.detailsContent}>{demand.detalhes}</div>}
+        </>
+      )}
     </article>
   );
 }

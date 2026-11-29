@@ -5,6 +5,7 @@ import type {
   Esforco,
   PublicTriage,
   Triage,
+  TriageContextOption,
   TriageSummary,
   Urgencia,
 } from '../types/models';
@@ -16,6 +17,7 @@ export const triageService = {
     title?: string;
     rawInput: string;
     caveats?: string;
+    contextType?: TriageContextOption;
     mode: AiTriageMode;
   }) {
     const response = await apiRequest<{ triage: Triage }>('/triages', {
@@ -82,6 +84,7 @@ export const triageService = {
       esforco: Esforco;
       proximoPasso: string;
       justificativa?: string;
+      detalhes?: string | null;
     }
   ) {
     const response = await apiRequest<{ demand: Demand }>(
@@ -104,6 +107,7 @@ export const triageService = {
       esforco: Esforco;
       proximoPasso: string;
       justificativa: string;
+      detalhes: string | null;
       concluida: boolean;
     }>
   ) {

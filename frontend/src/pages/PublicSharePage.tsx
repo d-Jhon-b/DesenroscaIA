@@ -50,7 +50,7 @@ export function PublicSharePage() {
             </div>
             <h1 className={styles.title}>{triage.title}</h1>
             <p className={styles.subtitle}>
-              {triage.demands.length} demandas priorizadas • Provedor: {triage.aiProvider}
+              Contexto: {triage.contextType} • {triage.demands.length} demandas priorizadas • Provedor: {triage.aiProvider}
             </p>
           </header>
 
