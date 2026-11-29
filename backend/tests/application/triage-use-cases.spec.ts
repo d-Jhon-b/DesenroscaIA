@@ -35,6 +35,7 @@ class InMemoryTriageRepository implements ITriageRepository {
       title: entry.triage.title,
       rawInput: entry.triage.rawInput,
       caveats: entry.triage.caveats,
+      contextType: entry.triage.contextType,
       aiProvider: entry.triage.aiProvider,
       shareToken: entry.triage.shareToken,
       isPublic: entry.triage.isPublic,
@@ -61,6 +62,7 @@ class InMemoryTriageRepository implements ITriageRepository {
           id: entry.triage.id,
           title: entry.triage.title,
           caveats: entry.triage.caveats,
+          contextType: entry.triage.contextType,
           aiProvider: entry.triage.aiProvider,
           isPublic: entry.triage.isPublic,
           shareToken: entry.triage.shareToken,
@@ -249,10 +251,14 @@ describe('Triage and Demand Application Use Cases', () => {
     });
 
     expect(triage.caveats).toBe('Priorizar opções com chocolate para a festa.');
+    expect(triage.contextType).toBe('EVENTO');
     expect(triage.demands[0].titulo.toLowerCase()).toContain('chocolate');
     expect(triage.demands[0].urgencia).toBe('Alta');
+    expect(triage.demands[0].detalhes).toBeTruthy();
 
     const exported = await exportMdUseCase.execute(triage.id, 'user-1');
+    expect(exported.markdown).toContain('Contexto: `EVENTO`');
+    expect(exported.markdown).toContain('**Detalhes:**');
     expect(exported.markdown).toContain(
       '**Ressalvas / Critérios de prioridade:** Priorizar opções com chocolate para a festa.'
     );

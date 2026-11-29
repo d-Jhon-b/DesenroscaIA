@@ -3,6 +3,7 @@ import { ValidationDomainError } from '../../src/domain/errors/DomainError';
 import { Category } from '../../src/domain/value-objects/Category';
 import { Effort } from '../../src/domain/value-objects/Effort';
 import { Email } from '../../src/domain/value-objects/Email';
+import { TriageContext } from '../../src/domain/value-objects/TriageContext';
 import { Urgency } from '../../src/domain/value-objects/Urgency';
 
 describe('Domain Value Objects', () => {
@@ -46,6 +47,28 @@ describe('Domain Value Objects', () => {
       expect(Category.create('cliente').toString()).toBe('Freela');
       expect(Category.create('grupo').toString()).toBe('Equipe');
       expect(Category.create('outro').toString()).toBe('Pessoal');
+    });
+  });
+
+  describe('TriageContext', () => {
+    it('normalizes explicit context values and falls back to OUTROS', () => {
+      expect(TriageContext.create('trabalho').toString()).toBe('TRABALHO');
+      expect(TriageContext.create('dia a dia').toString()).toBe('DIA A DIA');
+      expect(TriageContext.create('servico').toString()).toBe('SERVIÇO');
+      expect(TriageContext.create('evento').toString()).toBe('EVENTO');
+      expect(TriageContext.create('desconhecido').toString()).toBe('OUTROS');
+    });
+
+    it('infers context from keywords and defaults to OUTROS when ambiguous', () => {
+      expect(
+        TriageContext.inferFromText('Receita de bolo de cenoura com modo de preparo').toString()
+      ).toBe('EVENTO');
+      expect(
+        TriageContext.inferFromText('Corrigir bug no checkout antes da reuniao da sprint').toString()
+      ).toBe('TRABALHO');
+      expect(
+        TriageContext.inferFromText('Anotacao aleatoria sem palavras especificas').toString()
+      ).toBe('OUTROS');
     });
   });
 });

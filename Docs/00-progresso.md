@@ -144,3 +144,11 @@
   - Evoluído o `TRIAGE_SYSTEM_PROMPT` para lidar com entradas abstratas (demandas, sugestões, receitas, ideias) com precedência clara: (1) Ressalvas do usuário → (2) Prazos/bloqueios explícitos → (3) Semelhança estrutural, convergência e sinergia entre opções (nunca marcando tudo como `Baixa`).
   - Adicionado bloco de **Ressalvas / Pontos de importância (opcional)** no `DashboardPage`, exibição destacada no `TriageDetailPage` e `PublicSharePage`, e inclusão no export Markdown.
   - Adicionados novos testes unitários (22/22 passando).
+
+### 2026-11-29 — Sessão 08: Contexto da Triagem & Detalhamento Adaptativo (`feat/triage-context-adaptive-details`)
+- **O que foi feito:**
+  - Adicionado Value Object `TriageContext` (`TRABALHO`, `DIA A DIA`, `SERVIÇO`, `EVENTO`, `OUTROS`) com inferência automática por palavras-chave e fallback para `OUTROS`.
+  - Adicionadas colunas `triages.context_type` e `demands.detalhes` no Neon PostgreSQL e no Drizzle `schema.ts`.
+  - Prompt da IA evoluído para calibrar a profundidade do campo `detalhes`: `TRABALHO` e `DIA A DIA` diretos/enxutos; `EVENTO` e `SERVIÇO` ricos/completos (receitas, ingredientes, preparo, roteiros, escopo); `OUTROS` adaptativo.
+  - Adicionado seletor visual de chips de contexto no `DashboardPage`, badge de contexto no histórico/detalhe/página pública e seção expansível **"Ver detalhes"** (com edição inline) no `DemandCard` + suporte no export Markdown.
+  - Atualizados testes unitários (24/24 passando).
