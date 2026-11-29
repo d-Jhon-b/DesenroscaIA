@@ -36,11 +36,12 @@
 - [x] Configurar `.gitignore` para proteção de credenciais (`.env`)
 - [x] Validar `npm install` e builds de produção (`backend` + `frontend` + Service Worker PWA)
 
-### Fase 2 — Domínio e Autenticação (Backend)
-- [ ] Modelar entidades e Value Objects de Domínio (`User`, `Triage`, `Demand`, `Urgency`, `Effort`, `Category`)
-- [ ] Criar schemas Drizzle e gerar/aplicar migrations no Neon PostgreSQL
-- [ ] Implementar casos de uso de Autenticação (Registro, Login, Perfil) com hash seguro e JWT
-- [ ] Implementar middleware de autenticação JWT e controllers MVC
+### Fase 2 — Domínio e Autenticação (Backend) — Branch: `feat/backend-domain-auth`
+- [x] Modelar entidades e Value Objects de Domínio (`User`, `Triage`, `Demand`, `Email`, `Urgency`, `Effort`, `Category`)
+- [x] Criar schemas Drizzle e repositórios (`DrizzleUserRepository`, `DrizzleTriageRepository`)
+- [x] Implementar casos de uso de Autenticação (`RegisterUserUseCase`, `LoginUserUseCase`, `GetProfileUseCase`) com Bcrypt e JWT
+- [x] Implementar middleware de autenticação JWT, `UserPresenter`, `AuthController` (MVC), rotas `/api/auth` e `container.ts`
+- [ ] Aplicar migrations no Neon PostgreSQL (`npm run db:push` assim que `backend/.env` for configurado)
 
 ### Fase 3 — Motor de Triagem com IA e Gestão de Demandas (Backend)
 - [ ] Implementar porta `IAiTriageProvider` (Clean Architecture)
@@ -89,3 +90,14 @@
   - Atualizado `README.md` raiz para o **DesenroscaIA**.
   - Validados `npm install`, `npm run build:backend` (`tsc`) e `npm run build:frontend` (`tsc --noEmit && vite build` + geração de `sw.js` e `manifest.webmanifest`) com zero erros.
 - **Próximo passo:** Iniciar a **Fase 2 — Domínio (DDD) e Autenticação JWT** no backend.
+
+### 2026-11-29 — Sessão 03: Fase 2 — Domínio (DDD) e Autenticação JWT (`feat/backend-domain-auth`)
+- **Padrão de Git adotado:** Feature Branch Workflow (`feat/...`, `fix/...`, `docs/...`) + Conventional Commits atômicos a cada entrega.
+- **O que foi feito:**
+  - Criada a branch `feat/backend-domain-auth` a partir de `main`.
+  - Implementada camada `domain/` 100% isolada: `DomainError` (+ subclasses), Value Objects (`Email`, `Urgency`, `Effort`, `Category`), Entidades (`User`, `Demand`, `Triage` como Aggregate Root) e interfaces de repositório (`IUserRepository`, `ITriageRepository`).
+  - Implementada camada `application/`: portas (`IPasswordHasher`, `ITokenService`, `IAiTriageProvider`) e casos de uso de autenticação (`RegisterUserUseCase`, `LoginUserUseCase`, `GetProfileUseCase`).
+  - Implementada camada `infrastructure/`: `BcryptPasswordHasher`, `JwtTokenService`, `DrizzleUserRepository` e `DrizzleTriageRepository`.
+  - Implementada camada `presentation/` (MVC): `UserPresenter`, `authMiddleware`, `errorHandler` mapeando erros de domínio, `AuthController`, `authRoutes` (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`) e Composition Root em `main/container.ts`.
+  - Validado `npm run build:backend` (`tsc`) com zero erros.
+- **Próximo passo:** Merge/PR da `feat/backend-domain-auth` na `main` e criação da branch `feat/backend-ai-triages` para a Fase 3 (Motor de IA Gemini/Groq/Mock + CRUD de Triagens/Demandas + Share QR Code + Export Markdown).
