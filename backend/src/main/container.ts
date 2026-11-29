@@ -9,13 +9,11 @@ import { AuthController } from '../presentation/controllers/AuthController';
 import { createAuthMiddleware } from '../presentation/middlewares/authMiddleware';
 
 export function createContainer() {
-  // Infrastructure
   const userRepository = new DrizzleUserRepository();
   const triageRepository = new DrizzleTriageRepository();
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JwtTokenService();
 
-  // Application Use Cases — Auth
   const registerUserUseCase = new RegisterUserUseCase(
     userRepository,
     passwordHasher,
@@ -28,7 +26,6 @@ export function createContainer() {
   );
   const getProfileUseCase = new GetProfileUseCase(userRepository);
 
-  // Presentation — MVC Controllers & Middlewares
   const authMiddleware = createAuthMiddleware(tokenService);
   const authController = new AuthController(
     registerUserUseCase,

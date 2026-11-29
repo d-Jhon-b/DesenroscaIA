@@ -5,6 +5,7 @@ import { env } from './infrastructure/config/env';
 import { createContainer } from './main/container';
 import { createApiRouter } from './presentation/routes';
 import { errorHandler } from './presentation/middlewares/errorHandler';
+import { type Request, type Response } from "express";
 
 export function createApp() {
   const app = express();
@@ -21,6 +22,10 @@ export function createApp() {
 
   app.use('/api', createApiRouter(container));
 
+  app.get("/", (_req: Request, res: Response)=>{
+    return res.json({message: "API DesenroscaAI"})
+  })
+
   app.use((_req, res) => {
     res.status(404).json({
       error: {
@@ -29,8 +34,9 @@ export function createApp() {
       },
     });
   });
-
   app.use(errorHandler);
+  
+  
 
   return app;
 }

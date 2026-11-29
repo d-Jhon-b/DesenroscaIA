@@ -101,3 +101,17 @@
   - Implementada camada `presentation/` (MVC): `UserPresenter`, `authMiddleware`, `errorHandler` mapeando erros de domínio, `AuthController`, `authRoutes` (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`) e Composition Root em `main/container.ts`.
   - Validado `npm run build:backend` (`tsc`) com zero erros.
 - **Próximo passo:** Merge/PR da `feat/backend-domain-auth` na `main` e criação da branch `feat/backend-ai-triages` para a Fase 3 (Motor de IA Gemini/Groq/Mock + CRUD de Triagens/Demandas + Share QR Code + Export Markdown).
+
+### 2026-11-29 — Sessão 04: ESLint, Clean Code (Zero Comentários) e Testes Unitários DDD (`chore/lint-unit-tests-clean-code`)
+- **Padrões reforçados:**
+  - Branches, commits e merges padronizados em inglês (Conventional Commits + Feature Branch Workflow).
+  - Código autoexplicativo sem comentários desnecessários (Clean Code / Clean Architecture).
+  - ESLint (`npm run lint`) + Vitest (`npm test`) obrigatórios antes de cada merge.
+- **O que foi feito:**
+  - Merge da `feat/backend-domain-auth` na `main` (`--no-ff`).
+  - Criada branch `chore/lint-unit-tests-clean-code`.
+  - Configurado ESLint 9 flat config (`eslint.config.mjs`) para `backend/` e `frontend/` com `typescript-eslint` e plugins React.
+  - Removidos comentários inline de código em `backend/src/`.
+  - Configurado `vitest` no backend e criados 15 testes unitários cobrindo Value Objects (`Email`, `Urgency`, `Effort`, `Category`), Entidades/Agregado (`User`, `Demand`, `Triage`) e Use Cases de autenticação (`RegisterUserUseCase`, `LoginUserUseCase`, `GetProfileUseCase`) com repositórios/portas em memória.
+  - Validados `npm run lint`, `npm test` (15/15) e `npm run build:backend` com zero erros.
+- **Próximo passo:** Merge na `main` e abertura da branch `feat/backend-ai-triages` para a Fase 3.
