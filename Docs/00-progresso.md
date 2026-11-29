@@ -1,0 +1,91 @@
+# DesenroscaIA — Registro de Progresso do Desenvolvimento
+
+> **Projeto:** DesenroscaIA (evolução full-stack da proposta inicial TriagemIA)  
+> **Início:** 2026-11-29  
+> **Arquitetura Backend:** Node.js + TypeScript + Express.js + Drizzle ORM (PostgreSQL / Neon) — DDD + Clean Architecture + MVC  
+> **Arquitetura Frontend:** React + Vite + TypeScript + React Router + Vite PWA Plugin + QRCode.react + Lucide React + CSS Modules  
+> **Custo de Infraestrutura / APIs:** 100% Free Tier
+
+---
+
+## Índice da Documentação (`Docs/`)
+
+| Arquivo | Descrição | Status |
+| :--- | :--- | :--- |
+| [00-progresso.md](./00-progresso.md) | Roadmap, checklist de entregas e log contínuo de progresso | Em andamento |
+| [01-requisitos.md](./01-requisitos.md) | Requisitos Funcionais (RF), Não Funcionais (RNF) e Regras de Negócio (RN) | Concluído (v1) |
+| [02-arquitetura.md](./02-arquitetura.md) | Arquitetura Backend (DDD + Clean Arch + MVC), Banco (Drizzle) e Frontend | Concluído (v1) |
+| [03-api-keys-e-servicos-free.md](./03-api-keys-e-servicos-free.md) | Passo a passo para obter API Keys e serviços 100% gratuitos | Concluído (v1) |
+
+---
+
+## Roadmap de Desenvolvimento
+
+### Fase 0 — Planejamento e Documentação
+- [x] Revisão da proposta inicial no `README.md`
+- [x] Alinhamento de escopo, nome oficial (**DesenroscaIA**), stack e modelo de domínio
+- [x] Levantamento completo de RF, RNF e RN (`Docs/01-requisitos.md`)
+- [x] Definição da arquitetura DDD + Clean Architecture + MVC + Frontend (`Docs/02-arquitetura.md`)
+- [x] Mapeamento das API Keys e serviços 100% free (`Docs/03-api-keys-e-servicos-free.md`)
+- [x] Atualizar `README.md` raiz refletindo o nome **DesenroscaIA** e a estrutura do monorepo
+
+### Fase 1 — Setup do Monorepo e Infraestrutura Base
+- [x] Estruturar monorepo (`backend/`, `frontend/`, `Docs/`) com npm workspaces
+- [x] Configurar `backend/` (TypeScript strict, Express 5, Zod, Drizzle ORM + Neon PostgreSQL, `.env.example`, `/api/health`)
+- [x] Configurar `frontend/` (Vite 6, React 19, TypeScript strict, React Router, Vite PWA Plugin, CSS Modules, Lucide React, QRCode.react)
+- [x] Configurar `.gitignore` para proteção de credenciais (`.env`)
+- [x] Validar `npm install` e builds de produção (`backend` + `frontend` + Service Worker PWA)
+
+### Fase 2 — Domínio e Autenticação (Backend)
+- [ ] Modelar entidades e Value Objects de Domínio (`User`, `Triage`, `Demand`, `Urgency`, `Effort`, `Category`)
+- [ ] Criar schemas Drizzle e gerar/aplicar migrations no Neon PostgreSQL
+- [ ] Implementar casos de uso de Autenticação (Registro, Login, Perfil) com hash seguro e JWT
+- [ ] Implementar middleware de autenticação JWT e controllers MVC
+
+### Fase 3 — Motor de Triagem com IA e Gestão de Demandas (Backend)
+- [ ] Implementar porta `IAiTriageProvider` (Clean Architecture)
+- [ ] Implementar adaptadores: `GeminiAiProvider` (principal), `GroqAiProvider` (fallback) e `MockAiProvider` (modo demo)
+- [ ] Implementar parser/sanitizador resiliente de JSON da IA
+- [ ] Implementar CRUD de Triagens e Demandas (criar triagem via IA, listar histórico, editar demanda, concluir, excluir, filtrar)
+- [ ] Implementar geração/revogação de token público somente-leitura para compartilhamento via QR Code
+- [ ] Implementar exportação em Markdown e JSON
+
+### Fase 4 — Interface Web, PWA e QR Code (Frontend)
+- [ ] Criar sistema visual com CSS Modules (tokens CSS, layout responsivo, acessibilidade)
+- [ ] Implementar rotas (`React Router`): Login, Cadastro, Dashboard/Nova Triagem, Detalhe da Triagem, Histórico, Visualização Pública (`/share/:token`)
+- [ ] Implementar formulário de entrada + botão *"Carregar exemplo"* + seletor de modo Demo/IA real
+- [ ] Implementar cards de demanda com edição inline, toggle de conclusão, filtros e ordenação
+- [ ] Implementar modal de Compartilhamento com `QRCode.react` (ativar/revogar link público + copiar link)
+- [ ] Implementar modal/ação de Exportação em Markdown e JSON
+- [ ] Configurar `Vite PWA Plugin` (manifest, ícones, Service Worker e cache offline para consulta)
+
+### Fase 5 — Testes, Validação e Diário de IA
+- [ ] Testes unitários da camada de Domínio e Use Cases (backend)
+- [ ] Validação do fluxo ponta a ponta (cadastro → triagem IA → edição → compartilhamento QR Code → exportação Markdown → modo offline PWA)
+- [ ] Verificação de segurança (chaves fora do Git, isolamento entre contas)
+- [ ] Consolidação do Diário de IA (seção de aprendizados para entrega final)
+
+---
+
+## Log de Progresso
+
+### 2026-11-29 — Sessão 01: Alinhamento e Documentação Inicial
+- **O que foi feito:**
+  - Analisada a proposta original do `README.md` (TriagemIA).
+  - Definido o nome oficial **DesenroscaIA**.
+  - Definido o modelo de autenticação (cadastro/login com e-mail, senha e JWT).
+  - Definido o agrupamento em `Usuario` (1:N) `Triagem` (1:N) `Demanda`.
+  - Definido o papel do `QRCode.react` (compartilhamento público somente-leitura sob demanda com revogação) e do `Vite PWA Plugin` (app instalável com cache offline para consulta).
+  - Definida a infraestrutura 100% free: Neon PostgreSQL + Google Gemini API (principal) + Groq API (fallback) + Modo Demo offline.
+  - Criada a pasta `Docs/` com os documentos `00-progresso.md`, `01-requisitos.md`, `02-arquitetura.md` e `03-api-keys-e-servicos-free.md`.
+- **Próximo passo:** Obter as API keys seguindo `Docs/03-api-keys-e-servicos-free.md` e iniciar a Fase 1 (Setup do Monorepo).
+
+### 2026-11-29 — Sessão 02: Setup Completo do Monorepo (Fase 1)
+- **O que foi feito:**
+  - Criado `.gitignore` raiz protegendo `.env`, `node_modules` e artefatos de build/PWA.
+  - Configurado `package.json` raiz com npm workspaces (`backend` e `frontend`).
+  - Criado `backend/` com TypeScript strict, Express 5, Helmet, CORS, Zod, Drizzle ORM (`schema.ts` com `users`, `triages`, `demands`), Neon Serverless driver, `drizzle.config.ts`, `.env.example`, `errorHandler` e rota `/api/health`.
+  - Criado `frontend/` com React 19, Vite 6, TypeScript strict, React Router, `vite-plugin-pwa` (manifest + Workbox runtime caching), `qrcode.react`, `lucide-react`, CSS Modules (`tokens.css`, `global.css`, `App.module.css`) e ícone SVG PWA.
+  - Atualizado `README.md` raiz para o **DesenroscaIA**.
+  - Validados `npm install`, `npm run build:backend` (`tsc`) e `npm run build:frontend` (`tsc --noEmit && vite build` + geração de `sw.js` e `manifest.webmanifest`) com zero erros.
+- **Próximo passo:** Iniciar a **Fase 2 — Domínio (DDD) e Autenticação JWT** no backend.
