@@ -68,9 +68,6 @@ cp backend/.env.example backend/.env
 # 3. Aplique o schema no banco PostgreSQL (Neon)
 npm run db:push
 
-# 4. Inicie o backend (porta 3333)
-npm run dev:backend
-
-# 5. Em outro terminal, inicie o frontend (porta 5173)
-npm run dev:frontend
+# 4. Inicie backend (3333) e frontend (5173) juntos em um único comando
+npm run dev
 ```
