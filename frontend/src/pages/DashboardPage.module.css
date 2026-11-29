@@ -61,6 +61,16 @@
   resize: vertical;
 }
 
+.caveatsTextarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.fieldHint {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;

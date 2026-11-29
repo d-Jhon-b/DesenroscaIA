@@ -31,6 +31,7 @@ export interface Triage {
   userId: string;
   title: string;
   rawInput: string;
+  caveats: string | null;
   aiProvider: string;
   shareToken: string | null;
   isPublic: boolean;
@@ -42,6 +43,7 @@ export interface Triage {
 export interface TriageSummary {
   id: string;
   title: string;
+  caveats: string | null;
   aiProvider: string;
   isPublic: boolean;
   shareToken: string | null;
@@ -65,6 +67,7 @@ export interface PublicDemand {
 
 export interface PublicTriage {
   title: string;
+  caveats: string | null;
   aiProvider: string;
   demands: PublicDemand[];
   createdAt: string;

@@ -23,6 +23,7 @@ export function DashboardPage() {
 
   const [title, setTitle] = useState('');
   const [rawInput, setRawInput] = useState('');
+  const [caveats, setCaveats] = useState('');
   const [mode, setMode] = useState<AiTriageMode>('auto');
   const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -48,6 +49,7 @@ export function DashboardPage() {
   const handleLoadExample = () => {
     setTitle('Demandas da semana');
     setRawInput(EXAMPLE_INPUT);
+    setCaveats('Priorizar entregas com impacto direto no cliente e itens rápidos até 1h.');
     setFormError(null);
   };
 
@@ -59,6 +61,7 @@ export function DashboardPage() {
       const created = await triageService.create({
         title: title.trim() || undefined,
         rawInput,
+        caveats: caveats.trim() || undefined,
         mode,
       });
       navigate(`/triages/${created.id}`);
@@ -120,19 +123,34 @@ export function DashboardPage() {
             </div>
 
             <div className={styles.field}>
-              <label htmlFor="triage-raw">Demandas em texto livre</label>
+              <label htmlFor="triage-raw">Texto livre (demandas, sugestões, ideias ou opções)</label>
               <textarea
                 id="triage-raw"
                 className={styles.textarea}
                 value={rawInput}
                 onChange={(e) => setRawInput(e.target.value)}
-                placeholder="Cole aqui suas demandas soltas..."
+                placeholder="Cole aqui demandas, mensagens soltas, sugestões da equipe, receitas, ideias..."
                 minLength={10}
-                maxLength={6000}
+                maxLength={15000}
                 required
               />
               <span className={styles.charCount}>
-                {rawInput.length} / 6000 caracteres
+                {rawInput.length} / 15000 caracteres
+              </span>
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="triage-caveats">Ressalvas / Pontos de importância (opcional)</label>
+              <textarea
+                id="triage-caveats"
+                className={`${styles.input} ${styles.caveatsTextarea}`}
+                value={caveats}
+                onChange={(e) => setCaveats(e.target.value)}
+                placeholder="Ex.: Temos pessoas intolerantes a lactose; priorizar opções com chocolate; foco em menor custo ou entrega até amanhã..."
+                maxLength={2000}
+              />
+              <span className={styles.fieldHint}>
+                Se preencher ressalvas, a IA prioriza pelo que melhor atende esses critérios. Se deixar em branco, prioriza por prazos ou por maior semelhança/sinergia entre as opções ({caveats.length} / 2000).
               </span>
             </div>
 
