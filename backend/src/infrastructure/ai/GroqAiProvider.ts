@@ -26,20 +26,48 @@ export class GroqAiProvider implements IAiTriageProvider {
 
     const requestedContext = options?.contextType ?? 'AUTO';
     const client = new Groq({ apiKey: env.GROQ_API_KEY });
-    const completion = await client.chat.completions.create({
-      model: env.GROQ_MODEL,
-      temperature: 0.2,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: TRIAGE_SYSTEM_PROMPT },
-        {
-          role: 'user',
-          content: buildTriageUserMessage(rawText, options?.caveats, requestedContext),
-        },
-      ],
-    });
+    const messages: Array<{ role: 'system' | 'user'; content: string }> = [
+      { role: 'system', content: TRIAGE_SYSTEM_PROMPT },
+      {
+        role: 'user',
+        content: buildTriageUserMessage(
+          rawText,
+          options?.caveats,
+          requestedContext
+        ),
+      },
+    ];
 
-    const content = completion.choices[0]?.message?.content ?? '';
+    let content = '';
+
+    try {
+      const completion = await client.chat.completions.create({
+        model: env.GROQ_MODEL,
+        temperature: 0.2,
+        max_tokens: 8192,
+        response_format: { type: 'json_object' },
+        messages,
+      });
+      content = completion.choices[0]?.message?.content ?? '';
+    } catch (firstError) {
+      const errMsg =
+        firstError instanceof Error ? firstError.message : String(firstError);
+      if (errMsg.includes('json_validate_failed') || errMsg.includes('400')) {
+        console.warn(
+          '[GroqAiProvider] json_validate_failed detectado com response_format; tentando novamente sem response_format estrito e com max_tokens=8192...'
+        );
+        const fallbackCompletion = await client.chat.completions.create({
+          model: env.GROQ_MODEL,
+          temperature: 0.2,
+          max_tokens: 8192,
+          messages,
+        });
+        content = fallbackCompletion.choices[0]?.message?.content ?? '';
+      } else {
+        throw firstError;
+      }
+    }
+
     const parsed = parseAiTriageResponse(content);
     const resolvedContext =
       requestedContext !== 'AUTO'
