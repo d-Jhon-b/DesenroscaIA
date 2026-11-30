@@ -1,4 +1,16 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? '/api';
+function resolveApiBaseUrl(): string {
+  const configuredUrl =
+    import.meta.env.PUBLIC_BACKEND_URL ?? import.meta.env.VITE_API_URL;
+
+  if (!configuredUrl || configuredUrl.trim() === '') {
+    return '/api';
+  }
+
+  const trimmed = configuredUrl.trim().replace(/\/+$/, '');
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 const TOKEN_STORAGE_KEY = 'desenroscaia:token:v1';
 
 export class ApiClientError extends Error {

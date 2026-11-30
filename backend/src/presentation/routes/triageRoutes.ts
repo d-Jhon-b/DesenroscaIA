@@ -1,6 +1,7 @@
 import { Router, type RequestHandler } from 'express';
 import type { DemandController } from '../controllers/DemandController';
 import type { TriageController } from '../controllers/TriageController';
+import { createRateLimiter } from '../middlewares/rateLimiter';
 
 export function createTriageRoutes(
   triageController: TriageController,
@@ -8,10 +9,16 @@ export function createTriageRoutes(
   authMiddleware: RequestHandler
 ): Router {
   const router = Router();
+  const aiCreateRateLimiter = createRateLimiter({
+    windowMs: 60 * 1000,
+    maxRequests: 15,
+    message:
+      'Limite de geração de triagens por minuto atingido. Aguarde um instante.',
+  });
 
   router.use(authMiddleware);
 
-  router.post('/', triageController.create);
+  router.post('/', aiCreateRateLimiter, triageController.create);
   router.get('/', triageController.list);
   router.get('/dashboard/overview', triageController.dashboard);
   router.get('/:id', triageController.getById);
