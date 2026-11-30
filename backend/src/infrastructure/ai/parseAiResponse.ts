@@ -18,6 +18,7 @@ const rawDemandSchema = z.object({
   proximoPasso: z.string().min(1),
   justificativa: z.string().optional().default('Prioridade definida na triagem.'),
   detalhes: z.string().nullable().optional().default(null),
+  prazoEm: z.string().nullable().optional().default(null),
 });
 
 const rawResponseSchema = z.object({
@@ -69,6 +70,8 @@ export function parseAiTriageResponse(rawText: string): ParsedAiTriage {
   const demandas = validated.data.demandas.map((item) => {
     const titulo = item.titulo.trim().slice(0, 120);
     const detalhes = item.detalhes ? item.detalhes.trim() || null : null;
+    const rawDue = item.prazoEm?.trim() ?? '';
+    const prazoEm = /^\d{4}-\d{2}-\d{2}/.test(rawDue) ? rawDue.slice(0, 10) : null;
     return {
       titulo,
       descricaoOriginal: item.descricaoOriginal.trim() || titulo,
@@ -78,6 +81,7 @@ export function parseAiTriageResponse(rawText: string): ParsedAiTriage {
       proximoPasso: item.proximoPasso.trim(),
       justificativa: item.justificativa.trim() || 'Prioridade definida na triagem.',
       detalhes,
+      prazoEm,
     };
   });
 

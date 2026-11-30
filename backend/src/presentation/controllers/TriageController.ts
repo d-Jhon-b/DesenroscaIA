@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { CreateTriageWithAiUseCase } from '../../application/use-cases/triage/CreateTriageWithAiUseCase';
 import type { DeleteTriageUseCase } from '../../application/use-cases/triage/DeleteTriageUseCase';
 import type { ExportTriageMarkdownUseCase } from '../../application/use-cases/triage/ExportTriageMarkdownUseCase';
+import type { GetDashboardOverviewUseCase } from '../../application/use-cases/triage/GetDashboardOverviewUseCase';
 import type { GetTriageByIdUseCase } from '../../application/use-cases/triage/GetTriageByIdUseCase';
 import type { ListUserTriagesUseCase } from '../../application/use-cases/triage/ListUserTriagesUseCase';
 import type { ToggleShareTriageUseCase } from '../../application/use-cases/triage/ToggleShareTriageUseCase';
@@ -40,7 +41,8 @@ export class TriageController {
     private readonly getTriageByIdUseCase: GetTriageByIdUseCase,
     private readonly deleteTriageUseCase: DeleteTriageUseCase,
     private readonly toggleShareTriageUseCase: ToggleShareTriageUseCase,
-    private readonly exportTriageMarkdownUseCase: ExportTriageMarkdownUseCase
+    private readonly exportTriageMarkdownUseCase: ExportTriageMarkdownUseCase,
+    private readonly getDashboardOverviewUseCase: GetDashboardOverviewUseCase
   ) {}
 
   private requireUserId(req: AuthenticatedRequest): string {
@@ -150,6 +152,20 @@ export class TriageController {
         userId
       );
       res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public dashboard = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = this.requireUserId(req);
+      const overview = await this.getDashboardOverviewUseCase.execute(userId);
+      res.status(200).json(TriagePresenter.toDashboardHTTP(overview));
     } catch (error) {
       next(error);
     }

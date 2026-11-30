@@ -23,6 +23,7 @@ export interface AiDemandResult {
   proximoPasso: string;
   justificativa: string;
   detalhes: string | null;
+  prazoEm: string | null;
 }
 
 export interface AiTriageResult {

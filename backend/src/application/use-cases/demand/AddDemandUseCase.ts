@@ -14,6 +14,7 @@ export interface AddDemandInput {
   proximoPasso: string;
   justificativa?: string;
   detalhes?: string | null;
+  dueDate?: string | null;
 }
 
 export class AddDemandUseCase {
@@ -39,6 +40,7 @@ export class AddDemandUseCase {
       proximoPasso: input.proximoPasso,
       justificativa: input.justificativa ?? 'Adicionada manualmente pelo usuário.',
       detalhes: input.detalhes ?? null,
+      dueDate: input.dueDate ?? null,
       ordem: triage.demands.length,
     });
 

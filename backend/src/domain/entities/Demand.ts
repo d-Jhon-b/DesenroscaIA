@@ -14,6 +14,7 @@ export interface DemandProps {
   proximoPasso: string;
   justificativa: string;
   detalhes: string | null;
+  dueDate: Date | null;
   concluida: boolean;
   ordem: number;
   createdAt: Date;
@@ -34,6 +35,7 @@ export class Demand {
     proximoPasso: string;
     justificativa: string;
     detalhes?: string | null;
+    dueDate?: Date | string | null;
     concluida?: boolean;
     ordem?: number;
     createdAt?: Date;
@@ -61,6 +63,7 @@ export class Demand {
       proximoPasso,
       justificativa: input.justificativa.trim() || 'Prioridade definida na triagem.',
       detalhes: input.detalhes?.trim() || null,
+      dueDate: Demand.parseDueDate(input.dueDate),
       concluida: input.concluida ?? false,
       ordem: input.ordem ?? 0,
       createdAt: input.createdAt ?? now,
@@ -108,8 +111,26 @@ export class Demand {
     return this.props.justificativa;
   }
 
+  public static parseDueDate(raw?: Date | string | null): Date | null {
+    if (!raw) return null;
+    if (raw instanceof Date) {
+      return Number.isNaN(raw.getTime()) ? null : raw;
+    }
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const normalized = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+      ? `${trimmed}T12:00:00.000Z`
+      : trimmed;
+    const parsed = new Date(normalized);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
   public get detalhes(): string | null {
     return this.props.detalhes;
+  }
+
+  public get dueDate(): Date | null {
+    return this.props.dueDate;
   }
 
   public get concluida(): boolean {
@@ -137,6 +158,7 @@ export class Demand {
     proximoPasso?: string;
     justificativa?: string;
     detalhes?: string | null;
+    dueDate?: Date | string | null;
     concluida?: boolean;
     ordem?: number;
   }): void {
@@ -178,6 +200,10 @@ export class Demand {
 
     if (changes.detalhes !== undefined) {
       this.props.detalhes = changes.detalhes ? changes.detalhes.trim() || null : null;
+    }
+
+    if (changes.dueDate !== undefined) {
+      this.props.dueDate = Demand.parseDueDate(changes.dueDate);
     }
 
     if (changes.concluida !== undefined) {

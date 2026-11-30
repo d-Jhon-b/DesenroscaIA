@@ -15,7 +15,8 @@ Formato obrigatório de saída:
       "esforco": "P | M | G",
       "proximoPasso": "Uma ação prática e imediata para executar, validar ou decidir sobre este item",
       "justificativa": "Motivo objetivo da prioridade em no máximo 1 frase",
-      "detalhes": "Texto detalhado opcional (null quando o contexto pedir objetividade)"
+      "detalhes": "Texto detalhado opcional (null quando o contexto pedir objetividade)",
+      "prazoEm": "Data limite no formato YYYY-MM-DD se houver prazo explícito ou relativo no texto (ex.: amanhã, sexta, dia 15), ou null se não houver prazo"
     }
   ]
 }
@@ -40,7 +41,10 @@ export function buildTriageUserMessage(
   caveats?: string | null,
   contextType: TriageContextInput = 'AUTO'
 ): string {
-  const sections: string[] = [];
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const sections: string[] = [
+    `DATA DE REFERÊNCIA ATUAL: ${todayIso} (use para calcular "prazoEm" em YYYY-MM-DD apenas quando o texto citar prazo; se não citar prazo, retorne null sem inventar datas).`,
+  ];
 
   if (contextType === 'AUTO') {
     sections.push(

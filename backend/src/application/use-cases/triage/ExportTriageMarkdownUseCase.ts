@@ -28,8 +28,11 @@ export class ExportTriageMarkdownUseCase {
 
     for (const demand of triage.demands) {
       const check = demand.concluida ? 'x' : ' ';
+      const dueLabel = demand.dueDate
+        ? ` | Prazo: ${demand.dueDate.toISOString().slice(0, 10)}`
+        : '';
       lines.push(
-        `- [${check}] **[${demand.urgencia} | ${demand.esforco} | ${demand.categoria}]** ${demand.titulo}`
+        `- [${check}] **[${demand.urgencia} | ${demand.esforco} | ${demand.categoria}${dueLabel}]** ${demand.titulo}`
       );
       lines.push(`  - **Próximo passo:** ${demand.proximoPasso}`);
       lines.push(`  - **Justificativa:** ${demand.justificativa}`);

@@ -13,6 +13,7 @@ export function createTriageRoutes(
 
   router.post('/', triageController.create);
   router.get('/', triageController.list);
+  router.get('/dashboard/overview', triageController.dashboard);
   router.get('/:id', triageController.getById);
   router.delete('/:id', triageController.delete);
   router.patch('/:id/share', triageController.toggleShare);
