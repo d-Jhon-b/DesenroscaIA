@@ -6,6 +6,7 @@ import { createContainer } from './main/container';
 import { createApiRouter } from './presentation/routes';
 import { errorHandler, AppError } from './presentation/middlewares/errorHandler';
 import { createRateLimiter } from './presentation/middlewares/rateLimiter';
+import { requestLogger } from './presentation/middlewares/requestLogger';
 
 export function buildAllowedOrigins(): Set<string> {
   const allowed = new Set<string>();
@@ -18,10 +19,15 @@ export function buildAllowedOrigins(): Set<string> {
   }
 
   if (env.VERCEL_URL) {
-    allowed.add(`https://${env.VERCEL_URL.trim()}`);
+    const cleanUrl = env.VERCEL_URL.trim().replace(/^https?:\/\//, '');
+    allowed.add(`https://${cleanUrl}`);
   }
   if (env.VERCEL_PROJECT_PRODUCTION_URL) {
-    allowed.add(`https://${env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`);
+    const cleanProdUrl = env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(
+      /^https?:\/\//,
+      ''
+    );
+    allowed.add(`https://${cleanProdUrl}`);
   }
 
   return allowed;
@@ -34,6 +40,7 @@ export function createApp() {
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  app.use(requestLogger);
 
   app.use(
     helmet({
@@ -51,11 +58,17 @@ export function createApp() {
         }
 
         const normalizedOrigin = requestOrigin.trim().replace(/\/+$/, '');
-        if (allowedOrigins.has(normalizedOrigin)) {
+        if (
+          allowedOrigins.has(normalizedOrigin) ||
+          normalizedOrigin.endsWith('.vercel.app')
+        ) {
           callback(null, true);
           return;
         }
 
+        console.warn(
+          `[CORS BLOCKED] Origem rejeitada: ${normalizedOrigin} | Permitidas: ${Array.from(allowedOrigins).join(', ')}`
+        );
         callback(
           new AppError(
             'Origem não autorizada pela política de segurança (CORS).',

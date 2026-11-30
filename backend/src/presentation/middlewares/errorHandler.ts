@@ -31,12 +31,16 @@ function mapDomainErrorStatus(err: DomainError): number {
 
 export function errorHandler(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ): void {
   if (err instanceof DomainError) {
-    res.status(mapDomainErrorStatus(err)).json({
+    const status = mapDomainErrorStatus(err);
+    console.warn(
+      `[DomainError] ${req.method} ${req.originalUrl} -> ${status} (${err.code}): ${err.message}`
+    );
+    res.status(status).json({
       error: {
         code: err.code,
         message: err.message,
@@ -46,6 +50,9 @@ export function errorHandler(
   }
 
   if (err instanceof AppError) {
+    console.warn(
+      `[AppError] ${req.method} ${req.originalUrl} -> ${err.statusCode} (${err.code}): ${err.message}`
+    );
     res.status(err.statusCode).json({
       error: {
         code: err.code,
@@ -56,6 +63,10 @@ export function errorHandler(
   }
 
   if (err instanceof ZodError) {
+    console.warn(
+      `[ZodValidationError] ${req.method} ${req.originalUrl} -> 422:`,
+      err.flatten().fieldErrors
+    );
     res.status(422).json({
       error: {
         code: 'VALIDATION_ERROR',
@@ -66,7 +77,13 @@ export function errorHandler(
     return;
   }
 
-  console.error('[Unhandled Error]', err);
+  const errorMessage = err instanceof Error ? err.message : String(err);
+  const errorStack = err instanceof Error ? err.stack : undefined;
+  console.error(
+    `[Unhandled 500 Error] ${req.method} ${req.originalUrl} -> ${errorMessage}`,
+    errorStack ?? err
+  );
+
   res.status(500).json({
     error: {
       code: 'INTERNAL_SERVER_ERROR',
