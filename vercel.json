@@ -1,18 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
-    "anunciaAI-api": {
+    "anunciaaiapi": {
       "root": "backend",
       "framework": "express",
       "entrypoint": "src/index.ts"
     },
-    "anunciaAI-interface": {
+    "anunciaaiinterface": {
       "root": "frontend",
       "framework": "vite",
       "bindings": [
         {
           "type": "service",
-          "service": "anunciaAI-api",
+          "service": "anunciaaiapi",
           "format": "url",
           "env": "PUBLIC_BACKEND_URL"
         }
@@ -23,13 +23,13 @@
     {
       "source": "/api/(.*)",
       "destination": {
-        "service": "anunciaAI-api"
+        "service": "anunciaaiapi"
       }
     },
     {
       "source": "/(.*)",
       "destination": {
-        "service": "anunciaAI-interface"
+        "service": "anunciaaiinterface"
       }
     }
   ]
