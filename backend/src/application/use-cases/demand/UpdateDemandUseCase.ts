@@ -14,6 +14,7 @@ export interface UpdateDemandInput {
   proximoPasso?: string;
   justificativa?: string;
   detalhes?: string | null;
+  dueDate?: string | null;
   concluida?: boolean;
   ordem?: number;
 }
@@ -47,6 +48,7 @@ export class UpdateDemandUseCase {
       proximoPasso: input.proximoPasso,
       justificativa: input.justificativa,
       detalhes: input.detalhes,
+      dueDate: input.dueDate,
       concluida: input.concluida,
       ordem: input.ordem,
     });

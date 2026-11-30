@@ -63,6 +63,7 @@ export class CreateTriageWithAiUseCase {
         proximoPasso: item.proximoPasso,
         justificativa: item.justificativa,
         detalhes: item.detalhes,
+        dueDate: item.prazoEm,
         ordem: index,
       })
     );

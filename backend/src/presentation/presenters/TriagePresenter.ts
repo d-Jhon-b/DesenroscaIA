@@ -1,6 +1,9 @@
 import type { Demand } from '../../domain/entities/Demand';
 import type { Triage } from '../../domain/entities/Triage';
-import type { TriageSummary } from '../../domain/repositories/ITriageRepository';
+import type {
+  DashboardOverview,
+  TriageSummary,
+} from '../../domain/repositories/ITriageRepository';
 
 export class TriagePresenter {
   public static demandToHTTP(demand: Demand) {
@@ -15,6 +18,7 @@ export class TriagePresenter {
       proximoPasso: demand.proximoPasso,
       justificativa: demand.justificativa,
       detalhes: demand.detalhes,
+      dueDate: demand.dueDate ? demand.dueDate.toISOString() : null,
       concluida: demand.concluida,
       ordem: demand.ordem,
       createdAt: demand.createdAt.toISOString(),
@@ -54,6 +58,7 @@ export class TriagePresenter {
         proximoPasso: d.proximoPasso,
         justificativa: d.justificativa,
         detalhes: d.detalhes,
+        dueDate: d.dueDate ? d.dueDate.toISOString() : null,
         concluida: d.concluida,
         ordem: d.ordem,
       })),
@@ -75,6 +80,24 @@ export class TriagePresenter {
       completedDemands: summary.completedDemands,
       createdAt: summary.createdAt.toISOString(),
       updatedAt: summary.updatedAt.toISOString(),
+    };
+  }
+
+  public static toDashboardHTTP(overview: DashboardOverview) {
+    return {
+      stats: overview.stats,
+      upcomingDeadlines: overview.upcomingDeadlines.map((item) => ({
+        demandId: item.demandId,
+        triageId: item.triageId,
+        triageTitle: item.triageTitle,
+        titulo: item.titulo,
+        urgencia: item.urgencia,
+        dueDate: item.dueDate.toISOString(),
+        isOverdue: item.isOverdue,
+      })),
+      recentTriages: overview.recentTriages.map((s) =>
+        TriagePresenter.toSummaryHTTP(s)
+      ),
     };
   }
 }

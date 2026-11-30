@@ -96,6 +96,13 @@ export class MockAiProvider implements IAiTriageProvider {
           : 'P';
 
     const titulo = segment.length > 65 ? `${segment.slice(0, 62).trim()}...` : segment;
+    const prazoEm = lower.includes('amanhã')
+      ? new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+      : lower.includes('hoje')
+        ? new Date().toISOString().slice(0, 10)
+        : lower.includes('sexta')
+          ? new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10)
+          : null;
 
     return {
       titulo,
@@ -112,6 +119,7 @@ export class MockAiProvider implements IAiTriageProvider {
             ? 'Demanda relevante com prazo moderado ou dependência de terceiros (modo demo).'
             : 'Tarefa sem prazo crítico imediato, pode ser executada após as prioridades (modo demo).',
       detalhes: includeDetails ? segment : null,
+      prazoEm,
     };
   }
 }

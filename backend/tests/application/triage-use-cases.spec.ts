@@ -5,6 +5,7 @@ import { UpdateDemandUseCase } from '../../src/application/use-cases/demand/Upda
 import { CreateTriageWithAiUseCase } from '../../src/application/use-cases/triage/CreateTriageWithAiUseCase';
 import { DeleteTriageUseCase } from '../../src/application/use-cases/triage/DeleteTriageUseCase';
 import { ExportTriageMarkdownUseCase } from '../../src/application/use-cases/triage/ExportTriageMarkdownUseCase';
+import { GetDashboardOverviewUseCase } from '../../src/application/use-cases/triage/GetDashboardOverviewUseCase';
 import { GetPublicTriageUseCase } from '../../src/application/use-cases/triage/GetPublicTriageUseCase';
 import { GetTriageByIdUseCase } from '../../src/application/use-cases/triage/GetTriageByIdUseCase';
 import { ListUserTriagesUseCase } from '../../src/application/use-cases/triage/ListUserTriagesUseCase';
@@ -13,6 +14,8 @@ import type { Demand } from '../../src/domain/entities/Demand';
 import { Triage } from '../../src/domain/entities/Triage';
 import { NotFoundDomainError } from '../../src/domain/errors/DomainError';
 import type {
+  DashboardDeadlineItem,
+  DashboardOverview,
   ITriageRepository,
   TriageSummary,
 } from '../../src/domain/repositories/ITriageRepository';
@@ -74,6 +77,62 @@ class InMemoryTriageRepository implements ITriageRepository {
       }
     }
     return summaries;
+  }
+
+  public async getDashboardOverview(userId: string): Promise<DashboardOverview> {
+    const summaries = await this.listByUser(userId);
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const soonThreshold = new Date(startOfToday.getTime() + 1000 * 60 * 60 * 48);
+
+    let totalDemands = 0;
+    let completedDemands = 0;
+    let highUrgencyPending = 0;
+    let overdueCount = 0;
+    let dueSoonCount = 0;
+    const upcomingDeadlines: DashboardDeadlineItem[] = [];
+
+    for (const entry of this.store.values()) {
+      if (entry.triage.userId !== userId) continue;
+      for (const d of entry.demands) {
+        totalDemands += 1;
+        if (d.concluida) {
+          completedDemands += 1;
+        } else {
+          if (d.urgencia === 'Alta') highUrgencyPending += 1;
+          if (d.dueDate) {
+            const isOverdue = d.dueDate < startOfToday;
+            if (isOverdue) overdueCount += 1;
+            else if (d.dueDate <= soonThreshold) dueSoonCount += 1;
+            upcomingDeadlines.push({
+              demandId: d.id,
+              triageId: entry.triage.id,
+              triageTitle: entry.triage.title,
+              titulo: d.titulo,
+              urgencia: d.urgencia,
+              dueDate: d.dueDate,
+              isOverdue,
+            });
+          }
+        }
+      }
+    }
+
+    upcomingDeadlines.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
+
+    return {
+      stats: {
+        totalTriages: summaries.length,
+        totalDemands,
+        pendingDemands: totalDemands - completedDemands,
+        completedDemands,
+        highUrgencyPending,
+        overdueCount,
+        dueSoonCount,
+      },
+      upcomingDeadlines,
+      recentTriages: summaries.slice(0, 5),
+    };
   }
 
   public async updateShareStatus(
@@ -262,5 +321,37 @@ describe('Triage and Demand Application Use Cases', () => {
     expect(exported.markdown).toContain(
       '**Ressalvas / Critérios de prioridade:** Priorizar opções com chocolate para a festa.'
     );
+  });
+
+  it('computes dashboard overview with due dates, overdue alerts, and recent triages', async () => {
+    const repo = new InMemoryTriageRepository();
+    const createUseCase = new CreateTriageWithAiUseCase(repo, new MockAiProvider());
+    const addDemandUseCase = new AddDemandUseCase(repo);
+    const dashboardUseCase = new GetDashboardOverviewUseCase(repo);
+
+    const triage = await createUseCase.execute({
+      userId: 'user-1',
+      title: 'Entregas da Semana',
+      rawInput: 'Ajustar checkout mobile urgente amanhã.',
+      mode: 'demo',
+    });
+
+    await addDemandUseCase.execute({
+      triageId: triage.id,
+      userId: 'user-1',
+      titulo: 'Enviar relatório atrasado',
+      categoria: 'Freela',
+      urgencia: 'Alta',
+      esforco: 'P',
+      proximoPasso: 'Exportar PDF e enviar por e-mail',
+      dueDate: '2020-01-10',
+    });
+
+    const overview = await dashboardUseCase.execute('user-1');
+    expect(overview.stats.totalTriages).toBe(1);
+    expect(overview.stats.overdueCount).toBe(1);
+    expect(overview.upcomingDeadlines[0].isOverdue).toBe(true);
+    expect(overview.upcomingDeadlines[0].titulo).toBe('Enviar relatório atrasado');
+    expect(overview.recentTriages).toHaveLength(1);
   });
 });

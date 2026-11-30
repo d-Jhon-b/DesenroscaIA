@@ -7,6 +7,7 @@ import { UpdateDemandUseCase } from '../application/use-cases/demand/UpdateDeman
 import { CreateTriageWithAiUseCase } from '../application/use-cases/triage/CreateTriageWithAiUseCase';
 import { DeleteTriageUseCase } from '../application/use-cases/triage/DeleteTriageUseCase';
 import { ExportTriageMarkdownUseCase } from '../application/use-cases/triage/ExportTriageMarkdownUseCase';
+import { GetDashboardOverviewUseCase } from '../application/use-cases/triage/GetDashboardOverviewUseCase';
 import { GetPublicTriageUseCase } from '../application/use-cases/triage/GetPublicTriageUseCase';
 import { GetTriageByIdUseCase } from '../application/use-cases/triage/GetTriageByIdUseCase';
 import { ListUserTriagesUseCase } from '../application/use-cases/triage/ListUserTriagesUseCase';
@@ -61,6 +62,9 @@ export function createContainer() {
   const exportTriageMarkdownUseCase = new ExportTriageMarkdownUseCase(
     triageRepository
   );
+  const getDashboardOverviewUseCase = new GetDashboardOverviewUseCase(
+    triageRepository
+  );
 
   const addDemandUseCase = new AddDemandUseCase(triageRepository);
   const updateDemandUseCase = new UpdateDemandUseCase(triageRepository);
@@ -78,7 +82,8 @@ export function createContainer() {
     getTriageByIdUseCase,
     deleteTriageUseCase,
     toggleShareTriageUseCase,
-    exportTriageMarkdownUseCase
+    exportTriageMarkdownUseCase,
+    getDashboardOverviewUseCase
   );
   const demandController = new DemandController(
     addDemandUseCase,

@@ -45,6 +45,7 @@ export const demands = pgTable('demands', {
   proximoPasso: text('proximo_passo').notNull(),
   justificativa: text('justificativa').notNull(),
   detalhes: text('detalhes'),
+  dueDate: timestamp('due_date', { withTimezone: true }),
   concluida: boolean('concluida').notNull().default(false),
   ordem: integer('ordem').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
