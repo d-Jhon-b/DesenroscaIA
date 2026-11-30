@@ -17,6 +17,7 @@
 | [02-arquitetura.md](./02-arquitetura.md) | Arquitetura Backend (DDD + Clean Arch + MVC), Banco (Drizzle) e Frontend | Concluído (v1.1) |
 | [03-api-keys-e-servicos-free.md](./03-api-keys-e-servicos-free.md) | Passo a passo para obter API Keys e serviços 100% gratuitos | Concluído (v1.1) |
 | [04-diario-de-ia.md](./04-diario-de-ia.md) | Diário de IA (melhor prompt, erros reais, correções e aprendizados) | Concluído (v1) |
+| [05-deploy-vercel-e-docker.md](./05-deploy-vercel-e-docker.md) | Guia de deploy 100% free na Vercel, Docker e GitHub Actions CI | Concluído (v2) |
 
 ---
 
@@ -161,3 +162,9 @@
   - Atualizados `Docs/01-requisitos.md` e `Docs/02-arquitetura.md` com `TriageContext`, `caveats` (Ressalvas), `detalhes` adaptativos e os modelos ativos (`gemini-3.8-flash` / `openai/gpt-oss-20b`).
   - Criado `Docs/04-diario-de-ia.md` com os aprendizados reais do desenvolvimento pronto para entrega/PDF.
   - Executada auditoria final: `npm run lint` (0 erros/warnings), `npm run typecheck` (0 erros), `npm test` (24/24), verificação de `.env` fora do Git e `git push origin main`.
+
+### 2026-11-29 — Sessão 10: v2 — Prazos, Dashboard Mobile-First com Tab Bar, CI GitHub Actions, Vercel & Docker
+- **Branches integradas na `main`:**
+  1. `feat/due-dates-and-dashboard-api`: coluna `demands.due_date` no Neon, extração automática de prazos pela IA (`prazoEm`), `GetDashboardOverviewUseCase` (`GET /api/triages/dashboard/overview`) e 25 testes unitários passando.
+  2. `feat/mobile-first-dashboard-tabbar`: Bottom Tab Bar fixa mobile-first + 4 abas (`Início`, `Nova Triagem`, `Histórico` com busca/filtro por contexto e `Perfil` com status PWA/instalação), alertas de demandas vencidas/48h e seletor de data nos cards.
+  3. `chore/ci-docker-vercel-deploy`: GitHub Actions CI (`.github/workflows/ci.yml`), Vercel Serverless (`vercel.json`, `api/index.ts`), Docker multi-stage (`backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`) e `Docs/05-deploy-vercel-e-docker.md`.
