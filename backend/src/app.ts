@@ -85,7 +85,7 @@ export function createApp() {
   app.use('/', apiRouter);
 
   app.get('/', (_req: Request, res: Response) => {
-    return res.json({ message: 'API DesenroscaAI (anunciaAI-api)' });
+    return res.json({ message: 'API DesenroscaAI (anunciaaiapi)' });
   });
 
   app.use((_req, res) => {

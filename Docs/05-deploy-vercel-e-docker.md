@@ -4,17 +4,17 @@
 
 ---
 
-## 1. Deploy 100% Gratuito na Vercel (Vercel Services: `anunciaAI-api` + `anunciaAI-interface`)
+## 1. Deploy 100% Gratuito na Vercel (Vercel Services: `anunciaaiapi` + `anunciaaiinterface`)
 
 O projeto está configurado com `vercel.json` no modelo **Vercel Services** (monorepo com múltiplos serviços sob o mesmo domínio e roteamento interno):
 
-- **`anunciaAI-api`** (`root: "backend"`, `framework: "express"`, `entrypoint: "src/index.ts"`): serviço **interno por padrão**, exposto publicamente apenas para rotas sob `/api/(.*)`.
-- **`anunciaAI-interface`** (`root: "frontend"`, `framework: "vite"`): serviço público (`/(.*)`) que serve o PWA React e recebe o binding de serviço `PUBLIC_BACKEND_URL` apontando para `anunciaAI-api`.
+- **`anunciaaiapi`** (`root: "backend"`, `framework: "express"`, `entrypoint: "src/index.ts"`): serviço **interno por padrão**, exposto publicamente apenas para rotas sob `/api/(.*)`.
+- **`anunciaaiinterface`** (`root: "frontend"`, `framework: "vite"`): serviço público (`/(.*)`) que serve o PWA React e recebe o binding de serviço `PUBLIC_BACKEND_URL` apontando para `anunciaaiapi`.
 
 ### Passo a passo:
 1. Acesse **https://vercel.com/** e faça login com sua conta **GitHub**.
 2. Clique em **"Add New... → Project"** e importe o repositório `d-Jhon-b/DesenroscaIA`.
-3. Mantenha o **Root Directory** na raiz (`.`) — a Vercel detectará automaticamente os serviços `anunciaAI-api` e `anunciaAI-interface` declarados no `vercel.json`.
+3. Mantenha o **Root Directory** na raiz (`.`) — a Vercel detectará automaticamente os serviços `anunciaaiapi` e `anunciaaiinterface` declarados no `vercel.json`.
 4. Em **Environment Variables**, cadastre as variáveis do backend (não defina `PUBLIC_BACKEND_URL` manualmente, pois a Vercel injeta essa variável via binding):
    - `NODE_ENV` = `production`
    - `DATABASE_URL` = *(sua connection string do Neon PostgreSQL)*

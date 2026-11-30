@@ -172,7 +172,7 @@
 ### 2026-11-29 — Sessão 11: Vercel Multi-Services & Blindagem de Segurança (`feat/vercel-services-and-security-hardening`)
 - **O que foi feito:**
   - Criada branch `feat/vercel-services-and-security-hardening`.
-  - Atualizado `vercel.json` para o modelo **Vercel Services** com `anunciaAI-api` (`root: "backend"`, `framework: "express"`, `entrypoint: "src/index.ts"`, interno por padrão e exposto apenas via rewrite `/api/(.*)`) e `anunciaAI-interface` (`root: "frontend"`, `framework: "vite"`, com binding `PUBLIC_BACKEND_URL` apontando para `anunciaAI-api`).
+  - Atualizado `vercel.json` para o modelo **Vercel Services** com `anunciaaiapi` (`root: "backend"`, `framework: "express"`, `entrypoint: "src/index.ts"`, interno por padrão e exposto apenas via rewrite `/api/(.*)`) e `anunciaaiinterface` (`root: "frontend"`, `framework: "vite"`, com binding `PUBLIC_BACKEND_URL` apontando para `anunciaaiapi`).
   - Atualizado cliente HTTP do frontend (`frontend/src/services/api.ts`) e configuração do Vite (`frontend/vite.config.ts`) para ler `PUBLIC_BACKEND_URL` com fallback seguro para `/api`.
   - Removidos comentários inline de código em `backend/src/app.ts` (padrão Clean Code do projeto).
   - Blindagem de segurança no backend:

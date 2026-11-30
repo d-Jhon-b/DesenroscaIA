@@ -19,7 +19,7 @@ export function createApiRouter(container: AppContainer): Router {
   apiRouter.get('/health', (_req, res) => {
     const baseHealth = {
       status: 'ok',
-      service: 'anunciaAI-api',
+      service: 'anunciaaiapi',
       timestamp: new Date().toISOString(),
     };
 
