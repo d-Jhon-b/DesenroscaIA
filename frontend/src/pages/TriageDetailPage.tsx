@@ -51,6 +51,7 @@ export function TriageDetailPage() {
   const [newEsforco, setNewEsforco] = useState<Esforco>('P');
   const [newProximoPasso, setNewProximoPasso] = useState('');
   const [newJustificativa, setNewJustificativa] = useState('');
+  const [newDueDate, setNewDueDate] = useState('');
 
   useEffect(() => {
     if (!id) return;
@@ -111,6 +112,7 @@ export function TriageDetailPage() {
       proximoPasso: string;
       justificativa: string;
       detalhes: string | null;
+      dueDate: string | null;
     }
   ) => {
     if (!triage) return;
@@ -148,6 +150,7 @@ export function TriageDetailPage() {
       esforco: newEsforco,
       proximoPasso: newProximoPasso,
       justificativa: newJustificativa || undefined,
+      dueDate: newDueDate || null,
     });
     setTriage((prev) =>
       prev ? { ...prev, demands: [...prev.demands, created] } : prev
@@ -155,6 +158,7 @@ export function TriageDetailPage() {
     setNewTitulo('');
     setNewProximoPasso('');
     setNewJustificativa('');
+    setNewDueDate('');
     setShowAddForm(false);
   };
 
@@ -282,6 +286,13 @@ export function TriageDetailPage() {
                       <option value="Equipe">Equipe</option>
                       <option value="Pessoal">Pessoal</option>
                     </select>
+                    <input
+                      type="date"
+                      className={styles.input}
+                      value={newDueDate}
+                      onChange={(e) => setNewDueDate(e.target.value)}
+                      aria-label="Data limite opcional"
+                    />
                   </div>
                   <input
                     className={styles.input}

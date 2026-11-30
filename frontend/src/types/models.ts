@@ -28,6 +28,7 @@ export interface Demand {
   proximoPasso: string;
   justificativa: string;
   detalhes: string | null;
+  dueDate: string | null;
   concluida: boolean;
   ordem: number;
   createdAt: string;
@@ -72,6 +73,7 @@ export interface PublicDemand {
   proximoPasso: string;
   justificativa: string;
   detalhes: string | null;
+  dueDate: string | null;
   concluida: boolean;
   ordem: number;
 }
@@ -84,4 +86,28 @@ export interface PublicTriage {
   demands: PublicDemand[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface DashboardDeadlineItem {
+  demandId: string;
+  triageId: string;
+  triageTitle: string;
+  titulo: string;
+  urgencia: Urgencia;
+  dueDate: string;
+  isOverdue: boolean;
+}
+
+export interface DashboardOverview {
+  stats: {
+    totalTriages: number;
+    totalDemands: number;
+    pendingDemands: number;
+    completedDemands: number;
+    highUrgencyPending: number;
+    overdueCount: number;
+    dueSoonCount: number;
+  };
+  upcomingDeadlines: DashboardDeadlineItem[];
+  recentTriages: TriageSummary[];
 }

@@ -1,22 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  Clock,
-  FilePlus2,
-  Loader2,
-  QrCode,
-  Sparkles,
-  Trash2,
-} from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FilePlus2, Loader2, Sparkles } from 'lucide-react';
 import { AppHeader } from '../components/layout/AppHeader';
 import { ApiClientError } from '../services/api';
 import { triageService } from '../services/triageService';
-import type {
-  AiTriageMode,
-  TriageContextOption,
-  TriageSummary,
-} from '../types/models';
+import type { AiTriageMode, TriageContextOption } from '../types/models';
 import styles from './DashboardPage.module.css';
 
 const CONTEXT_OPTIONS: Array<{ value: TriageContextOption; label: string }> = [
@@ -31,7 +19,7 @@ const CONTEXT_OPTIONS: Array<{ value: TriageContextOption; label: string }> = [
 const EXAMPLE_INPUT =
   'Cliente pediu ajuste no botão de checkout que tá quebrando no mobile antes da apresentação de amanhã 10h. Também preciso revisar os slides do seminário de sexta e responder o João sobre a divisão das tarefas do grupo. Ah, e lembrar de organizar minhas pastas do semestre quando sobrar tempo.';
 
-export function DashboardPage() {
+export function NewTriagePage() {
   const navigate = useNavigate();
 
   const [title, setTitle] = useState('');
@@ -41,24 +29,6 @@ export function DashboardPage() {
   const [mode, setMode] = useState<AiTriageMode>('auto');
   const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-
-  const [triages, setTriages] = useState<TriageSummary[]>([]);
-  const [loadingList, setLoadingList] = useState(true);
-  const [listError, setListError] = useState<string | null>(null);
-
-  useEffect(() => {
-    triageService
-      .list()
-      .then((res) => setTriages(res.triages))
-      .catch((err) =>
-        setListError(
-          err instanceof ApiClientError
-            ? err.message
-            : 'Não foi possível carregar seu histórico.'
-        )
-      )
-      .finally(() => setLoadingList(false));
-  }, []);
 
   const handleLoadExample = () => {
     setTitle('Demandas da semana');
@@ -91,19 +61,6 @@ export function DashboardPage() {
     }
   };
 
-  const handleDeleteTriage = async (id: string) => {
-    try {
-      await triageService.delete(id);
-      setTriages((prev) => prev.filter((item) => item.id !== id));
-    } catch (err) {
-      setListError(
-        err instanceof ApiClientError
-          ? err.message
-          : 'Não foi possível excluir a triagem.'
-      );
-    }
-  };
-
   return (
     <>
       <AppHeader />
@@ -114,8 +71,8 @@ export function DashboardPage() {
             Nova Triagem com IA
           </h1>
           <p className={styles.sectionSubtitle}>
-            Cole mensagens soltas, anotações ou pedidos de clientes. O DesenroscaIA
-            separa, prioriza e sugere o próximo passo prático de cada demanda.
+            Cole mensagens soltas, receitas, pedidos ou ideias. A IA organiza por
+            urgência, prazos, esforço, próximo passo e detalhes adaptativos.
           </p>
 
           <form onSubmit={handleCreate} className={styles.form}>
@@ -132,14 +89,18 @@ export function DashboardPage() {
                 className={styles.input}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ex.: Sprint da semana, Prazos da faculdade..."
+                placeholder="Ex.: Sprint da semana, Cardápio da festa..."
                 maxLength={160}
               />
             </div>
 
             <div className={styles.field}>
               <label>Tipo / Contexto da anotação</label>
-              <div className={styles.contextChips} role="radiogroup" aria-label="Tipo de anotação">
+              <div
+                className={styles.contextChips}
+                role="radiogroup"
+                aria-label="Tipo de anotação"
+              >
                 {CONTEXT_OPTIONS.map((option) => (
                   <button
                     key={option.value}
@@ -157,18 +118,21 @@ export function DashboardPage() {
                 ))}
               </div>
               <span className={styles.fieldHint}>
-                Trabalho e Dia a Dia geram cards diretos; Evento e Serviço preservam instruções completas (receitas, roteiros, escopo) nos detalhes do card.
+                Trabalho e Dia a Dia geram cards diretos; Evento e Serviço preservam
+                instruções completas nos detalhes do card.
               </span>
             </div>
 
             <div className={styles.field}>
-              <label htmlFor="triage-raw">Texto livre (demandas, sugestões, ideias ou opções)</label>
+              <label htmlFor="triage-raw">
+                Texto livre (demandas, sugestões, ideias ou opções)
+              </label>
               <textarea
                 id="triage-raw"
                 className={styles.textarea}
                 value={rawInput}
                 onChange={(e) => setRawInput(e.target.value)}
-                placeholder="Cole aqui demandas, mensagens soltas, sugestões da equipe, receitas, ideias..."
+                placeholder="Cole aqui demandas, mensagens soltas, receitas, prazos..."
                 minLength={10}
                 maxLength={15000}
                 required
@@ -187,11 +151,13 @@ export function DashboardPage() {
                 className={`${styles.input} ${styles.caveatsTextarea}`}
                 value={caveats}
                 onChange={(e) => setCaveats(e.target.value)}
-                placeholder="Ex.: Temos pessoas intolerantes a lactose; priorizar opções com chocolate; foco em menor custo ou entrega até amanhã..."
+                placeholder="Ex.: Temos pessoas intolerantes a lactose; priorizar opções com chocolate; foco em menor custo..."
                 maxLength={2000}
               />
               <span className={styles.fieldHint}>
-                Se preencher ressalvas, a IA prioriza pelo que melhor atende esses critérios. Se deixar em branco, prioriza por prazos ou por maior semelhança/sinergia entre as opções ({caveats.length} / 2000).
+                Com ressalvas, a IA prioriza pelo que melhor atende seus critérios. Sem
+                ressalvas, prioriza por prazos ou semelhança/sinergia ({caveats.length} /
+                2000).
               </span>
             </div>
 
@@ -237,68 +203,6 @@ export function DashboardPage() {
               </button>
             </div>
           </form>
-        </section>
-
-        <section className={styles.sectionCard}>
-          <h2 className={styles.sectionTitle}>
-            <Clock size={20} />
-            Histórico de Triagens
-          </h2>
-          <p className={styles.sectionSubtitle}>
-            Suas triagens salvas ficam vinculadas à sua conta e em cache para consulta
-            offline.
-          </p>
-
-          {listError && <div className={styles.errorBox}>{listError}</div>}
-
-          {loadingList ? (
-            <p className={styles.emptyState}>Carregando histórico...</p>
-          ) : triages.length === 0 ? (
-            <p className={styles.emptyState}>
-              Nenhuma triagem criada ainda. Cole um texto acima ou clique em &quot;Carregar
-              exemplo&quot; para começar!
-            </p>
-          ) : (
-            <div className={styles.historyGrid}>
-              {triages.map((item) => (
-                <article key={item.id} className={styles.historyCard}>
-                  <div>
-                    <div className={styles.historyHeader}>
-                      <h3 className={styles.historyTitle}>{item.title}</h3>
-                    </div>
-                    <div className={styles.historyMeta}>
-                      <span className={styles.pill}>{item.contextType}</span>
-                      <span className={styles.pill}>
-                        {item.completedDemands}/{item.totalDemands} concluídas
-                      </span>
-                      <span className={styles.pill}>{item.aiProvider}</span>
-                      {item.isPublic && (
-                        <span className={`${styles.pill} ${styles.pillPublic}`}>
-                          <QrCode size={12} /> Público
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className={styles.historyFooter}>
-                    <Link to={`/triages/${item.id}`} className={styles.openLink}>
-                      Abrir triagem
-                      <ArrowRight size={15} />
-                    </Link>
-
-                    <button
-                      type="button"
-                      className={styles.deleteBtn}
-                      onClick={() => handleDeleteTriage(item.id)}
-                      aria-label={`Excluir triagem ${item.title}`}
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
         </section>
       </main>
     </>

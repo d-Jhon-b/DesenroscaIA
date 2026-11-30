@@ -95,6 +95,20 @@
   color: var(--color-text-muted);
 }
 
+.badgeDue {
+  gap: 0.3rem;
+}
+
+.badgeOverdue {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.badgeDueSoon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
 .detailBlock {
   display: flex;
   flex-direction: column;

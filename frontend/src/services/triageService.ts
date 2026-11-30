@@ -1,6 +1,7 @@
 import type {
   AiTriageMode,
   Categoria,
+  DashboardOverview,
   Demand,
   Esforco,
   PublicTriage,
@@ -26,6 +27,25 @@ export const triageService = {
     });
     offlineCache.saveTriageDetail(response.triage);
     return response.triage;
+  },
+
+  async getDashboardOverview(): Promise<{
+    overview: DashboardOverview;
+    fromCache: boolean;
+  }> {
+    try {
+      const overview = await apiRequest<DashboardOverview>(
+        '/triages/dashboard/overview'
+      );
+      offlineCache.saveDashboard(overview);
+      return { overview, fromCache: false };
+    } catch (error) {
+      const cached = offlineCache.loadDashboard();
+      if (cached && !navigator.onLine) {
+        return { overview: cached, fromCache: true };
+      }
+      throw error;
+    }
   },
 
   async list(): Promise<{ triages: TriageSummary[]; fromCache: boolean }> {
@@ -85,6 +105,7 @@ export const triageService = {
       proximoPasso: string;
       justificativa?: string;
       detalhes?: string | null;
+      dueDate?: string | null;
     }
   ) {
     const response = await apiRequest<{ demand: Demand }>(
@@ -108,6 +129,7 @@ export const triageService = {
       proximoPasso: string;
       justificativa: string;
       detalhes: string | null;
+      dueDate: string | null;
       concluida: boolean;
     }>
   ) {
