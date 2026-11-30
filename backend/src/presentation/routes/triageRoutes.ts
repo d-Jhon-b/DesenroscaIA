@@ -11,9 +11,9 @@ export function createTriageRoutes(
   const router = Router();
   const aiCreateRateLimiter = createRateLimiter({
     windowMs: 60 * 1000,
-    maxRequests: 15,
+    maxRequests: 5,
     message:
-      'Limite de geração de triagens por minuto atingido. Aguarde um instante.',
+      'Limite de proteção atingido (máximo de 5 triagens por minuto). Aguarde alguns segundos antes de enviar novamente.',
   });
 
   router.use(authMiddleware);
