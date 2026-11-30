@@ -1,21 +1,36 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install",
-  "buildCommand": "npm run build:frontend",
-  "outputDirectory": "frontend/dist",
-  "functions": {
-    "api/index.ts": {
-      "includeFiles": "backend/src/**"
+  "services": {
+    "anunciaAI-api": {
+      "root": "backend",
+      "framework": "express",
+      "entrypoint": "src/index.ts"
+    },
+    "anunciaAI-interface": {
+      "root": "frontend",
+      "framework": "vite",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "anunciaAI-api",
+          "format": "url",
+          "env": "PUBLIC_BACKEND_URL"
+        }
+      ]
     }
   },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index"
+      "destination": {
+        "service": "anunciaAI-api"
+      }
     },
     {
-      "source": "/((?!api/|assets/|sw\\.js|workbox-.*\\.js|manifest\\.webmanifest|icon\\.svg).*)",
-      "destination": "/index.html"
+      "source": "/(.*)",
+      "destination": {
+        "service": "anunciaAI-interface"
+      }
     }
   ]
 }

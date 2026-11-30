@@ -168,3 +168,17 @@
   1. `feat/due-dates-and-dashboard-api`: coluna `demands.due_date` no Neon, extração automática de prazos pela IA (`prazoEm`), `GetDashboardOverviewUseCase` (`GET /api/triages/dashboard/overview`) e 25 testes unitários passando.
   2. `feat/mobile-first-dashboard-tabbar`: Bottom Tab Bar fixa mobile-first + 4 abas (`Início`, `Nova Triagem`, `Histórico` com busca/filtro por contexto e `Perfil` com status PWA/instalação), alertas de demandas vencidas/48h e seletor de data nos cards.
   3. `chore/ci-docker-vercel-deploy`: GitHub Actions CI (`.github/workflows/ci.yml`), Vercel Serverless (`vercel.json`, `api/index.ts`), Docker multi-stage (`backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`) e `Docs/05-deploy-vercel-e-docker.md`.
+
+### 2026-11-29 — Sessão 11: Vercel Multi-Services & Blindagem de Segurança (`feat/vercel-services-and-security-hardening`)
+- **O que foi feito:**
+  - Criada branch `feat/vercel-services-and-security-hardening`.
+  - Atualizado `vercel.json` para o modelo **Vercel Services** com `anunciaAI-api` (`root: "backend"`, `framework: "express"`, `entrypoint: "src/index.ts"`, interno por padrão e exposto apenas via rewrite `/api/(.*)`) e `anunciaAI-interface` (`root: "frontend"`, `framework: "vite"`, com binding `PUBLIC_BACKEND_URL` apontando para `anunciaAI-api`).
+  - Atualizado cliente HTTP do frontend (`frontend/src/services/api.ts`) e configuração do Vite (`frontend/vite.config.ts`) para ler `PUBLIC_BACKEND_URL` com fallback seguro para `/api`.
+  - Removidos comentários inline de código em `backend/src/app.ts` (padrão Clean Code do projeto).
+  - Blindagem de segurança no backend:
+    - **CORS Anti-Intrusos (`app.ts`):** allowlist estrita validando `CORS_ORIGIN`, `VERCEL_URL` e `VERCEL_PROJECT_PRODUCTION_URL`, rejeitando curingas (`*`) e bloqueando origens externas com `403 CORS_ORIGIN_FORBIDDEN`.
+    - **Rate Limiting em 3 níveis (`rateLimiter.ts`):** Global (120 req/min), Auth `/api/auth/*` (25 req/15min contra brute-force) e IA `POST /api/triages` (15 req/min para proteção de cota Gemini/Groq).
+    - **JWT & Segredos (`env.ts`, `JwtTokenService.ts`):** algoritmo fixado em `HS256` e bloqueio de boot (`fail-fast`) caso `NODE_ENV=production` utilize o `JWT_SECRET` padrão de desenvolvimento.
+    - **Hardening HTTP & Sanitização:** `helmet` (`same-origin`), `x-powered-by` desativado, payload JSON limitado a `256kb` e ocultação de metadados de provedores no `/api/health` em produção.
+  - Validados `npm run lint` (0 erros), `npm run typecheck` (0 erros), `npm test` (25/25 passando) e `npm run build`.
+- **Próximo passo:** Aguardar validação da branch `feat/vercel-services-and-security-hardening` antes de realizar o merge (`--no-ff`) na `main`.

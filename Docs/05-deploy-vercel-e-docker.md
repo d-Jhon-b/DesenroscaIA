@@ -1,34 +1,37 @@
-# DesenroscaIA — Guia de Deploy 100% Free (Vercel) e Containers (Docker)
+# DesenroscaIA — Guia de Deploy 100% Free (Vercel Multi-Services) e Containers (Docker)
 
 > **Última atualização:** 2026-11-29  
 
 ---
 
-## 1. Deploy 100% Gratuito na Vercel (Frontend PWA + Backend Serverless)
+## 1. Deploy 100% Gratuito na Vercel (Vercel Services: `anunciaAI-api` + `anunciaAI-interface`)
 
-O projeto já está configurado com `vercel.json` e `api/index.ts` para rodar **Frontend PWA + API Express no mesmo domínio** (zero dor de cabeça com CORS e sem *cold sleep* de 50 segundos).
+O projeto está configurado com `vercel.json` no modelo **Vercel Services** (monorepo com múltiplos serviços sob o mesmo domínio e roteamento interno):
+
+- **`anunciaAI-api`** (`root: "backend"`, `framework: "express"`, `entrypoint: "src/index.ts"`): serviço **interno por padrão**, exposto publicamente apenas para rotas sob `/api/(.*)`.
+- **`anunciaAI-interface`** (`root: "frontend"`, `framework: "vite"`): serviço público (`/(.*)`) que serve o PWA React e recebe o binding de serviço `PUBLIC_BACKEND_URL` apontando para `anunciaAI-api`.
 
 ### Passo a passo:
 1. Acesse **https://vercel.com/** e faça login com sua conta **GitHub**.
 2. Clique em **"Add New... → Project"** e importe o repositório `d-Jhon-b/DesenroscaIA`.
-3. Mantenha o **Root Directory** na raiz (`.`) — o `vercel.json` já define `buildCommand`, `outputDirectory` (`frontend/dist`) e as rotas `/api/*`.
-4. Em **Environment Variables**, cadastre as mesmas variáveis do `backend/.env`:
+3. Mantenha o **Root Directory** na raiz (`.`) — a Vercel detectará automaticamente os serviços `anunciaAI-api` e `anunciaAI-interface` declarados no `vercel.json`.
+4. Em **Environment Variables**, cadastre as variáveis do backend (não defina `PUBLIC_BACKEND_URL` manualmente, pois a Vercel injeta essa variável via binding):
    - `NODE_ENV` = `production`
    - `DATABASE_URL` = *(sua connection string do Neon PostgreSQL)*
-   - `JWT_SECRET` = *(sua chave secreta de 64 caracteres)*
+   - `JWT_SECRET` = *(sua chave secreta exclusiva de 64 caracteres — obrigatória em produção)*
    - `JWT_EXPIRES_IN` = `7d`
    - `GEMINI_API_KEY` = *(sua chave do Google AI Studio)*
    - `GEMINI_MODEL` = `gemini-3.8-flash`
    - `GROQ_API_KEY` = *(sua chave da Groq — fallback opcional)*
    - `GROQ_MODEL` = `openai/gpt-oss-20b`
-   - `CORS_ORIGIN` = `https://<seu-dominio>.vercel.app`
-5. Clique em **Deploy**. Ao concluir, seu PWA já estará acessível em HTTPS (requisito para instalação PWA no celular e leitura de QR Code!).
+   - `CORS_ORIGIN` = `https://<seu-dominio>.vercel.app` *(além disso, `VERCEL_URL` e `VERCEL_PROJECT_PRODUCTION_URL` são autorizados automaticamente)*
+5. Clique em **Deploy**.
 
 ---
 
 ## 2. Portabilidade com Docker (Local ou Cloud Run / VPS / AWS)
 
-Embora a Vercel execute Serverless Functions (e não containers), o repositório inclui **Dockerfiles multi-stage** (`backend/Dockerfile`, `frontend/Dockerfile` + Nginx proxy) e `docker-compose.yml` para padronização local e migração futura para qualquer nuvem de containers:
+O repositório inclui **Dockerfiles multi-stage** (`backend/Dockerfile`, `frontend/Dockerfile` + Nginx proxy) e `docker-compose.yml`:
 
 ```powershell
 # Certifique-se de ter backend/.env preenchido e Docker Desktop ativo
@@ -40,11 +43,20 @@ docker compose up --build
 
 ---
 
-## 3. GitHub Actions CI (`.github/workflows/ci.yml`)
+## 3. Camadas de Segurança Aplicadas
 
-A cada `push` ou `pull_request` na branch `main`, o pipeline automatizado valida:
-1. Segurança: bloqueia o build se qualquer arquivo `.env` real estiver rastreado no Git.
-2. `npm run lint` (ESLint 9 em todo o monorepo).
-3. `npm run typecheck` (TypeScript `strict` no backend e frontend).
-4. `npm test` (25 testes unitários DDD/Application/AI com Vitest).
-5. `npm run build` (build do backend + build do frontend PWA com Service Worker).
+1. **Isolamento de Serviços e CORS Estrito (`app.ts`):**
+   - Bloqueia origens externas não listadas em `CORS_ORIGIN` (ou nos domínios oficiais da Vercel `VERCEL_URL` / `VERCEL_PROJECT_PRODUCTION_URL`) com erro `403 CORS_ORIGIN_FORBIDDEN`.
+   - Rejeita curingas (`*`) quando `credentials: true` está ativo.
+2. **Rate Limiting em Três Níveis (`rateLimiter.ts`):**
+   - **Global:** máx. 120 requisições/minuto por IP.
+   - **Autenticação (`/api/auth/*`):** máx. 25 requisições a cada 15 minutos por IP (proteção contra *brute-force* e *credential stuffing*).
+   - **Triagem com IA (`POST /api/triages`):** máx. 15 gerações/minuto por IP (proteção de cota da API Gemini/Groq).
+3. **Blindagem de Headers e Payload (`helmet` + `express.json`):**
+   - `helmet` com `crossOriginResourcePolicy: same-origin` e `referrerPolicy: strict-origin-when-cross-origin`.
+   - `x-powered-by` desabilitado e limite estrito de JSON reduzido para `256kb`.
+4. **Segurança de JWT e Segredos (`env.ts` + `JwtTokenService.ts`):**
+   - Algoritmo fixado explicitamente em `HS256` na assinatura e verificação (previne *algorithm confusion attacks*).
+   - Bloqueio automático de inicialização (`boot fail-fast`) caso `NODE_ENV=production` esteja usando o `JWT_SECRET` padrão de desenvolvimento.
+5. **Sanitização de Healthcheck (`/api/health`):**
+   - Em `production`, oculta metadados internos sobre quais provedores/chaves estão configurados.
