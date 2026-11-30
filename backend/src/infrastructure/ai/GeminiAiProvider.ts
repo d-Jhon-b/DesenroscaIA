@@ -33,6 +33,7 @@ export class GeminiAiProvider implements IAiTriageProvider {
         systemInstruction: TRIAGE_SYSTEM_PROMPT,
         responseMimeType: 'application/json',
         temperature: 0.2,
+        maxOutputTokens: 8192,
       },
     });
 
