@@ -182,3 +182,12 @@
     - **Hardening HTTP & Sanitização:** `helmet` (`same-origin`), `x-powered-by` desativado, payload JSON limitado a `256kb` e ocultação de metadados de provedores no `/api/health` em produção.
   - Validados `npm run lint` (0 erros), `npm run typecheck` (0 erros), `npm test` (25/25 passando) e `npm run build`.
 - **Próximo passo:** Aguardar validação da branch `feat/vercel-services-and-security-hardening` antes de realizar o merge (`--no-ff`) na `main`.
+
+### 2026-11-29 — Sessão 12: Rate Limiting na Nova Triagem & Tela de Loading Animada Paimon (`feat/triage-rate-limit-and-paimon-loading`)
+- **O que foi feito:**
+  - Recortados os 2 sprite sheets (`paimon gira.jpg` e `paimon.jpg`) em 8 sprites PNG individuais (`320x320`) com remoção automática de fundo branco por *flood-fill* preservando detalhes internos (`frontend/src/assets/paimon/paimon-spin-1..4.png` e `paimon-pose-1..4.png`).
+  - Criado o componente `TriageLoadingModal` (`frontend/src/components/triage/TriageLoadingModal.tsx`) com animação frame-by-frame da Paimon flutuando e girando, barra de progresso, mensagens dinâmicas de cada etapa da IA, cronômetro e alternador de estilo (`Modo: Voo & Giro` / `Modo: Giro 360°`).
+  - Implementado Rate Limiting e proteção contra envios múltiplos consecutivos na tela `NewTriagePage.tsx`:
+    - *Single-flight lock* (`useRef`) contra cliques duplos simultâneos.
+    - Cooldown de 12 segundos entre envios e janela deslizante de no máximo 3 triagens por minuto (persistida em `localStorage`), com contador regressivo ao vivo no botão e badge de cota no topo do card.
+    - Rate limiter do endpoint `POST /api/triages` no backend ajustado para no máximo 5 requisições/minuto por IP.

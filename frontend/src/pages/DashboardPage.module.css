@@ -29,6 +29,34 @@
   font-size: 0.92rem;
 }
 
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.rateLimitBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rateLimitBadgeCooldown {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
 .form {
   display: flex;
   flex-direction: column;
