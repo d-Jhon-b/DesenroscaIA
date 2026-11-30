@@ -1,10 +1,32 @@
-import type { PublicTriage, Triage, TriageSummary } from '../types/models';
+import type {
+  DashboardOverview,
+  PublicTriage,
+  Triage,
+  TriageSummary,
+} from '../types/models';
 
 const LIST_CACHE_KEY = 'desenroscaia:cache:triages:v1';
+const DASHBOARD_CACHE_KEY = 'desenroscaia:cache:dashboard:v1';
 const DETAIL_PREFIX = 'desenroscaia:cache:triage:v1:';
 const PUBLIC_PREFIX = 'desenroscaia:cache:public:v1:';
 
 export const offlineCache = {
+  saveDashboard(overview: DashboardOverview): void {
+    try {
+      localStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify(overview));
+    } catch {
+      return;
+    }
+  },
+
+  loadDashboard(): DashboardOverview | null {
+    try {
+      const raw = localStorage.getItem(DASHBOARD_CACHE_KEY);
+      return raw ? (JSON.parse(raw) as DashboardOverview) : null;
+    } catch {
+      return null;
+    }
+  },
   saveTriageList(triages: TriageSummary[]): void {
     try {
       localStorage.setItem(LIST_CACHE_KEY, JSON.stringify(triages));

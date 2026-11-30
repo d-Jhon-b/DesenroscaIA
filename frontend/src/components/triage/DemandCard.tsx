@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -32,6 +33,7 @@ interface DemandCardProps {
       proximoPasso: string;
       justificativa: string;
       detalhes: string | null;
+      dueDate: string | null;
     }
   ) => Promise<void>;
   onDelete?: (id: string) => Promise<void>;
@@ -41,6 +43,28 @@ function urgencyClass(urgencia: Urgencia): string {
   if (urgencia === 'Alta') return styles.urgencyAlta;
   if (urgencia === 'Média') return styles.urgencyMedia;
   return styles.urgencyBaixa;
+}
+
+function formatDueBadge(dueDateIso: string, concluida: boolean): {
+  label: string;
+  className: string;
+} {
+  const date = new Date(dueDateIso);
+  const formatted = date.toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+  if (concluida) {
+    return { label: `Prazo: ${formatted}`, className: styles.badgeNeutral };
+  }
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const soonThreshold = new Date(startOfToday.getTime() + 1000 * 60 * 60 * 48);
+
+  if (date < startOfToday) {
+    return { label: `Vencida (${formatted})`, className: styles.badgeOverdue };
+  }
+  if (date <= soonThreshold) {
+    return { label: `Vence em breve (${formatted})`, className: styles.badgeDueSoon };
+  }
+  return { label: `Prazo: ${formatted}`, className: styles.badgeNeutral };
 }
 
 export function DemandCard({
@@ -61,6 +85,9 @@ export function DemandCard({
   const [proximoPasso, setProximoPasso] = useState(demand.proximoPasso);
   const [justificativa, setJustificativa] = useState(demand.justificativa);
   const [detalhes, setDetalhes] = useState(demand.detalhes ?? '');
+  const [dueDate, setDueDate] = useState(
+    demand.dueDate ? demand.dueDate.slice(0, 10) : ''
+  );
 
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -75,6 +102,7 @@ export function DemandCard({
         proximoPasso,
         justificativa,
         detalhes: detalhes.trim() || null,
+        dueDate: dueDate || null,
       });
       setEditing(false);
     } finally {
@@ -140,6 +168,17 @@ export function DemandCard({
                 <option value="Equipe">Equipe</option>
                 <option value="Pessoal">Pessoal</option>
               </select>
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor={`due-${demand.id}`}>Data limite (opcional)</label>
+              <input
+                id={`due-${demand.id}`}
+                type="date"
+                className={styles.input}
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+              />
             </div>
           </div>
 
@@ -250,6 +289,15 @@ export function DemandCard({
         <span className={`${styles.badge} ${styles.badgeNeutral}`}>
           {demand.categoria}
         </span>
+        {demand.dueDate && (() => {
+          const due = formatDueBadge(demand.dueDate, demand.concluida);
+          return (
+            <span className={`${styles.badge} ${styles.badgeDue} ${due.className}`}>
+              <Calendar size={12} />
+              {due.label}
+            </span>
+          );
+        })()}
       </div>
 
       <div className={styles.detailBlock}>

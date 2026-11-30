@@ -1,8 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { AuthProvider } from './contexts/AuthContext';
-import { DashboardPage } from './pages/DashboardPage';
+import { HistoryPage } from './pages/HistoryPage';
+import { HomeDashboardPage } from './pages/HomeDashboardPage';
 import { LoginPage } from './pages/LoginPage';
+import { NewTriagePage } from './pages/NewTriagePage';
+import { ProfilePage } from './pages/ProfilePage';
 import { PublicSharePage } from './pages/PublicSharePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { TriageDetailPage } from './pages/TriageDetailPage';
@@ -19,7 +22,31 @@ export function App() {
             path="/"
             element={
               <ProtectedRoute>
-                <DashboardPage />
+                <HomeDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/new"
+            element={
+              <ProtectedRoute>
+                <NewTriagePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/history"
+            element={
+              <ProtectedRoute>
+                <HistoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
               </ProtectedRoute>
             }
           />
