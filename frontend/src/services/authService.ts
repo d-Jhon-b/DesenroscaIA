@@ -23,7 +23,25 @@ export const authService = {
     });
   },
 
+  loginWithGoogle(idToken: string) {
+    return apiRequest<AuthResponse>('/auth/google', {
+      method: 'POST',
+      body: { idToken },
+      authenticated: false,
+    });
+  },
+
   me() {
     return apiRequest<{ user: User }>('/auth/me');
+  },
+
+  updatePreferences(input: {
+    emailNotificationsEnabled?: boolean;
+    name?: string;
+  }) {
+    return apiRequest<{ user: User }>('/auth/preferences', {
+      method: 'PATCH',
+      body: input,
+    });
   },
 };

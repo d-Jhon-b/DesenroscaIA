@@ -12,7 +12,14 @@ export const users = pgTable('users', {
   id: uuid('id').defaultRandom().primaryKey(),
   name: varchar('name', { length: 120 }).notNull(),
   email: varchar('email', { length: 255 }).notNull().unique(),
-  passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+  passwordHash: varchar('password_hash', { length: 255 }),
+  authProvider: varchar('auth_provider', { length: 20 }).notNull().default('local'),
+  firebaseUid: varchar('firebase_uid', { length: 128 }).unique(),
+  avatarUrl: text('avatar_url'),
+  emailVerified: boolean('email_verified').notNull().default(false),
+  emailNotificationsEnabled: boolean('email_notifications_enabled')
+    .notNull()
+    .default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 

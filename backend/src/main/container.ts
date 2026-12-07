@@ -1,6 +1,8 @@
 import { GetProfileUseCase } from '../application/use-cases/auth/GetProfileUseCase';
 import { LoginUserUseCase } from '../application/use-cases/auth/LoginUserUseCase';
+import { LoginWithGoogleUseCase } from '../application/use-cases/auth/LoginWithGoogleUseCase';
 import { RegisterUserUseCase } from '../application/use-cases/auth/RegisterUserUseCase';
+import { UpdateUserPreferencesUseCase } from '../application/use-cases/auth/UpdateUserPreferencesUseCase';
 import { AddDemandUseCase } from '../application/use-cases/demand/AddDemandUseCase';
 import { DeleteDemandUseCase } from '../application/use-cases/demand/DeleteDemandUseCase';
 import { UpdateDemandUseCase } from '../application/use-cases/demand/UpdateDemandUseCase';
@@ -19,6 +21,7 @@ import { MockAiProvider } from '../infrastructure/ai/MockAiProvider';
 import { DrizzleTriageRepository } from '../infrastructure/database/repositories/DrizzleTriageRepository';
 import { DrizzleUserRepository } from '../infrastructure/database/repositories/DrizzleUserRepository';
 import { BcryptPasswordHasher } from '../infrastructure/security/BcryptPasswordHasher';
+import { FirebaseTokenVerifier } from '../infrastructure/security/FirebaseTokenVerifier';
 import { JwtTokenService } from '../infrastructure/security/JwtTokenService';
 import { AuthController } from '../presentation/controllers/AuthController';
 import { DemandController } from '../presentation/controllers/DemandController';
@@ -31,6 +34,7 @@ export function createContainer() {
   const triageRepository = new DrizzleTriageRepository();
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JwtTokenService();
+  const firebaseTokenVerifier = new FirebaseTokenVerifier();
 
   const aiProvider = new FallbackAiProvider(
     new GeminiAiProvider(),
@@ -48,7 +52,15 @@ export function createContainer() {
     passwordHasher,
     tokenService
   );
+  const loginWithGoogleUseCase = new LoginWithGoogleUseCase(
+    userRepository,
+    firebaseTokenVerifier,
+    tokenService
+  );
   const getProfileUseCase = new GetProfileUseCase(userRepository);
+  const updateUserPreferencesUseCase = new UpdateUserPreferencesUseCase(
+    userRepository
+  );
 
   const createTriageWithAiUseCase = new CreateTriageWithAiUseCase(
     triageRepository,
@@ -74,7 +86,9 @@ export function createContainer() {
   const authController = new AuthController(
     registerUserUseCase,
     loginUserUseCase,
-    getProfileUseCase
+    getProfileUseCase,
+    loginWithGoogleUseCase,
+    updateUserPreferencesUseCase
   );
   const triageController = new TriageController(
     createTriageWithAiUseCase,

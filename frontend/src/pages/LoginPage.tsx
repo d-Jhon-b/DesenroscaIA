@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
+import { GoogleSignInButton } from '../components/auth/GoogleSignInButton';
 import { useAuth } from '../hooks/useAuth';
+import { isFirebaseGoogleAuthConfigured } from '../infrastructure/firebase';
 import { ApiClientError } from '../services/api';
 import styles from './AuthPage.module.css';
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -32,6 +35,23 @@ export function LoginPage() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setError(null);
+    setGoogleSubmitting(true);
+    try {
+      await loginWithGoogle();
+      navigate('/', { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível entrar com sua conta Google.'
+      );
+    } finally {
+      setGoogleSubmitting(false);
+    }
+  };
+
   return (
     <main className={styles.page}>
       <section className={styles.card}>
@@ -45,13 +65,27 @@ export function LoginPage() {
           Acesse seu histórico de triagens e priorize suas demandas com IA.
         </p>
 
-        <form onSubmit={handleSubmit} className={styles.form}>
-          {error && (
-            <div className={styles.errorBox} role="alert">
-              {error}
-            </div>
-          )}
+        {error && (
+          <div className={styles.errorBox} role="alert">
+            {error}
+          </div>
+        )}
 
+        {isFirebaseGoogleAuthConfigured && (
+          <>
+            <GoogleSignInButton
+              onClick={handleGoogleLogin}
+              disabled={submitting}
+              loading={googleSubmitting}
+            />
+
+            <div className={styles.divider}>
+              <span>ou com e-mail e senha</span>
+            </div>
+          </>
+        )}
+
+        <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.field}>
             <label htmlFor="login-email">E-mail</label>
             <input
@@ -62,6 +96,7 @@ export function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="voce@exemplo.com"
               required
+              disabled={submitting || googleSubmitting}
             />
           </div>
 
@@ -75,10 +110,15 @@ export function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Sua senha"
               required
+              disabled={submitting || googleSubmitting}
             />
           </div>
 
-          <button type="submit" className={styles.submitBtn} disabled={submitting}>
+          <button
+            type="submit"
+            className={styles.submitBtn}
+            disabled={submitting || googleSubmitting}
+          >
             {submitting ? 'Entrando...' : 'Entrar'}
           </button>
         </form>

@@ -1,7 +1,7 @@
 # DesenroscaIA — Arquitetura do Sistema
 
-> **Versão:** 1.0  
-> **Última atualização:** 2026-11-29  
+> **Versão:** 2.0  
+> **Última atualização:** 2026-12-06  
 
 ---
 
@@ -146,7 +146,12 @@ erDiagram
         uuid id PK
         varchar name
         varchar email UK
-        varchar password_hash
+        varchar password_hash "nullable (Google-only)"
+        varchar auth_provider "local | google | hybrid"
+        varchar firebase_uid UK "nullable"
+        text avatar_url "nullable"
+        boolean email_verified
+        boolean email_notifications_enabled
         timestamp created_at
     }
 
@@ -175,6 +180,7 @@ erDiagram
         text proximo_passo
         text justificativa
         text detalhes "nullable"
+        timestamp due_date "nullable"
         boolean concluida
         integer ordem
         timestamp created_at
@@ -188,18 +194,21 @@ erDiagram
 
 | Método | Rota | Auth | Descrição |
 | :--- | :--- | :---: | :--- |
-| `GET` | `/api/health` | Não | Healthcheck da API |
-| `POST` | `/api/auth/register` | Não | Criar conta |
-| `POST` | `/api/auth/login` | Não | Autenticar e retornar JWT |
-| `GET` | `/api/auth/me` | JWT | Dados do usuário autenticado |
-| `POST` | `/api/triages` | JWT | Criar nova triagem (envia texto para IA ou modo Demo) |
+| `GET` | `/api/health` | Não | Healthcheck da API (sanitizado em produção) |
+| `POST` | `/api/auth/register` | Não | Criar conta com e-mail e senha |
+| `POST` | `/api/auth/login` | Não | Autenticar por e-mail/senha e retornar JWT |
+| `POST` | `/api/auth/google` | Não | Autenticar via Firebase ID Token (RS256), criando ou vinculando conta Google |
+| `GET` | `/api/auth/me` | JWT | Dados do usuário autenticado (provider, avatar, verificação e preferências) |
+| `PATCH` | `/api/auth/preferences` | JWT | Atualizar preferências do usuário (ex.: alertas de prazo por e-mail) |
+| `GET` | `/api/triages/dashboard/overview` | JWT | KPIs do Dashboard inicial, alertas de prazos (vencidos/48h) e triagens recentes |
+| `POST` | `/api/triages` | JWT | Criar nova triagem (Auto com Circuit Breaker, Gemini, Groq ou Demo + Guardrails) |
 | `GET` | `/api/triages` | JWT | Listar histórico de triagens do usuário |
 | `GET` | `/api/triages/:id` | JWT | Obter detalhes de uma triagem e suas demandas |
 | `DELETE` | `/api/triages/:id` | JWT | Excluir triagem (cascade nas demandas) |
 | `PATCH` | `/api/triages/:id/share` | JWT | Ativar ou revogar compartilhamento público (`shareToken`) |
 | `GET` | `/api/triages/:id/export/markdown` | JWT | Exportar triagem formatada em Markdown |
 | `POST` | `/api/triages/:id/demands` | JWT | Adicionar demanda manual a uma triagem |
-| `PATCH` | `/api/triages/:id/demands/:demandId` | JWT | Editar campos ou alternar `concluida` |
+| `PATCH` | `/api/triages/:id/demands/:demandId` | JWT | Editar campos (incluindo `dueDate` e `detalhes`) ou alternar `concluida` |
 | `DELETE` | `/api/triages/:id/demands/:demandId` | JWT | Excluir demanda |
 | `GET` | `/api/public/triages/:shareToken` | Não | Visualizar triagem pública somente-leitura (via link/QR Code) |
 

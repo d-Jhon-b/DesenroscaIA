@@ -6,6 +6,11 @@ export interface AuthContextValue {
   loading: boolean;
   login: (input: { email: string; password: string }) => Promise<void>;
   register: (input: { name: string; email: string; password: string }) => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
+  updatePreferences: (input: {
+    emailNotificationsEnabled?: boolean;
+    name?: string;
+  }) => Promise<void>;
   logout: () => void;
 }
 

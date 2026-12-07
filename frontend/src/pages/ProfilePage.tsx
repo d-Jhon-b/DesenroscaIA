@@ -1,33 +1,99 @@
-import { Download, LogOut, Smartphone, User, Wifi, WifiOff } from 'lucide-react';
+import { useState } from 'react';
+import {
+  Bell,
+  CheckCircle2,
+  Download,
+  LogOut,
+  ShieldCheck,
+  Smartphone,
+  User,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
 import { AppHeader } from '../components/layout/AppHeader';
 import { useAuth } from '../hooks/useAuth';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { usePwaInstall } from '../hooks/usePwaInstall';
 import styles from './ProfilePage.module.css';
 
+function formatAuthProvider(provider?: string): string {
+  if (provider === 'google') return 'Conta Google (Firebase)';
+  if (provider === 'hybrid') return 'Google + E-mail e Senha';
+  return 'E-mail e Senha';
+}
+
 export function ProfilePage() {
-  const { user, logout } = useAuth();
+  const { user, logout, updatePreferences } = useAuth();
   const isOnline = useOnlineStatus();
   const { canInstall, isInstalled, install } = usePwaInstall();
+
+  const [savingPrefs, setSavingPrefs] = useState(false);
+  const [prefFeedback, setPrefFeedback] = useState<string | null>(null);
+
+  const handleToggleEmailNotifications = async () => {
+    if (!user || savingPrefs) return;
+    setSavingPrefs(true);
+    setPrefFeedback(null);
+    try {
+      const nextValue = !user.emailNotificationsEnabled;
+      await updatePreferences({ emailNotificationsEnabled: nextValue });
+      setPrefFeedback(
+        nextValue
+          ? 'Preferência salva: alertas por e-mail ativados.'
+          : 'Preferência salva: alertas por e-mail desativados.'
+      );
+    } catch {
+      setPrefFeedback('Não foi possível salvar sua preferência agora.');
+    } finally {
+      setSavingPrefs(false);
+    }
+  };
 
   return (
     <>
       <AppHeader />
       <main className={styles.container}>
         <section className={styles.card}>
-          <h1 className={styles.title}>
-            <User size={20} />
-            Minha Conta
-          </h1>
+          <div className={styles.profileHeader}>
+            {user?.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt={`Foto de ${user.name}`}
+                className={styles.avatar}
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className={styles.avatarFallback} aria-hidden="true">
+                <User size={24} />
+              </div>
+            )}
+            <div>
+              <h1 className={styles.title}>{user?.name ?? 'Minha Conta'}</h1>
+              <div className={styles.badgesRow}>
+                <span className={styles.badge}>
+                  <ShieldCheck size={13} />
+                  {formatAuthProvider(user?.authProvider)}
+                </span>
+                {user?.emailVerified && (
+                  <span className={`${styles.badge} ${styles.badgeVerified}`}>
+                    <CheckCircle2 size={13} />
+                    E-mail verificado
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
 
           <div>
             <div className={styles.row}>
-              <span className={styles.label}>Nome</span>
-              <span className={styles.value}>{user?.name}</span>
-            </div>
-            <div className={styles.row}>
               <span className={styles.label}>E-mail</span>
               <span className={styles.value}>{user?.email}</span>
+            </div>
+            <div className={styles.row}>
+              <span className={styles.label}>Método de login</span>
+              <span className={styles.value}>
+                {formatAuthProvider(user?.authProvider)}
+              </span>
             </div>
             <div className={styles.row}>
               <span className={styles.label}>Conexão</span>
@@ -41,6 +107,38 @@ export function ProfilePage() {
               </span>
             </div>
           </div>
+        </section>
+
+        <section className={styles.card}>
+          <h2 className={styles.title}>
+            <Bell size={20} />
+            Notificações por E-mail
+          </h2>
+
+          <div className={styles.prefRow}>
+            <div>
+              <div className={styles.value}>Alertas de prazo por e-mail</div>
+              <p className={styles.prefHint}>
+                Deixe sua preferência salva no banco para receber lembretes automáticos
+                de demandas próximas do vencimento assim que o disparador de e-mails for
+                ativado.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(user?.emailNotificationsEnabled)}
+              className={`${styles.switchBtn} ${
+                user?.emailNotificationsEnabled ? styles.switchBtnActive : ''
+              }`}
+              onClick={handleToggleEmailNotifications}
+              disabled={savingPrefs || !isOnline}
+            >
+              <span className={styles.switchThumb} />
+            </button>
+          </div>
+
+          {prefFeedback && <p className={styles.prefFeedback}>{prefFeedback}</p>}
         </section>
 
         <section className={styles.card}>

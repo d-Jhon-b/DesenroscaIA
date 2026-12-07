@@ -24,8 +24,17 @@ O projeto está configurado com `vercel.json` no modelo **Vercel Services** (mon
    - `GEMINI_MODEL` = `gemini-3.8-flash`
    - `GROQ_API_KEY` = *(sua chave da Groq — fallback opcional)*
    - `GROQ_MODEL` = `openai/gpt-oss-20b`
+   - `AI_PRIMARY_PROVIDER` = `gemini` *(ou `groq`)*
+   - `FIREBASE_PROJECT_ID` = *(seu Project ID do Firebase Console — usado pelo backend para validar tokens Google via RS256)*
+   - `VITE_FIREBASE_API_KEY` = *(API Key do Web App no Firebase Console)*
+   - `VITE_FIREBASE_AUTH_DOMAIN` = *(`<seu-projeto>.firebaseapp.com`)*
+   - `VITE_FIREBASE_PROJECT_ID` = *(mesmo Project ID do Firebase)*
+   - `VITE_FIREBASE_STORAGE_BUCKET` = *(opcional — do config do Firebase)*
+   - `VITE_FIREBASE_MESSAGING_SENDER_ID` = *(opcional — do config do Firebase)*
+   - `VITE_FIREBASE_APP_ID` = *(App ID do Web App no Firebase Console)*
    - `CORS_ORIGIN` = `https://<seu-dominio>.vercel.app` *(além disso, `VERCEL_URL` e `VERCEL_PROJECT_PRODUCTION_URL` são autorizados automaticamente)*
-5. Clique em **Deploy**.
+5. No **Firebase Console → Authentication → Settings → Authorized domains**, adicione `localhost` (para testes locais) e `desenroscaia.vercel.app` (seu domínio de produção na Vercel, sem `https://`).
+6. Clique em **Deploy**.
 
 ---
 

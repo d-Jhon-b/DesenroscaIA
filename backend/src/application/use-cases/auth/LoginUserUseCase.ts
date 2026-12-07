@@ -25,6 +25,12 @@ export class LoginUserUseCase {
       throw new UnauthorizedDomainError('E-mail ou senha inválidos.');
     }
 
+    if (!user.passwordHash) {
+      throw new UnauthorizedDomainError(
+        'Esta conta foi criada com o Google. Clique em "Continuar com Google" para entrar.'
+      );
+    }
+
     const passwordValid = await this.passwordHasher.compare(
       input.password,
       user.passwordHash

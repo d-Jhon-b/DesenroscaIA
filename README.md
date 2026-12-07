@@ -1,8 +1,8 @@
 # DesenroscaIA — Triagem e Priorização Adaptativa com IA
 
-> **Status:** v1 concluída — Monorepo Full-Stack (PWA + API REST)  
+> **Status:** v2 concluída — Monorepo Full-Stack (PWA + API REST + Vercel Multi-Services + Firebase Google Auth)  
 > **Custo de Infraestrutura / APIs:** 100% Free Tier  
-> **Documentação viva e Diário de IA:** Pasta [`Docs/`](./Docs/00-progresso.md)
+> **Documentação viva e Diário de IA:** Pasta [`Docs/`](./Docs/00-progresso.md) | [`Diario-de-IA-DesenroscaIA.pdf`](./Docs/Diario-de-IA-DesenroscaIA.pdf)
 
 ---
 
@@ -75,7 +75,7 @@ Depois acesse **http://localhost:5173** no navegador (ou utilize o botão **"Car
 ```bash
 npm run lint       # ESLint em todo o monorepo (backend + frontend)
 npm run typecheck  # Verificação TypeScript strict
-npm test           # 24 testes unitários DDD / Application / AI Parser (Vitest)
+npm test           # 38 testes unitários DDD / Application / AI Security & Circuit Breaker (Vitest)
 npm run build      # Build de produção do backend e do frontend PWA
 ```
 
@@ -101,8 +101,9 @@ npm run build      # Build de produção do backend e do frontend PWA
 2. **Saída JSON estruturada com sanitização defensiva + Value Objects:** O parser (`parseAiResponse.ts`) remove cercas Markdown, valida o contrato com Zod e normaliza variações de acentuação/casing via Value Objects (`Urgency`, `Effort`, `Category`, `TriageContext`).
 3. **Priorização em 3 níveis + Profundidade adaptativa por contexto:** Após testar textos abstratos sem prazos (como 7 sugestões de receitas de bolo), adicionamos `Ressalvas` (`caveats`) como critério máximo de prioridade, priorização por semelhança/sinergia quando não há ressalvas nem prazo, e o campo expansível `detalhes` para preservar receitas/instruções completas em `EVENTO` e `SERVIÇO` mantendo `TRABALHO` e `DIA A DIA` diretos.
 4. **Compartilhamento público somente-leitura via QR Code com revogação:** A rota `/api/public/triages/:shareToken` usa um Presenter dedicado (`TriagePresenter.toPublicHTTP`) que nunca expõe dados sensíveis do autor e retorna `404` imediatamente após revogação.
-5. **100% Free Tier + Proteção de credenciais:** Neon PostgreSQL, Google AI Studio e GroqCloud operam em planos gratuitos; todas as chaves vivem exclusivamente em `backend/.env` (ignorado pelo `.gitignore`).
-6. **Qualidade contínua:** Feature Branch Workflow + Conventional Commits, ESLint 9 flat config, TypeScript `strict` e 24 testes unitários com Vitest.
+5. **100% Free Tier + Autenticação Híbrida (Google Firebase + E-mail/Senha):** Neon PostgreSQL, Google AI Studio, GroqCloud, Vercel Multi-Services e Firebase Auth operam em planos gratuitos. O backend valida criptograficamente (RS256) os ID Tokens do Google usando as chaves públicas X.509 oficiais do Firebase, vincula automaticamente contas com o mesmo e-mail verificado e já persiste preferências de notificações por e-mail.
+6. **Circuit Breaker, Fail-Fast & Defesa em 3 Camadas Anti-Prompt Injection:** Disjuntor de 15 minutos + Fail-Fast + seletor de provedor evitam consumo duplo de tokens entre Gemini e Groq; filtro determinístico pré-IA (0 tokens), System Prompt com delimitadores/recusa estruturada e scanner pós-IA bloqueiam injeções, pedidos de credenciais e perguntas fora do escopo (como `"quanto é 1+1"`).
+7. **Qualidade e Segurança Contínua:** GitHub Actions CI, Feature Branch Workflow + Conventional Commits, ESLint 9 flat config, TypeScript `strict`, Rate Limiting em 3 camadas, CORS estrito, validação UUID e **38 testes unitários** com Vitest.
 
 ---
 
@@ -127,4 +128,5 @@ Toda a evolução do projeto está documentada na pasta `Docs/`:
 - [`Docs/01-requisitos.md`](./Docs/01-requisitos.md) — Requisitos Funcionais (RF), Não Funcionais (RNF) e Regras de Negócio (RN)
 - [`Docs/02-arquitetura.md`](./Docs/02-arquitetura.md) — Diagrama de camadas (DDD + Clean Arch + MVC), modelo ER Drizzle e contratos REST
 - [`Docs/03-api-keys-e-servicos-free.md`](./Docs/03-api-keys-e-servicos-free.md) — Guia passo a passo para obter todas as chaves 100% gratuitas
-- [`Docs/04-diario-de-ia.md`](./Docs/04-diario-de-ia.md) — **Diário de IA** (melhor prompt, erros reais, correções e aprendizados — pronto para PDF)
+- [`Docs/04-diario-de-ia.md`](./Docs/04-diario-de-ia.md) — **Diário de IA** (versões editável [`Diario-de-IA-DesenroscaIA.docx`](./Docs/Diario-de-IA-DesenroscaIA.docx) e pronta para entrega [`Diario-de-IA-DesenroscaIA.pdf`](./Docs/Diario-de-IA-DesenroscaIA.pdf))
+- [`Docs/05-deploy-vercel-e-docker.md`](./Docs/05-deploy-vercel-e-docker.md) — Guia de deploy 100% Free na Vercel (Multi-Services + Firebase Auth), Docker e camadas de segurança

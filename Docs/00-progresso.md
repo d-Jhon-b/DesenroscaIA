@@ -203,3 +203,12 @@
     3. Scanner pós-IA anti-exfiltração de segredos e sanitização de mensagens de erro para nunca expor chaves/detalhes internos ao cliente.
   - Auditoria geral de segurança: fechado CORS de previews apenas para o padrão do projeto (`desenroscaia-*.vercel.app`) e adicionada validação estrita de UUID/shareToken nos parâmetros de rota (`TriageController`, `DemandController`, `PublicTriageController`).
   - Criados 9 novos testes unitários (`ai-security-and-circuit-breaker.spec.ts`), totalizando 34 testes unitários passando.
+
+### 2026-12-06 — Sessão 14: Login com Google (Firebase Auth Híbrido) & Preferências de Notificação (`feat/google-firebase-auth`)
+- **O que foi feito:**
+  - Merge da `feat/ai-circuit-breaker-security-and-diary` na `main` (`bcfce44`) e criação da branch `feat/google-firebase-auth`.
+  - Evoluído schema da tabela `users` (Neon PostgreSQL) e entidade `User` (DDD) com suporte a `passwordHash` nullable, `authProvider` (`local | google | hybrid`), `firebaseUid`, `avatarUrl`, `emailVerified` e `emailNotificationsEnabled`.
+  - Implementado `FirebaseTokenVerifier` no backend validando criptograficamente a assinatura RS256 do Firebase ID Token com os certificados X.509 públicos do Google (requerendo apenas `FIREBASE_PROJECT_ID`, sem Service Account JSON).
+  - Criados `LoginWithGoogleUseCase` (com Account Linking automático por e-mail verificado), `UpdateUserPreferencesUseCase` e endpoints `POST /api/auth/google` e `PATCH /api/auth/preferences`.
+  - Instalado `firebase` no frontend (`frontend/src/infrastructure/firebase.ts`), adicionado botão **"Continuar com Google"** nas telas `LoginPage` e `RegisterPage`, e evoluída a tela `ProfilePage` com avatar Google, badge de e-mail verificado e toggle persistido de **"Alertas de prazo por e-mail"**.
+  - Adicionados 4 novos testes unitários de autenticação Google/híbrida e preferências (38 testes unitários passando).
