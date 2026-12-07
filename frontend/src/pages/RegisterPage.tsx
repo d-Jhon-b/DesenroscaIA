@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
+import { GoogleSignInButton } from '../components/auth/GoogleSignInButton';
 import { useAuth } from '../hooks/useAuth';
 import { ApiClientError } from '../services/api';
 import styles from './AuthPage.module.css';
 
 export function RegisterPage() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -14,6 +15,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -33,6 +35,23 @@ export function RegisterPage() {
     }
   };
 
+  const handleGoogleRegister = async () => {
+    setError(null);
+    setGoogleSubmitting(true);
+    try {
+      await loginWithGoogle();
+      navigate('/', { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível criar conta com o Google.'
+      );
+    } finally {
+      setGoogleSubmitting(false);
+    }
+  };
+
   return (
     <main className={styles.page}>
       <section className={styles.card}>
@@ -46,13 +65,24 @@ export function RegisterPage() {
           Salve suas triagens, compartilhe via QR Code e consulte offline.
         </p>
 
-        <form onSubmit={handleSubmit} className={styles.form}>
-          {error && (
-            <div className={styles.errorBox} role="alert">
-              {error}
-            </div>
-          )}
+        {error && (
+          <div className={styles.errorBox} role="alert">
+            {error}
+          </div>
+        )}
 
+        <GoogleSignInButton
+          onClick={handleGoogleRegister}
+          disabled={submitting}
+          loading={googleSubmitting}
+          label="Criar conta com Google"
+        />
+
+        <div className={styles.divider}>
+          <span>ou preencha com e-mail</span>
+        </div>
+
+        <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.field}>
             <label htmlFor="register-name">Nome</label>
             <input
@@ -64,6 +94,7 @@ export function RegisterPage() {
               placeholder="Seu nome"
               minLength={2}
               required
+              disabled={submitting || googleSubmitting}
             />
           </div>
 
@@ -77,6 +108,7 @@ export function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="voce@exemplo.com"
               required
+              disabled={submitting || googleSubmitting}
             />
           </div>
 
@@ -91,10 +123,15 @@ export function RegisterPage() {
               placeholder="Mínimo de 6 caracteres"
               minLength={6}
               required
+              disabled={submitting || googleSubmitting}
             />
           </div>
 
-          <button type="submit" className={styles.submitBtn} disabled={submitting}>
+          <button
+            type="submit"
+            className={styles.submitBtn}
+            disabled={submitting || googleSubmitting}
+          >
             {submitting ? 'Criando conta...' : 'Criar conta'}
           </button>
         </form>

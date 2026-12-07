@@ -43,6 +43,7 @@ const envSchema = z.object({
     .default('gemini')
     .transform((value) => stripQuotes(value).toLowerCase())
     .pipe(z.enum(['gemini', 'groq'])),
+  FIREBASE_PROJECT_ID: z.string().optional().default('').transform(stripQuotes),
 });
 
 const parsed = envSchema.safeParse(process.env);

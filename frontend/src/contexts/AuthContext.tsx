@@ -5,6 +5,10 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import {
+  signInWithGoogleAndGetIdToken,
+  signOutFirebaseIfActive,
+} from '../infrastructure/firebase';
 import { getStoredToken, setStoredToken } from '../services/api';
 import { authService } from '../services/authService';
 import type { User } from '../types/models';
@@ -46,14 +50,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const loginWithGoogle = useCallback(async () => {
+    const idToken = await signInWithGoogleAndGetIdToken();
+    const res = await authService.loginWithGoogle(idToken);
+    setStoredToken(res.token);
+    setUser(res.user);
+  }, []);
+
+  const updatePreferences = useCallback(
+    async (input: { emailNotificationsEnabled?: boolean; name?: string }) => {
+      const res = await authService.updatePreferences(input);
+      setUser(res.user);
+    },
+    []
+  );
+
   const logout = useCallback(() => {
     setStoredToken(null);
     setUser(null);
+    void signOutFirebaseIfActive();
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout]
+    () => ({
+      user,
+      loading,
+      login,
+      register,
+      loginWithGoogle,
+      updatePreferences,
+      logout,
+    }),
+    [user, loading, login, register, loginWithGoogle, updatePreferences, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

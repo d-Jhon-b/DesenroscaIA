@@ -10,10 +10,17 @@ export type TriageContextType =
 export type TriageContextOption = 'AUTO' | TriageContextType;
 export type AiTriageMode = 'auto' | 'gemini' | 'groq' | 'demo';
 
+export type AuthProviderType = 'local' | 'google' | 'hybrid';
+
 export interface User {
   id: string;
   name: string;
   email: string;
+  authProvider: AuthProviderType;
+  avatarUrl: string | null;
+  emailVerified: boolean;
+  emailNotificationsEnabled: boolean;
+  hasGoogleLinked: boolean;
   createdAt: string;
 }
 
