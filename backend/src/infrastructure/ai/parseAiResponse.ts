@@ -21,7 +21,13 @@ const rawDemandSchema = z.object({
   prazoEm: z.string().nullable().optional().default(null),
 });
 
+const refusedResponseSchema = z.object({
+  recusado: z.literal(true),
+  motivoRecusa: z.string().optional(),
+});
+
 const rawResponseSchema = z.object({
+  recusado: z.literal(false).optional(),
   contextoInferido: z.string().optional(),
   demandas: z.array(rawDemandSchema).min(1),
 });
@@ -56,6 +62,15 @@ export function parseAiTriageResponse(rawText: string): ParsedAiTriage {
     parsedJson = JSON.parse(jsonString);
   } catch {
     throw new ValidationDomainError('Não foi possível interpretar o JSON retornado pela IA.');
+  }
+
+  const refused = refusedResponseSchema.safeParse(parsedJson);
+  if (refused.success) {
+    throw new ValidationDomainError(
+      refused.data.motivoRecusa?.trim() ||
+        'Entrada fora do escopo do DesenroscaIA. Envie demandas, tarefas, eventos, serviços ou opções para triagem.',
+      'OUT_OF_SCOPE_INPUT'
+    );
   }
 
   const validated = rawResponseSchema.safeParse(parsedJson);

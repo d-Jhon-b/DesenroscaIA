@@ -1,47 +1,41 @@
-# DesenroscaIA — Diário de IA (Relatório de Construção)
+# DesenroscaIA — Diário de IA (Relatório de 1 Página)
 
 > **Projeto:** DesenroscaIA — Triagem e Priorização Adaptativa com IA  
-> **Data:** 2026-11-29  
+> **Versão editável para PDF (Word):** [`Docs/Diario-de-IA-DesenroscaIA.docx`](./Diario-de-IA-DesenroscaIA.docx)  
 > **Stack:** Node.js + TypeScript + Express + Drizzle ORM (Neon PostgreSQL) | React + Vite + PWA + QRCode.react + CSS Modules  
-> **Provedores de IA (100% Free Tier):** Google Gemini (`gemini-3.8-flash`) + Groq Fallback (`openai/gpt-oss-20b`) + Mock Demo offline
+> **Provedores de IA (100% Free Tier):** Google Gemini (`gemini-3.8-flash`) + Groq (`openai/gpt-oss-20b`) + Mock Demo offline
 
 ---
 
-## 1. Melhor Prompt e Por Que Funcionou
-
-O ponto de virada da qualidade do **DesenroscaIA** foi evoluir o `TRIAGE_SYSTEM_PROMPT` (`backend/src/infrastructure/ai/prompts.ts`) de um classificador rígido de tarefas corporativas para um **orquestrador de triagem adaptativa com precedência explícita e profundidade calibrada por contexto**.
-
-### O que tornou o prompt altamente confiável
-- **Contrato JSON estrito + `responseMimeType: "application/json"`:** Exigir exclusivamente um objeto JSON (`contextoInferido` + `demandas[]`) combinado a um parser defensivo com Zod e Value Objects de Domínio (`Urgency`, `Effort`, `Category`, `TriageContext`) eliminou quebras de tela por variações de acentuação ou cercas Markdown.
-- **Hierarquia explícita de priorização em 3 níveis:**
-  1. **Ressalvas e direcionamento adicional do usuário (`caveats`):** critério máximo de priorização.
-  2. **Prazos e bloqueios explícitos:** impacto crítico ou dependência de terceiros.
-  3. **Conteúdos abstratos sem ressalvas nem prazo:** em vez de marcar tudo como `Baixa`, a IA compara **semelhança estrutural, recorrência e sinergia** entre as opções (ex.: receitas que compartilham base de chocolate).
-- **Calibração de detalhamento por contexto (`TriageContext`):**
-  - `TRABALHO` e `DIA A DIA` → cards diretos e objetivos (`detalhes: null`).
-  - `EVENTO` e `SERVIÇO` → campo expansível `detalhes` preenchido com receitas completas, ingredientes, preparo, roteiros ou escopo.
-  - `OUTROS` → adaptativo conforme a riqueza do texto original.
+## 1. Como Trabalhei com a IA Durante o Projeto
+- **IAs utilizadas:** Assistente de código Antigravity (planejamento arquitetural, geração incremental por branches, testes e auditoria de segurança) + Google Gemini (`gemini-3.8-flash`) e Groq (`openai/gpt-oss-20b`) integrados na API do produto.
+- **Fluxo de trabalho e validação:** Estruturei o projeto em fatias pequenas usando Feature Branches e Conventional Commits (DDD + Clean Architecture + MVC no backend e PWA React/Vite no frontend). A cada entrega validei com ESLint, TypeScript `strict`, testes unitários (Vitest) e testes manuais reais no navegador e em produção na Vercel, ajustando prompt e arquitetura sempre que o comportamento real divergia do esperado.
 
 ---
 
-## 2. Erros da IA e das APIs, Diagnóstico e Correção
+## 2. Meu Melhor Prompt (Exatamente Como Escrevi)
+> *"Antes de prosseguir, vamos gerar outra feature aplicando os parâmetros: TRABALHO, DIA A DIA, SERVIÇO, EVENTO e OUTROS. Vamos colocar um campo adicional onde o usuário define desde a primeira instância qual tipo de anotação está fazendo para direcionar o conteúdo; se não for informado, a resposta deve inferir por palavras-chave, e caso não haja indício, classificar em OUTROS. Em algumas categorias devemos colocar mais texto, dado que na receita de bolo dos funcionários as instruções e receitas deveriam estar nos cards, mas em ambiente de trabalho podemos ser diretos como está agora. /grill-me"*
 
-Durante os testes reais ponta a ponta, enfrentamos três problemas concretos que fortaleceram a arquitetura:
-
-1. **Modelos descontinuados nas APIs externas (`404 NOT_FOUND` no Gemini e modelo depreciado na Groq):**
-   - *Como percebemos:* Ao rodar o primeiro teste local com `npm run dev`, o `FallbackAiProvider` capturou e exibiu o erro exato retornado pelo Google (`models/gemini-2.5-flash is no longer available... use models/gemini-3.8-flash`) e pela Groq (`llama-3.3-70b-versatile` descontinuado).
-   - *Como corrigimos:* Como a IA está isolada atrás da porta `IAiTriageProvider` (Clean Architecture) e os nomes dos modelos ficam em variáveis de ambiente (`env.ts`), atualizamos apenas os defaults para `gemini-3.8-flash` e `openai/gpt-oss-20b` sem alterar uma única linha de domínio ou caso de uso.
-2. **Classificação homogênea em textos abstratos (teste real das 7 receitas de bolo):**
-   - *Como percebemos:* Ao enviar uma lista de 7 sugestões de bolos dos funcionários (sem prazos explícitos), a versão inicial do prompt marcou todas as 7 receitas como `Urgência: Baixa` e descartou ingredientes e modo de preparo ao resumir os cards.
-   - *Como corrigimos:* Criamos o bloco de **Ressalvas (`caveats`)**, o seletor de **Contexto (`TriageContext`)** com inferência automática e o campo expansível **`detalhes`** no `DemandCard`, resolvendo tanto a priorização quanto a preservação de conteúdo rico.
-3. **Rota Express posicionada após o middleware 404 (`backend/src/app.ts`):**
-   - *Como percebemos:* Durante revisão de código e execução do ESLint, identificamos `app.get("/")` após o handler 404 e imports não utilizados.
-   - *Como corrigimos:* Movemos a rota antes do fallback 404, limpamos os imports e passamos a exigir `npm run lint` + `npm test` (24 testes unitários DDD) em toda branch antes do merge na `main`.
+**Por que funcionou tão bem:**
+- **Contexto real:** comparou diretamente o teste das receitas de bolo com tarefas corporativas.
+- **Objetivo claro:** calibrar a densidade de texto conforme o tipo da anotação.
+- **Regras de fallback:** inferir por palavras-chave ou cair em `OUTROS`.
+- **Formato de alinhamento:** o `/grill-me` garantiu o alinhamento das decisões antes de alterar o código, originando o Value Object `TriageContext` e o campo expansível `detalhes`.
 
 ---
 
-## 3. O Que Faríamos Diferente na Próxima Iteração
+## 3. Erro Real da IA, Como Percebi e Como Corrigi
+- **O que aconteceu:**
+  1. No teste real com uma lista de **7 receitas de bolos** dos funcionários, a primeira versão do prompt classificou todas como `Urgência: Baixa` e resumiu demais os cards, perdendo ingredientes e modo de preparo.
+  2. Ao ampliar o campo `detalhes`, a API da Groq começou a falhar com `400 (json_validate_failed)` porque o JSON ultrapassava o limite padrão de `2048` *output tokens* e era truncado — e, quando um provedor falhava (ex.: Gemini `404`/cota), o fallback batia no segundo provedor em toda requisição, consumindo cota em dobro.
+- **Como percebi:** Testando o app com entradas fora da área de TI (receitas) e inspecionando os logs de requisições do painel da Groq (`OUTPUT TOKENS: 2048`) e da Vercel.
+- **Como corrigi:**
+  1. Evoluí o `TRIAGE_SYSTEM_PROMPT` com hierarquia de priorização (*Ressalvas > Prazos > Sinergia estrutural*) e detalhamento adaptativo (`detalhes`).
+  2. Aumentei `max_tokens` para `8192` com retry resiliente e validação em Zod.
+  3. Implementei **Circuit Breaker (15 min) + Fail-Fast + Seleção de Provedor** e defesa em **3 camadas contra Prompt Injection e fora de escopo** (bloqueando pedidos de credenciais e perguntas triviais como `"quanto é 1+1"` com custo zero de tokens).
 
-- **Testar mais cedo com entradas fora do domínio de TI:** O teste com receitas de bolos revelou rapidamente uma limitação de generalização que testes apenas com tarefas de software não teriam exposto.
-- **Validação automática de modelos disponíveis no startup:** Adicionar um diagnóstico opcional no `/api/health` para alertar rapidamente quando um modelo configurado for depreciado pelo provedor.
-- **Testes de integração HTTP e E2E:** Além dos 24 testes unitários puros de Domínio/Application (que rodam em menos de 1 segundo), incluir testes de integração nas rotas Express e testes de interface na v2.
+---
+
+## 4. Reflexão — O Que Aprendi e O Que Faria Diferente
+- **O que faria diferente:** Testaria a IA desde o início com entradas diversas e adversariais (textos abstratos sem prazo, prompts longos e tentativas de Prompt Injection) antes de fechar o contrato JSON, já prevendo limites de tokens, Circuit Breaker e deploy multi-serviços na Vercel desde a primeira arquitetura.
+- **O que aprendi sobre trabalhar com IA:** A IA acelera muito a execução, mas não substitui pensamento crítico nem engenharia de software. Dar contexto preciso, revisar cada branch antes do merge, blindar o sistema com validações determinísticas (Zod, CORS estrito, Rate Limiting e guardrails anti-injeção) e testar em produção real é o que transforma um protótipo em uma aplicação confiável e segura.

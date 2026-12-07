@@ -8,7 +8,7 @@ export type TriageContextType =
   | 'EVENTO'
   | 'OUTROS';
 export type TriageContextOption = 'AUTO' | TriageContextType;
-export type AiTriageMode = 'auto' | 'demo';
+export type AiTriageMode = 'auto' | 'gemini' | 'groq' | 'demo';
 
 export interface User {
   id: string;

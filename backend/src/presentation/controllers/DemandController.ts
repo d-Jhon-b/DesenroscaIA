@@ -7,6 +7,8 @@ import { UnauthorizedDomainError } from '../../domain/errors/DomainError';
 import type { AuthenticatedRequest } from '../middlewares/authMiddleware';
 import { TriagePresenter } from '../presenters/TriagePresenter';
 
+const uuidParamSchema = z.string().uuid('Identificador inválido.');
+
 const addDemandSchema = z.object({
   titulo: z.string().trim().min(1).max(120),
   descricaoOriginal: z.string().trim().max(2000).optional(),
@@ -54,9 +56,10 @@ export class DemandController {
   ): Promise<void> => {
     try {
       const userId = this.requireUserId(req);
+      const triageId = uuidParamSchema.parse(String(req.params.id));
       const payload = addDemandSchema.parse(req.body);
       const demand = await this.addDemandUseCase.execute({
-        triageId: String(req.params.id),
+        triageId,
         userId,
         ...payload,
       });
@@ -73,10 +76,12 @@ export class DemandController {
   ): Promise<void> => {
     try {
       const userId = this.requireUserId(req);
+      const triageId = uuidParamSchema.parse(String(req.params.id));
+      const demandId = uuidParamSchema.parse(String(req.params.demandId));
       const payload = updateDemandSchema.parse(req.body);
       const demand = await this.updateDemandUseCase.execute({
-        triageId: String(req.params.id),
-        demandId: String(req.params.demandId),
+        triageId,
+        demandId,
         userId,
         ...payload,
       });
@@ -93,11 +98,9 @@ export class DemandController {
   ): Promise<void> => {
     try {
       const userId = this.requireUserId(req);
-      await this.deleteDemandUseCase.execute(
-        String(req.params.id),
-        String(req.params.demandId),
-        userId
-      );
+      const triageId = uuidParamSchema.parse(String(req.params.id));
+      const demandId = uuidParamSchema.parse(String(req.params.demandId));
+      await this.deleteDemandUseCase.execute(triageId, demandId, userId);
       res.status(204).send();
     } catch (error) {
       next(error);

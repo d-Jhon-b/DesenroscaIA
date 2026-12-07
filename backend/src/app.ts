@@ -8,6 +8,9 @@ import { errorHandler, AppError } from './presentation/middlewares/errorHandler'
 import { createRateLimiter } from './presentation/middlewares/rateLimiter';
 import { requestLogger } from './presentation/middlewares/requestLogger';
 
+const PROJECT_VERCEL_PREVIEW_REGEX =
+  /^https:\/\/desenroscaia(?:-[a-z0-9-]+)?\.vercel\.app$/i;
+
 export function buildAllowedOrigins(): Set<string> {
   const allowed = new Set<string>();
 
@@ -60,7 +63,7 @@ export function createApp() {
         const normalizedOrigin = requestOrigin.trim().replace(/\/+$/, '');
         if (
           allowedOrigins.has(normalizedOrigin) ||
-          normalizedOrigin.endsWith('.vercel.app')
+          PROJECT_VERCEL_PREVIEW_REGEX.test(normalizedOrigin)
         ) {
           callback(null, true);
           return;
