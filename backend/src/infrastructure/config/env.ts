@@ -38,6 +38,11 @@ const envSchema = z.object({
   GEMINI_MODEL: z.string().default('gemini-3.8-flash').transform(stripQuotes),
   GROQ_API_KEY: z.string().optional().default('').transform(stripQuotes),
   GROQ_MODEL: z.string().default('openai/gpt-oss-20b').transform(stripQuotes),
+  AI_PRIMARY_PROVIDER: z
+    .string()
+    .default('gemini')
+    .transform((value) => stripQuotes(value).toLowerCase())
+    .pipe(z.enum(['gemini', 'groq'])),
 });
 
 const parsed = envSchema.safeParse(process.env);

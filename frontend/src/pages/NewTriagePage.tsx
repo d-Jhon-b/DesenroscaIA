@@ -17,6 +17,13 @@ const CONTEXT_OPTIONS: Array<{ value: TriageContextOption; label: string }> = [
   { value: 'OUTROS', label: 'Outros' },
 ];
 
+const PROVIDER_OPTIONS: Array<{ value: AiTriageMode; label: string }> = [
+  { value: 'auto', label: 'Automático (Circuit Breaker)' },
+  { value: 'gemini', label: 'Apenas Gemini' },
+  { value: 'groq', label: 'Apenas Groq' },
+  { value: 'demo', label: 'Modo Demo (offline)' },
+];
+
 const EXAMPLE_INPUT =
   'Cliente pediu ajuste no botão de checkout que tá quebrando no mobile antes da apresentação de amanhã 10h. Também preciso revisar os slides do seminário de sexta e responder o João sobre a divisão das tarefas do grupo. Ah, e lembrar de organizar minhas pastas do semestre quando sobrar tempo.';
 
@@ -317,14 +324,21 @@ export function NewTriagePage() {
                   Carregar exemplo
                 </button>
 
-                <label className={styles.modeToggle}>
-                  <input
-                    type="checkbox"
-                    checked={mode === 'demo'}
-                    onChange={(e) => setMode(e.target.checked ? 'demo' : 'auto')}
+                <label className={styles.providerSelectGroup}>
+                  <span>Provedor de IA:</span>
+                  <select
+                    aria-label="Selecionar provedor de IA"
+                    className={styles.providerSelect}
+                    value={mode}
+                    onChange={(e) => setMode(e.target.value as AiTriageMode)}
                     disabled={creating}
-                  />
-                  <span>Usar Modo Demo (offline/mock)</span>
+                  >
+                    {PROVIDER_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               </div>
 

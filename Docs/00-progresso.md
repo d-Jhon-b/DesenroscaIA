@@ -191,3 +191,15 @@
     - *Single-flight lock* (`useRef`) contra cliques duplos simultâneos.
     - Cooldown de 12 segundos entre envios e janela deslizante de no máximo 3 triagens por minuto (persistida em `localStorage`), com contador regressivo ao vivo no botão e badge de cota no topo do card.
     - Rate limiter do endpoint `POST /api/triages` no backend ajustado para no máximo 5 requisições/minuto por IP.
+
+### 2026-12-06 — Sessão 13: Diário de IA (.docx), Circuit Breaker + Fail-Fast e Blindagem Anti-Prompt Injection (`feat/ai-circuit-breaker-security-and-diary`)
+- **O que foi feito:**
+  - Gerado o arquivo Word editável de 1 página A4 **`Docs/Diario-de-IA-DesenroscaIA.docx`** (e atualizado `Docs/04-diario-de-ia.md`) seguindo exatamente os 4 blocos exigidos para entrega do Diário de IA.
+  - Implementado **`ProviderCircuitBreaker.ts`** (disjuntor de 15 minutos em falhas `401/403/404/429` + classificação Fail-Fast que impede consumo duplo de tokens em erros de validação/domínio).
+  - Adicionado suporte à variável `AI_PRIMARY_PROVIDER` (`gemini | groq`) e ao seletor de provedor na tela `NewTriagePage` (`Automático (Circuit Breaker)`, `Apenas Gemini`, `Apenas Groq`, `Modo Demo (offline)`).
+  - Implementada defesa em **3 camadas contra Prompt Injection e fora de escopo (`AiSecurityGuard.ts`, `prompts.ts`, `parseAiResponse.ts`)**:
+    1. Filtro determinístico pré-IA (custo zero de tokens) bloqueando pedidos de credenciais/`.env`/`JWT_SECRET`, jailbreaks e perguntas triviais fora do escopo (ex.: `"quanto é 1+1"`).
+    2. System Prompt blindado com delimitadores `<USER_INPUT_DATA>` / `<USER_CAVEATS_DATA>` e protocolo de recusa estruturada (`{ recusado: true }`).
+    3. Scanner pós-IA anti-exfiltração de segredos e sanitização de mensagens de erro para nunca expor chaves/detalhes internos ao cliente.
+  - Auditoria geral de segurança: fechado CORS de previews apenas para o padrão do projeto (`desenroscaia-*.vercel.app`) e adicionada validação estrita de UUID/shareToken nos parâmetros de rota (`TriageController`, `DemandController`, `PublicTriageController`).
+  - Criados 9 novos testes unitários (`ai-security-and-circuit-breaker.spec.ts`), totalizando 34 testes unitários passando.

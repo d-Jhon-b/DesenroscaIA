@@ -3,57 +3,173 @@ import type {
   AiTriageResult,
   IAiTriageProvider,
 } from '../../application/ports/IAiTriageProvider';
-import { DomainError } from '../../domain/errors/DomainError';
-import type { GeminiAiProvider } from './GeminiAiProvider';
-import type { GroqAiProvider } from './GroqAiProvider';
-import type { MockAiProvider } from './MockAiProvider';
+import {
+  DomainError,
+  ValidationDomainError,
+} from '../../domain/errors/DomainError';
+import { env } from '../config/env';
+import {
+  assertSafeAiOutput,
+  assertSafeAndInScopeInput,
+  sanitizeProviderErrorForClient,
+} from './AiSecurityGuard';
+import {
+  classifyProviderError,
+  ProviderCircuitBreaker,
+} from './ProviderCircuitBreaker';
+
+export interface ConfigurableAiProvider extends IAiTriageProvider {
+  isConfigured(): boolean;
+}
 
 export class FallbackAiProvider implements IAiTriageProvider {
   public readonly name = 'fallback-orchestrator';
 
   constructor(
-    private readonly geminiProvider: GeminiAiProvider,
-    private readonly groqProvider: GroqAiProvider,
-    private readonly mockProvider: MockAiProvider
+    private readonly geminiProvider: ConfigurableAiProvider,
+    private readonly groqProvider: ConfigurableAiProvider,
+    private readonly mockProvider: IAiTriageProvider,
+    private readonly circuitBreaker: ProviderCircuitBreaker = new ProviderCircuitBreaker(),
+    private readonly primaryProvider: 'gemini' | 'groq' = env.AI_PRIMARY_PROVIDER
   ) {}
+
+  private async runSingleProvider(
+    provider: ConfigurableAiProvider,
+    rawText: string,
+    options?: AiTriageOptions
+  ): Promise<AiTriageResult> {
+    if (!provider.isConfigured()) {
+      throw new ValidationDomainError(
+        `O provedor "${provider.name}" não está configurado no servidor. Escolha outro provedor ou use o modo Automático/Demo.`,
+        'AI_PROVIDER_NOT_CONFIGURED'
+      );
+    }
+
+    if (this.circuitBreaker.isOpen(provider.name)) {
+      const remaining = this.circuitBreaker.getRemainingCooldownSeconds(
+        provider.name
+      );
+      throw new DomainError(
+        `O provedor "${provider.name}" está temporariamente em pausa pelo Circuit Breaker (${remaining}s restantes) para proteger sua cota. Tente o outro provedor ou o modo Demo.`,
+        'AI_PROVIDER_CIRCUIT_OPEN'
+      );
+    }
+
+    try {
+      const result = await provider.triage(rawText, options);
+      assertSafeAiOutput(result);
+      this.circuitBreaker.recordSuccess(provider.name);
+      return result;
+    } catch (error) {
+      const classification = classifyProviderError(error);
+      if (classification.shouldOpenCircuit) {
+        const reason = error instanceof Error ? error.message : String(error);
+        this.circuitBreaker.open(provider.name, reason);
+        console.warn(
+          `[CircuitBreaker] Disjuntor ABERTO para "${provider.name}" por 15 minutos devido a erro de disponibilidade/cota.`
+        );
+      }
+
+      if (error instanceof DomainError) {
+        throw error;
+      }
+
+      console.error(`[FallbackAiProvider] Falha no provedor ${provider.name}:`, error);
+      throw new DomainError(
+        `Falha ao processar triagem com ${provider.name} (${sanitizeProviderErrorForClient(error)}). Tente outro provedor ou utilize o modo Demo.`,
+        'AI_PROVIDER_UNAVAILABLE'
+      );
+    }
+  }
 
   public async triage(
     rawText: string,
     options?: AiTriageOptions
   ): Promise<AiTriageResult> {
+    assertSafeAndInScopeInput(rawText, options?.caveats);
+
     const mode = options?.mode ?? 'auto';
     if (mode === 'demo') {
-      return this.mockProvider.triage(rawText, options);
+      const demoResult = await this.mockProvider.triage(rawText, options);
+      assertSafeAiOutput(demoResult);
+      return demoResult;
     }
 
-    const errors: string[] = [];
+    if (mode === 'gemini') {
+      return this.runSingleProvider(this.geminiProvider, rawText, options);
+    }
 
-    if (this.geminiProvider.isConfigured()) {
+    if (mode === 'groq') {
+      return this.runSingleProvider(this.groqProvider, rawText, options);
+    }
+
+    const orderedProviders: ConfigurableAiProvider[] =
+      this.primaryProvider === 'groq'
+        ? [this.groqProvider, this.geminiProvider]
+        : [this.geminiProvider, this.groqProvider];
+
+    const configuredProviders = orderedProviders.filter((p) => p.isConfigured());
+    if (configuredProviders.length === 0) {
+      const demoResult = await this.mockProvider.triage(rawText, options);
+      assertSafeAiOutput(demoResult);
+      return demoResult;
+    }
+
+    const safeErrors: string[] = [];
+
+    for (const provider of configuredProviders) {
+      if (this.circuitBreaker.isOpen(provider.name)) {
+        const remaining = this.circuitBreaker.getRemainingCooldownSeconds(
+          provider.name
+        );
+        console.info(
+          `[CircuitBreaker] Pulando "${provider.name}" (disjuntor aberto por mais ${remaining}s).`
+        );
+        safeErrors.push(`${provider.name}: em pausa de proteção (${remaining}s)`);
+        continue;
+      }
+
       try {
-        return await this.geminiProvider.triage(rawText, options);
+        const result = await provider.triage(rawText, options);
+        assertSafeAiOutput(result);
+        this.circuitBreaker.recordSuccess(provider.name);
+        return result;
       } catch (error) {
-        errors.push(
-          `Gemini: ${error instanceof Error ? error.message : 'erro desconhecido'}`
+        const classification = classifyProviderError(error);
+
+        if (classification.shouldOpenCircuit) {
+          const reason = error instanceof Error ? error.message : String(error);
+          this.circuitBreaker.open(provider.name, reason);
+          console.warn(
+            `[CircuitBreaker] Disjuntor ABERTO para "${provider.name}" por 15 minutos.`
+          );
+        }
+
+        if (classification.shouldFailFast) {
+          console.warn(
+            `[FailFast] Abortando fallback após erro de validação/domínio em "${provider.name}" para evitar consumo duplo de tokens.`
+          );
+          if (error instanceof DomainError) {
+            throw error;
+          }
+          throw new DomainError(
+            `Falha ao processar triagem em ${provider.name} (${sanitizeProviderErrorForClient(error)}). Tente ajustar o texto ou usar o modo Demo.`,
+            'AI_PROVIDER_VALIDATION_ERROR'
+          );
+        }
+
+        console.error(
+          `[FallbackAiProvider] Erro de disponibilidade em "${provider.name}", tentando próximo provedor se disponível:`,
+          error
+        );
+        safeErrors.push(
+          `${provider.name}: ${sanitizeProviderErrorForClient(error)}`
         );
       }
-    }
-
-    if (this.groqProvider.isConfigured()) {
-      try {
-        return await this.groqProvider.triage(rawText, options);
-      } catch (error) {
-        errors.push(
-          `Groq: ${error instanceof Error ? error.message : 'erro desconhecido'}`
-        );
-      }
-    }
-
-    if (errors.length === 0) {
-      return this.mockProvider.triage(rawText, options);
     }
 
     throw new DomainError(
-      `Falha ao processar triagem com os provedores de IA (${errors.join(' | ')}). Tente novamente ou utilize o modo Demo.`,
+      `Falha ao processar triagem com os provedores de IA (${safeErrors.join(' | ')}). Tente novamente mais tarde ou utilize o modo Demo.`,
       'AI_PROVIDER_UNAVAILABLE'
     );
   }

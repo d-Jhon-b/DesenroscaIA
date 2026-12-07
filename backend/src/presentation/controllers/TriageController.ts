@@ -27,8 +27,12 @@ const createTriageSchema = z.object({
     .enum(['AUTO', 'TRABALHO', 'DIA A DIA', 'SERVIÇO', 'EVENTO', 'OUTROS'])
     .optional()
     .default('AUTO'),
-  mode: z.enum(['auto', 'demo']).optional().default('auto'),
+  mode: z.enum(['auto', 'gemini', 'groq', 'demo']).optional().default('auto'),
 });
+
+const uuidParamSchema = z
+  .string()
+  .uuid('Identificador de triagem inválido.');
 
 const toggleShareSchema = z.object({
   isPublic: z.boolean(),
@@ -97,10 +101,8 @@ export class TriageController {
   ): Promise<void> => {
     try {
       const userId = this.requireUserId(req);
-      const triage = await this.getTriageByIdUseCase.execute(
-        String(req.params.id),
-        userId
-      );
+      const triageId = uuidParamSchema.parse(String(req.params.id));
+      const triage = await this.getTriageByIdUseCase.execute(triageId, userId);
       res.status(200).json({ triage: TriagePresenter.toHTTP(triage) });
     } catch (error) {
       next(error);
@@ -114,7 +116,8 @@ export class TriageController {
   ): Promise<void> => {
     try {
       const userId = this.requireUserId(req);
-      await this.deleteTriageUseCase.execute(String(req.params.id), userId);
+      const triageId = uuidParamSchema.parse(String(req.params.id));
+      await this.deleteTriageUseCase.execute(triageId, userId);
       res.status(204).send();
     } catch (error) {
       next(error);
@@ -128,9 +131,10 @@ export class TriageController {
   ): Promise<void> => {
     try {
       const userId = this.requireUserId(req);
+      const triageId = uuidParamSchema.parse(String(req.params.id));
       const payload = toggleShareSchema.parse(req.body);
       const triage = await this.toggleShareTriageUseCase.execute({
-        triageId: String(req.params.id),
+        triageId,
         userId,
         isPublic: payload.isPublic,
       });
@@ -147,8 +151,9 @@ export class TriageController {
   ): Promise<void> => {
     try {
       const userId = this.requireUserId(req);
+      const triageId = uuidParamSchema.parse(String(req.params.id));
       const result = await this.exportTriageMarkdownUseCase.execute(
-        String(req.params.id),
+        triageId,
         userId
       );
       res.status(200).json(result);
