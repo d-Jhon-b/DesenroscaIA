@@ -39,8 +39,11 @@ export class FallbackAiProvider implements IAiTriageProvider {
     options?: AiTriageOptions
   ): Promise<AiTriageResult> {
     if (!provider.isConfigured()) {
+      console.warn(
+        `[FallbackAiProvider] Provedor "${provider.name}" selecionado, mas sem chave configurada.`
+      );
       throw new ValidationDomainError(
-        `O provedor "${provider.name}" não está configurado no servidor. Escolha outro provedor ou use o modo Automático/Demo.`,
+        'O provedor de IA selecionado não está disponível no momento. Escolha o modo Automático ou o Modo Demo.',
         'AI_PROVIDER_NOT_CONFIGURED'
       );
     }
@@ -50,7 +53,7 @@ export class FallbackAiProvider implements IAiTriageProvider {
         provider.name
       );
       throw new DomainError(
-        `O provedor "${provider.name}" está temporariamente em pausa pelo Circuit Breaker (${remaining}s restantes) para proteger sua cota. Tente o outro provedor ou o modo Demo.`,
+        `Este provedor de IA está temporariamente em pausa de proteção (${remaining}s restantes). Tente o modo Automático, outro provedor ou o Modo Demo.`,
         'AI_PROVIDER_CIRCUIT_OPEN'
       );
     }
@@ -76,7 +79,7 @@ export class FallbackAiProvider implements IAiTriageProvider {
 
       console.error(`[FallbackAiProvider] Falha no provedor ${provider.name}:`, error);
       throw new DomainError(
-        `Falha ao processar triagem com ${provider.name} (${sanitizeProviderErrorForClient(error)}). Tente outro provedor ou utilize o modo Demo.`,
+        'Não foi possível processar a triagem com o provedor selecionado no momento. Tente o modo Automático ou o Modo Demo.',
         'AI_PROVIDER_UNAVAILABLE'
       );
     }
@@ -152,8 +155,12 @@ export class FallbackAiProvider implements IAiTriageProvider {
           if (error instanceof DomainError) {
             throw error;
           }
+          console.error(
+            `[FallbackAiProvider] Erro de processamento em "${provider.name}":`,
+            error
+          );
           throw new DomainError(
-            `Falha ao processar triagem em ${provider.name} (${sanitizeProviderErrorForClient(error)}). Tente ajustar o texto ou usar o modo Demo.`,
+            'Não foi possível estruturar a triagem para este texto. Tente ajustar a descrição ou usar o Modo Demo.',
             'AI_PROVIDER_VALIDATION_ERROR'
           );
         }
@@ -168,8 +175,11 @@ export class FallbackAiProvider implements IAiTriageProvider {
       }
     }
 
+    console.error(
+      `[FallbackAiProvider] Todos os provedores indisponíveis: ${safeErrors.join(' | ')}`
+    );
     throw new DomainError(
-      `Falha ao processar triagem com os provedores de IA (${safeErrors.join(' | ')}). Tente novamente mais tarde ou utilize o modo Demo.`,
+      'Os serviços de IA estão temporariamente indisponíveis no momento. Tente novamente em instantes ou utilize o Modo Demo.',
       'AI_PROVIDER_UNAVAILABLE'
     );
   }

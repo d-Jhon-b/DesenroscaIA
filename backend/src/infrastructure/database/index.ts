@@ -14,9 +14,9 @@ export function getDb(): AppDatabase {
       '[DB ERROR] DATABASE_URL está vazia! Verifique se DATABASE_URL foi configurada nas Environment Variables do projeto na Vercel e faça um Redeploy.'
     );
     throw new AppError(
-      'Banco de dados não configurado no servidor (DATABASE_URL ausente nas variáveis de ambiente).',
+      'Serviço temporariamente indisponível. Tente novamente em instantes.',
       503,
-      'DATABASE_NOT_CONFIGURED'
+      'SERVICE_UNAVAILABLE'
     );
   }
 
@@ -31,9 +31,9 @@ export function getDb(): AppDatabase {
         error
       );
       throw new AppError(
-        'Formato inválido na URL de conexão com o banco de dados (DATABASE_URL).',
+        'Serviço temporariamente indisponível. Tente novamente em instantes.',
         503,
-        'DATABASE_INVALID_URL'
+        'SERVICE_UNAVAILABLE'
       );
     }
   }

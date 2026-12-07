@@ -28,8 +28,13 @@ let cachedAuth: Auth | null = null;
 
 function getFirebaseAuth(): Auth {
   if (!isFirebaseGoogleAuthConfigured) {
+    if (import.meta.env.DEV) {
+      console.error(
+        '[Auth DEV] Credenciais públicas VITE_FIREBASE_* ausentes no frontend/.env.'
+      );
+    }
     throw new Error(
-      'Login com Google ainda não configurado neste ambiente (variáveis VITE_FIREBASE_* ausentes).'
+      'O login com Google está temporariamente indisponível. Utilize e-mail e senha.'
     );
   }
 
@@ -43,7 +48,7 @@ function getFirebaseAuth(): Auth {
   return cachedAuth;
 }
 
-function mapFirebaseErrorMessage(error: unknown): string {
+function mapGoogleAuthErrorMessage(error: unknown): string {
   const code =
     typeof error === 'object' &&
     error !== null &&
@@ -52,22 +57,31 @@ function mapFirebaseErrorMessage(error: unknown): string {
       ? (error as { code: string }).code
       : '';
 
-  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-    return 'A janela de login do Google foi fechada antes de concluir.';
+  if (import.meta.env.DEV && code) {
+    console.error(`[Auth Google DEV] Código: ${code}`, error);
   }
-  if (code === 'auth/popup-blocked') {
-    return 'O navegador bloqueou a janela pop-up do Google. Permita pop-ups e tente novamente.';
+
+  switch (code) {
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'A janela de login com o Google foi fechada antes de concluir.';
+    case 'auth/popup-blocked':
+      return 'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente novamente.';
+    case 'auth/network-request-failed':
+      return 'Sem conexão no momento. Verifique sua internet e tente novamente.';
+    case 'auth/too-many-requests':
+      return 'Muitas tentativas em sequência. Aguarde alguns instantes antes de tentar novamente.';
+    case 'auth/user-disabled':
+      return 'Esta conta não está disponível para acesso no momento.';
+    case 'auth/configuration-not-found':
+    case 'auth/operation-not-allowed':
+    case 'auth/unauthorized-domain':
+    case 'auth/invalid-api-key':
+    case 'auth/app-not-authorized':
+      return 'O login com Google está temporariamente indisponível. Por favor, entre usando e-mail e senha.';
+    default:
+      return 'Não foi possível concluir o acesso com sua conta Google. Tente novamente ou use e-mail e senha.';
   }
-  if (code === 'auth/unauthorized-domain') {
-    return 'Este domínio ainda não está autorizado no Firebase Console (Authentication → Settings → Authorized domains).';
-  }
-  if (code === 'auth/network-request-failed') {
-    return 'Falha de conexão com o Google. Verifique sua internet e tente novamente.';
-  }
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-  return 'Não foi possível concluir a autenticação com o Google.';
 }
 
 export async function signInWithGoogleAndGetIdToken(): Promise<string> {
@@ -79,7 +93,7 @@ export async function signInWithGoogleAndGetIdToken(): Promise<string> {
     const result = await signInWithPopup(auth, provider);
     return await result.user.getIdToken(true);
   } catch (error) {
-    throw new Error(mapFirebaseErrorMessage(error));
+    throw new Error(mapGoogleAuthErrorMessage(error));
   }
 }
 

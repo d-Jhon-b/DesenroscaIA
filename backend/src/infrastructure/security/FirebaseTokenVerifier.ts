@@ -58,9 +58,12 @@ export class FirebaseTokenVerifier implements IFirebaseTokenVerifier {
 
   public async verifyIdToken(idToken: string): Promise<VerifiedFirebaseUser> {
     if (!this.projectId) {
+      console.error(
+        '[Auth Config Error] FIREBASE_PROJECT_ID ausente nas variáveis de ambiente do backend.'
+      );
       throw new DomainError(
-        'Login com Google não configurado no servidor (FIREBASE_PROJECT_ID ausente).',
-        'FIREBASE_NOT_CONFIGURED'
+        'O login com Google está temporariamente indisponível. Utilize e-mail e senha.',
+        'GOOGLE_AUTH_UNAVAILABLE'
       );
     }
 

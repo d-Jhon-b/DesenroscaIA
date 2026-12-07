@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import { GoogleSignInButton } from '../components/auth/GoogleSignInButton';
 import { useAuth } from '../hooks/useAuth';
+import { isFirebaseGoogleAuthConfigured } from '../infrastructure/firebase';
 import { ApiClientError } from '../services/api';
 import styles from './AuthPage.module.css';
 
@@ -70,15 +71,19 @@ export function LoginPage() {
           </div>
         )}
 
-        <GoogleSignInButton
-          onClick={handleGoogleLogin}
-          disabled={submitting}
-          loading={googleSubmitting}
-        />
+        {isFirebaseGoogleAuthConfigured && (
+          <>
+            <GoogleSignInButton
+              onClick={handleGoogleLogin}
+              disabled={submitting}
+              loading={googleSubmitting}
+            />
 
-        <div className={styles.divider}>
-          <span>ou com e-mail e senha</span>
-        </div>
+            <div className={styles.divider}>
+              <span>ou com e-mail e senha</span>
+            </div>
+          </>
+        )}
 
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.field}>
