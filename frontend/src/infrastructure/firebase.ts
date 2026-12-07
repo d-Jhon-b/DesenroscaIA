@@ -7,14 +7,27 @@ import {
   type Auth,
 } from 'firebase/auth';
 
+function cleanFirebaseEnv(value?: string): string {
+  if (!value) return '';
+  const trimmed = value.trim().replace(/,+$/, '').trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY?.trim() || '',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() || '',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim() || '',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() || '',
-  messagingSenderId:
-    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() || '',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID?.trim() || '',
+  apiKey: cleanFirebaseEnv(import.meta.env.VITE_FIREBASE_API_KEY),
+  authDomain: cleanFirebaseEnv(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN),
+  projectId: cleanFirebaseEnv(import.meta.env.VITE_FIREBASE_PROJECT_ID),
+  storageBucket: cleanFirebaseEnv(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET),
+  messagingSenderId: cleanFirebaseEnv(
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID
+  ),
+  appId: cleanFirebaseEnv(import.meta.env.VITE_FIREBASE_APP_ID),
 };
 
 export const isFirebaseGoogleAuthConfigured = Boolean(

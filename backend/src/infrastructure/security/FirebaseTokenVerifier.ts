@@ -92,12 +92,17 @@ export class FirebaseTokenVerifier implements IFirebaseTokenVerifier {
         algorithms: ['RS256'],
         audience: this.projectId,
         issuer: `https://securetoken.google.com/${this.projectId}`,
+        clockTolerance: 30,
       });
       if (typeof verified !== 'object' || verified === null) {
         throw new Error('Invalid payload');
       }
       payload = verified as jwt.JwtPayload;
-    } catch {
+    } catch (verifyError) {
+      console.error(
+        '[FirebaseTokenVerifier] Falha na validação RS256 do ID Token:',
+        verifyError instanceof Error ? verifyError.message : verifyError
+      );
       throw new UnauthorizedDomainError(
         'Token de autenticação Google inválido ou expirado.'
       );

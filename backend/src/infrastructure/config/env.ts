@@ -4,7 +4,7 @@ import { z } from 'zod';
 const DEFAULT_DEV_JWT_SECRET = 'dev-only-secret-change-in-production-123456';
 
 function stripQuotes(value: string): string {
-  const trimmed = value.trim();
+  const trimmed = value.trim().replace(/,+$/, '').trim();
   if (
     (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
     (trimmed.startsWith("'") && trimmed.endsWith("'"))
