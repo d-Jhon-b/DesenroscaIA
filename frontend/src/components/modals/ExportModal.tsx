@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Copy, Download, FileText, X } from 'lucide-react';
 import type { Triage } from '../../types/models';
+import { copyToClipboard } from '../../utils/clipboard';
 import styles from './ExportModal.module.css';
 
 interface ExportModalProps {
@@ -19,6 +20,16 @@ export function ExportModal({
   const [format, setFormat] = useState<'markdown' | 'json'>('markdown');
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   const jsonContent = JSON.stringify(
     {
       title: triage.title,
@@ -35,9 +46,11 @@ export function ExportModal({
     format === 'markdown' ? filename : filename.replace(/\.md$/, '.json');
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(activeContent);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    const ok = await copyToClipboard(activeContent);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   const handleDownload = () => {
@@ -52,12 +65,22 @@ export function ExportModal({
   };
 
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true">
+    <div
+      className={styles.backdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="export-modal-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
       <div className={styles.modal}>
         <div className={styles.header}>
-          <h2 className={styles.title}>
-            <FileText size={20} />
-            Exportar Triagem
+          <h2 id="export-modal-title" className={styles.title}>
+            <FileText size={20} className={styles.titleIcon} />
+            <span>Exportar Triagem</span>
           </h2>
           <button
             type="button"
@@ -91,11 +114,16 @@ export function ExportModal({
         <div className={styles.footer}>
           <button type="button" className={styles.secondaryBtn} onClick={handleCopy}>
             {copied ? <Check size={16} /> : <Copy size={16} />}
-            {copied ? 'Copiado!' : 'Copiar'}
+            <span>{copied ? 'Copiado!' : 'Copiar'}</span>
           </button>
-          <button type="button" className={styles.primaryBtn} onClick={handleDownload}>
+          <button
+            type="button"
+            className={`${styles.primaryBtn} ${styles.downloadBtn}`}
+            onClick={handleDownload}
+            title={`Baixar ${activeFilename}`}
+          >
             <Download size={16} />
-            Baixar {activeFilename}
+            <span className={styles.downloadBtnText}>Baixar {activeFilename}</span>
           </button>
         </div>
       </div>

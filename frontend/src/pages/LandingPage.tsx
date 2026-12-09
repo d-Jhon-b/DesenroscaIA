@@ -196,11 +196,19 @@ export function LandingPage() {
               </Link>
             ) : (
               <>
-                <Link to="/login" className={styles.ghostBtn}>
+                <Link
+                  to="/login"
+                  className={`${styles.ghostBtn} ${styles.loginNavBtn}`}
+                >
                   Entrar
                 </Link>
-                <Link to="/register" className={styles.primaryBtn}>
-                  <span>Começar</span>
+                <Link
+                  to="/register"
+                  className={`${styles.primaryBtn} ${styles.startNavBtn}`}
+                  aria-label="Começar"
+                  title="Começar"
+                >
+                  <span className={styles.navBtnLabel}>Começar</span>
                   <ArrowRight size={15} />
                 </Link>
               </>

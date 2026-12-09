@@ -5,6 +5,14 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  overflow-x: clip;
+}
+
+.fallbackTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .banner {
@@ -17,28 +25,75 @@
   box-shadow: var(--glass-shadow);
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.65rem;
+}
+
+.bannerTopRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .brandRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
+  min-width: 0;
+}
+
+.brandLink {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   color: var(--color-primary);
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.94rem;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+
+.brandLink:hover {
+  opacity: 0.82;
+}
+
+.brandLink svg {
+  flex-shrink: 0;
+}
+
+.readOnlyBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border-outer);
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  max-width: 100%;
+}
+
+.readOnlyBadge svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
 }
 
 .title {
   margin: 0;
-  font-size: 1.48rem;
+  font-size: clamp(1.22rem, 3.8vw, 1.48rem);
   letter-spacing: -0.02em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .subtitle {
   margin: 0;
   font-size: 0.88rem;
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }
 
 .caveatsBox {
@@ -51,6 +106,7 @@
   font-size: 0.9rem;
   color: var(--color-text);
   box-shadow: var(--glass-highlight);
+  overflow-wrap: anywhere;
 }
 
 .caveatsBox strong {
@@ -69,6 +125,7 @@
   background: var(--color-urgency-alta-bg);
   border: 1px solid var(--color-urgency-alta-border);
   color: var(--color-urgency-alta-text);
+  overflow-wrap: anywhere;
 }
 
 .footer {
@@ -80,4 +137,14 @@
 .footer a {
   color: var(--color-primary);
   font-weight: 600;
+}
+
+@media (max-width: 639px) {
+  .container {
+    padding: 1.1rem 0.85rem 2.5rem;
+  }
+
+  .banner {
+    padding: 1.15rem;
+  }
 }
