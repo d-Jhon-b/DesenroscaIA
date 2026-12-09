@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Eye, Sparkles } from 'lucide-react';
+import { ThemeToggleButton } from '../components/layout/ThemeToggleButton';
 import { DemandCard } from '../components/triage/DemandCard';
 import { ApiClientError } from '../services/api';
 import { triageService } from '../services/triageService';
@@ -30,6 +31,16 @@ export function PublicSharePage() {
 
   return (
     <main className={styles.container}>
+      {!triage && (
+        <div className={styles.fallbackTopRow}>
+          <Link to="/" className={styles.brandLink}>
+            <Sparkles size={16} />
+            <span>DesenroscaIA</span>
+          </Link>
+          <ThemeToggleButton />
+        </div>
+      )}
+
       {loading && <p className={styles.subtitle}>Carregando triagem compartilhada...</p>}
 
       {error && (
@@ -41,12 +52,18 @@ export function PublicSharePage() {
       {triage && (
         <>
           <header className={styles.banner}>
-            <div className={styles.brandRow}>
-              <Sparkles size={16} />
-              <span>DesenroscaIA</span>
-              <span>•</span>
-              <Eye size={15} />
-              <span>Visualização pública (somente leitura)</span>
+            <div className={styles.bannerTopRow}>
+              <div className={styles.brandRow}>
+                <Link to="/" className={styles.brandLink}>
+                  <Sparkles size={16} />
+                  <span>DesenroscaIA</span>
+                </Link>
+                <span className={styles.readOnlyBadge}>
+                  <Eye size={14} />
+                  <span>Visualização pública (somente leitura)</span>
+                </span>
+              </div>
+              <ThemeToggleButton />
             </div>
             <h1 className={styles.title}>{triage.title}</h1>
             <p className={styles.subtitle}>

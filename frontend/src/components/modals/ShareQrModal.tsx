@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   Check,
@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Triage } from '../../types/models';
+import { copyToClipboard } from '../../utils/clipboard';
 import styles from './ShareQrModal.module.css';
 
 interface ShareQrModalProps {
@@ -31,6 +32,16 @@ export function ShareQrModal({
       ? `${window.location.origin}/share/${triage.shareToken}`
       : '';
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   const handleToggle = async (nextPublic: boolean) => {
     setBusy(true);
     try {
@@ -42,18 +53,30 @@ export function ShareQrModal({
 
   const handleCopy = async () => {
     if (!shareUrl) return;
-    await navigator.clipboard.writeText(shareUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    const ok = await copyToClipboard(shareUrl);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true">
+    <div
+      className={styles.backdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="share-qr-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
       <div className={styles.modal}>
         <div className={styles.header}>
-          <h2 className={styles.title}>
-            <QrCode size={20} />
-            Compartilhar Triagem (QR Code)
+          <h2 id="share-qr-title" className={styles.title}>
+            <QrCode size={20} className={styles.titleIcon} />
+            <span>Compartilhar QR Code</span>
           </h2>
           <button
             type="button"
@@ -84,15 +107,16 @@ export function ShareQrModal({
                   className={styles.urlInput}
                   value={shareUrl}
                   readOnly
+                  onFocus={(event) => event.currentTarget.select()}
                   aria-label="Link público da triagem"
                 />
                 <button
                   type="button"
-                  className={styles.secondaryBtn}
+                  className={`${styles.secondaryBtn} ${styles.copyBtn}`}
                   onClick={handleCopy}
                 >
                   {copied ? <Check size={16} /> : <Copy size={16} />}
-                  {copied ? 'Copiado' : 'Copiar'}
+                  <span>{copied ? 'Copiado' : 'Copiar'}</span>
                 </button>
               </div>
             </div>
@@ -102,20 +126,34 @@ export function ShareQrModal({
                 href={shareUrl}
                 target="_blank"
                 rel="noreferrer"
-                className={styles.secondaryBtn}
+                className={`${styles.secondaryBtn} ${styles.footerBtn}`}
+                aria-label="Abrir página pública"
+                title="Abrir página pública"
               >
                 <ExternalLink size={16} />
-                Abrir página pública
+                <span>
+                  Abrir<span className={styles.desktopLabel}> página pública</span>
+                </span>
               </a>
 
               <button
                 type="button"
-                className={styles.dangerBtn}
+                className={`${styles.dangerBtn} ${styles.footerBtn}`}
                 disabled={busy}
                 onClick={() => handleToggle(false)}
+                aria-label="Revogar link"
+                title="Revogar link"
               >
                 <Link2Off size={16} />
-                {busy ? 'Revogando...' : 'Revogar link'}
+                <span>
+                  {busy ? (
+                    'Revogando...'
+                  ) : (
+                    <>
+                      Revogar<span className={styles.desktopLabel}> link</span>
+                    </>
+                  )}
+                </span>
               </button>
             </div>
           </>

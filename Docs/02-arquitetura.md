@@ -221,8 +221,8 @@ erDiagram
 - **Liquid Glass & Tema Claro/Escuro (`ThemeContext`):** Paleta Vermelho Carmesim, Preto Carbono e Branco com inversão Claro ↔ Escuro (`prefers-color-scheme` + persistência em `localStorage`), `backdrop-filter: blur(22px) saturate(180%)` e Desfoque Dinâmico (*Depth-of-Field / Focus Mode*) em seções fora de foco e edição inline.
 - **Firebase Authentication Web SDK:** Login com Google (`signInWithPopup` + troca de ID Token via RS256 no backend) integrado ao fluxo híbrido com e-mail/senha.
 - **Vite PWA Plugin:** Gera `manifest.webmanifest` e Service Worker (Workbox) para instalação no celular/desktop e cache de ativos + consultas recentes para modo offline.
-- **QRCode.react:** Renderiza `<QRCodeSVG />` dentro do modal de compartilhamento para a URL `${window.location.origin}/share/${shareToken}`.
-- **Lucide React + CSS Modules:** Ícones leves, Tab Bar flutuante somente-ícone no mobile e ações responsivas compactas.
+- **QRCode.react & Modais Responsivos:** Renderiza `<QRCodeSVG />` responsivo dentro do `ShareQrModal` para `${window.location.origin}/share/${shareToken}`, com fechamento por `Esc`/backdrop, scroll interno em telas pequenas e utilitário de cópia (`utils/clipboard.ts`) com fallback para webviews mobile.
+- **Lucide React + CSS Modules:** Ícones leves, Tab Bar flutuante somente-ícone no mobile, ações responsivas compactas na Navbar da Home e `PublicSharePage` com alternância de tema Claro/Escuro.
 
 ```text
 frontend/
@@ -235,15 +235,23 @@ frontend/
 │   │   ├── triage/              # TriageForm, DemandCard, FilterBar
 │   │   └── modals/              # ShareQrModal (QRCode.react), ExportModal
 │   ├── contexts/
-│   │   └── AuthContext.tsx      # Estado de sessão JWT
+│   │   ├── AuthContext.tsx      # Estado de sessão JWT + Google Firebase
+│   │   └── ThemeContext.tsx     # Alternância Claro ↔ Escuro (localStorage)
 │   ├── hooks/
-│   │   └── useOnlineStatus.ts   # Detecção de modo offline PWA
+│   │   ├── useAuth.ts
+│   │   ├── useOnlineStatus.ts   # Detecção de modo offline PWA
+│   │   ├── usePwaInstall.ts
+│   │   └── useTheme.ts
 │   ├── pages/
+│   │   ├── LandingPage.tsx      # Home pública em '/' com demo interativa
 │   │   ├── LoginPage.tsx
 │   │   ├── RegisterPage.tsx
-│   │   ├── DashboardPage.tsx    # Nova triagem + histórico
+│   │   ├── HomeDashboardPage.tsx # Painel com KPIs e alertas de prazo
+│   │   ├── NewTriagePage.tsx    # Criação de nova triagem com IA
+│   │   ├── HistoryPage.tsx      # Histórico pesquisável
+│   │   ├── ProfilePage.tsx      # Conta, tema e preferências
 │   │   ├── TriageDetailPage.tsx # Gestão de demandas + QR Code + Export
-│   │   └── PublicSharePage.tsx  # Visualização pública somente-leitura
+│   │   └── PublicSharePage.tsx  # Visualização pública somente-leitura + tema
 │   ├── services/
 │   │   ├── api.ts               # Cliente HTTP (fetch wrapper com JWT)
 │   │   ├── authService.ts
@@ -254,6 +262,8 @@ frontend/
 │   │   └── global.css
 │   ├── types/
 │   │   └── models.ts
+│   ├── utils/
+│   │   └── clipboard.ts         # Cópia para área de transferência com fallback mobile
 │   ├── App.tsx
 │   └── main.tsx
 ├── vite.config.ts               # Configuração do Vite + VitePWA
