@@ -1,7 +1,7 @@
 # DesenroscaIA — Arquitetura do Sistema
 
-> **Versão:** 2.0  
-> **Última atualização:** 2026-12-06  
+> **Versão:** 2.3  
+> **Última atualização:** 2026-12-09  
 
 ---
 
@@ -217,11 +217,12 @@ erDiagram
 ## 5. Arquitetura do Frontend (`frontend/src/`)
 
 - **React + Vite + TypeScript:** SPA rápida com tipagem forte.
-- **React Router:** Rotas protegidas (exigem JWT) e rotas públicas (`/login`, `/register`, `/share/:shareToken`).
+- **React Router:** Home pública em `/` (`LandingPage`), rotas públicas (`/login`, `/register`, `/share/:shareToken`) e rotas protegidas por JWT (`/dashboard`, `/new`, `/history`, `/profile`, `/triages/:id`).
+- **Liquid Glass & Tema Claro/Escuro (`ThemeContext`):** Paleta Vermelho Carmesim, Preto Carbono e Branco com inversão Claro ↔ Escuro (`prefers-color-scheme` + persistência em `localStorage`), `backdrop-filter: blur(22px) saturate(180%)` e Desfoque Dinâmico (*Depth-of-Field / Focus Mode*) em seções fora de foco e edição inline.
+- **Firebase Authentication Web SDK:** Login com Google (`signInWithPopup` + troca de ID Token via RS256 no backend) integrado ao fluxo híbrido com e-mail/senha.
 - **Vite PWA Plugin:** Gera `manifest.webmanifest` e Service Worker (Workbox) para instalação no celular/desktop e cache de ativos + consultas recentes para modo offline.
 - **QRCode.react:** Renderiza `<QRCodeSVG />` dentro do modal de compartilhamento para a URL `${window.location.origin}/share/${shareToken}`.
-- **Lucide React:** Ícones leves e consistentes.
-- **CSS Modules:** Estilos modulares (`*.module.css`) com variáveis CSS globais (`tokens.css`) para cores, tipografia, espaçamentos e badges de urgência/esforço.
+- **Lucide React + CSS Modules:** Ícones leves, Tab Bar flutuante somente-ícone no mobile e ações responsivas compactas.
 
 ```text
 frontend/

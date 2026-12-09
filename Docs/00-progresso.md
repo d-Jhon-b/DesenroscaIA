@@ -230,3 +230,8 @@
     - Na Home (`/`), ao abrir a caixa Liquid Glass de demonstração, as seções periféricas suavizam com `blur(2.4px)` e opacidade reduzida para destacar o foco principal.
     - Nos grids de cards (`LandingPage`, `HomeDashboardPage`, `HistoryPage`), o foco em um card atenua sutilmente os vizinhos (`blur(1.4px)`).
     - Na tela de detalhe (`TriageDetailPage`), ao abrir um `DemandCard` em edição inline (`data-editing="true"`), os demais cards desfocam suavemente (`blur(2px)`) para concentração total.
+  - Simplificação de microcopy e modo compacto mobile-only:
+    - Botão de Dashboard pulsante na Navbar da Home (`Dashboard` no desktop; apenas ícone pulsante `38x38` no mobile `< 640px`).
+    - `AppHeader` simplificado (`Painel`, `Nova`, `Histórico`, `Perfil`) e `TabBar` mobile em cápsula flutuante somente com ícones + ponto indicador carmesim.
+    - Rótulos enxutos em `HomeDashboardPage`, `NewTriagePage` (`Automático`, `Exemplo`, `IA:`, `Desenroscar`) e `TriageDetailPage` (`Voltar` + ações só com ícone no mobile).
+  - Pull Request #2 aberto e validado com GitHub Actions CI e Vercel Preview verdes.
