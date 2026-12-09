@@ -24,7 +24,7 @@ export function RegisterPage() {
     setSubmitting(true);
     try {
       await register({ name, email, password });
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiClientError
@@ -41,7 +41,7 @@ export function RegisterPage() {
     setGoogleSubmitting(true);
     try {
       await loginWithGoogle();
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(
         err instanceof Error
@@ -56,10 +56,10 @@ export function RegisterPage() {
   return (
     <main className={styles.page}>
       <section className={styles.card}>
-        <div className={styles.brand}>
+        <Link to="/" className={styles.brand}>
           <Sparkles size={18} />
           <span>DesenroscaIA</span>
-        </div>
+        </Link>
 
         <h1 className={styles.title}>Criar conta</h1>
         <p className={styles.subtitle}>

@@ -32,7 +32,7 @@ export function AppHeader() {
           {user && (
             <>
               <nav className={styles.desktopNav} aria-label="Navegação desktop">
-                <NavLink to="/" end className={navClass}>
+                <NavLink to="/dashboard" end className={navClass}>
                   <Home size={16} />
                   <span>Início</span>
                 </NavLink>
