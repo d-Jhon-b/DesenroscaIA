@@ -234,4 +234,12 @@
     - Botão de Dashboard pulsante na Navbar da Home (`Dashboard` no desktop; apenas ícone pulsante `38x38` no mobile `< 640px`).
     - `AppHeader` simplificado (`Painel`, `Nova`, `Histórico`, `Perfil`) e `TabBar` mobile em cápsula flutuante somente com ícones + ponto indicador carmesim.
     - Rótulos enxutos em `HomeDashboardPage`, `NewTriagePage` (`Automático`, `Exemplo`, `IA:`, `Desenroscar`) e `TriageDetailPage` (`Voltar` + ações só com ícone no mobile).
-  - Pull Request #2 aberto e validado com GitHub Actions CI e Vercel Preview verdes.
+  - Pull Request #2 aberto e validado com GitHub Actions CI e Vercel Preview verdes (mergeado na `main`).
+
+### 2026-12-09 — Sessão 17: Correções Mobile na Navbar, Modais (QR Code / Exportação) e Página Pública (`fix/mobile-navbar-modals-and-public-share`)
+- **O que foi feito:**
+  - **Navbar da `LandingPage` no mobile (`<= 639px` e `<= 359px`):** corrigido o overflow na lateral direita no estado deslogado (`Entrar` + `Começar`), compactando `Entrar` e convertendo o CTA primário `Começar` em botão circular `36×36px` com ícone `→` (alinhado ao botão `Dashboard`), além de ajustes de padding/gap, responsividade em `.heroPill`/`.demoTabs` e `overflow-x: clip` em `html`/`body` (preservando `position: sticky`).
+  - **Utilitário de clipboard resiliente (`frontend/src/utils/clipboard.ts`):** criada função `copyToClipboard` com fallback seguro (`textarea` + `execCommand('copy')`) para navegadores e webviews mobile sem acesso à Clipboard API.
+  - **`ShareQrModal` (QR Code):** corrigido o vazamento do botão **Copiar** adicionando `min-width: 0; width: 100%` ao `.urlInput`, título simplificado (**Compartilhar QR Code**), QR Code responsivo, `max-height` com scroll interno, rodapé equilibrado em 2 colunas no mobile (**Abrir** e **Revogar**; rótulos completos no desktop) e fechamento por `Esc` ou clique no backdrop.
+  - **`ExportModal` (Markdown/JSON):** adicionado truncamento seguro (`text-overflow: ellipsis`) no botão de download para nomes longos, botões empilhados em largura total no mobile, quebra segura no preview, scroll interno (`max-height`), fechamento por `Esc`/backdrop e fallback de clipboard.
+  - **`PublicSharePage` (`/share/:token`):** adicionados `ThemeToggleButton` no topo do banner (e na barra de fallback em carregamento/erro), link da marca `DesenroscaIA` para `/`, `flex-wrap` na linha da marca com badge `Visualização pública (somente leitura)` e `overflow-wrap: anywhere` nos textos.
