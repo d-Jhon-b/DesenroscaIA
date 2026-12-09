@@ -92,6 +92,23 @@
   box-shadow: var(--shadow-primary-hover);
 }
 
+.btnLabelDesktop {
+  display: inline;
+}
+
+@media (max-width: 639px) {
+  .iconResponsiveBtn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .btnLabelDesktop {
+    display: none;
+  }
+}
+
 .caveatsBox {
   background: var(--glass-bg-primary);
   backdrop-filter: var(--glass-blur-sm);

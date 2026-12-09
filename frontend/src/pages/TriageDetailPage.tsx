@@ -184,7 +184,7 @@ export function TriageDetailPage() {
       <main className={styles.container}>
         <Link to="/dashboard" className={styles.backLink}>
           <ArrowLeft size={16} />
-          Voltar para o dashboard
+          Voltar
         </Link>
 
         {loading && <p className={styles.emptyState}>Carregando triagem...</p>}
@@ -215,27 +215,33 @@ export function TriageDetailPage() {
               <div className={styles.headerActions}>
                 <button
                   type="button"
-                  className={styles.secondaryBtn}
+                  className={`${styles.secondaryBtn} ${styles.iconResponsiveBtn}`}
                   onClick={() => setShowAddForm((prev) => !prev)}
+                  aria-label="Nova demanda"
+                  title="Nova demanda"
                 >
                   <Plus size={16} />
-                  Nova demanda
+                  <span className={styles.btnLabelDesktop}>Nova</span>
                 </button>
                 <button
                   type="button"
-                  className={styles.secondaryBtn}
+                  className={`${styles.secondaryBtn} ${styles.iconResponsiveBtn}`}
                   onClick={handleOpenExport}
+                  aria-label="Exportar"
+                  title="Exportar"
                 >
                   <Download size={16} />
-                  Exportar
+                  <span className={styles.btnLabelDesktop}>Exportar</span>
                 </button>
                 <button
                   type="button"
-                  className={styles.primaryBtn}
+                  className={`${styles.primaryBtn} ${styles.iconResponsiveBtn}`}
                   onClick={() => setShowShareModal(true)}
+                  aria-label="Compartilhar QR Code"
+                  title="Compartilhar QR Code"
                 >
                   <QrCode size={16} />
-                  QR Code
+                  <span className={styles.btnLabelDesktop}>QR Code</span>
                 </button>
               </div>
             </section>

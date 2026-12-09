@@ -9,7 +9,7 @@ import type { AiTriageMode, TriageContextOption } from '../types/models';
 import styles from './DashboardPage.module.css';
 
 const CONTEXT_OPTIONS: Array<{ value: TriageContextOption; label: string }> = [
-  { value: 'AUTO', label: 'Automático (IA infere)' },
+  { value: 'AUTO', label: 'Automático' },
   { value: 'TRABALHO', label: 'Trabalho' },
   { value: 'DIA A DIA', label: 'Dia a Dia' },
   { value: 'SERVIÇO', label: 'Serviço' },
@@ -18,10 +18,10 @@ const CONTEXT_OPTIONS: Array<{ value: TriageContextOption; label: string }> = [
 ];
 
 const PROVIDER_OPTIONS: Array<{ value: AiTriageMode; label: string }> = [
-  { value: 'auto', label: 'Automático (Circuit Breaker)' },
-  { value: 'gemini', label: 'Apenas Gemini' },
-  { value: 'groq', label: 'Apenas Groq' },
-  { value: 'demo', label: 'Modo Demo (offline)' },
+  { value: 'auto', label: 'Automático' },
+  { value: 'gemini', label: 'Gemini' },
+  { value: 'groq', label: 'Groq' },
+  { value: 'demo', label: 'Demo' },
 ];
 
 const EXAMPLE_INPUT =
@@ -321,11 +321,11 @@ export function NewTriagePage() {
                   disabled={creating}
                 >
                   <FilePlus2 size={16} />
-                  Carregar exemplo
+                  Exemplo
                 </button>
 
                 <label className={styles.providerSelectGroup}>
-                  <span>Provedor de IA:</span>
+                  <span>IA:</span>
                   <select
                     aria-label="Selecionar provedor de IA"
                     className={styles.providerSelect}
@@ -350,17 +350,17 @@ export function NewTriagePage() {
                 {creating ? (
                   <>
                     <Loader2 size={16} />
-                    Triando demandas...
+                    Triando...
                   </>
                 ) : cooldownSeconds > 0 ? (
                   <>
                     <Clock size={16} />
-                    Aguarde {cooldownSeconds}s...
+                    {cooldownSeconds}s
                   </>
                 ) : (
                   <>
                     <Sparkles size={16} />
-                    Desenroscar com IA
+                    Desenroscar
                   </>
                 )}
               </button>

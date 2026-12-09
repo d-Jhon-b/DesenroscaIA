@@ -182,9 +182,17 @@ export function LandingPage() {
           <div className={styles.navActions}>
             <ThemeToggleButton />
             {user ? (
-              <Link to="/dashboard" className={styles.primaryBtn}>
-                <LayoutDashboard size={15} />
-                <span>Meu Dashboard</span>
+              <Link
+                to="/dashboard"
+                className={`${styles.primaryBtn} ${styles.dashboardNavBtn}`}
+                aria-label="Dashboard"
+                title="Dashboard"
+              >
+                <span className={styles.pulseIconWrap}>
+                  <LayoutDashboard size={16} />
+                  <span className={styles.pulseDot} aria-hidden="true" />
+                </span>
+                <span className={styles.navBtnLabel}>Dashboard</span>
               </Link>
             ) : (
               <>
@@ -192,7 +200,7 @@ export function LandingPage() {
                   Entrar
                 </Link>
                 <Link to="/register" className={styles.primaryBtn}>
-                  <span>Começar grátis</span>
+                  <span>Começar</span>
                   <ArrowRight size={15} />
                 </Link>
               </>
@@ -228,11 +236,11 @@ export function LandingPage() {
               {user ? (
                 <>
                   <LayoutDashboard size={17} />
-                  <span>Acessar meu Dashboard</span>
+                  <span>Dashboard</span>
                 </>
               ) : (
                 <>
-                  <span>Começar gratuitamente</span>
+                  <span>Começar</span>
                   <ArrowRight size={17} />
                 </>
               )}
@@ -248,9 +256,7 @@ export function LandingPage() {
               aria-controls="liquid-glass-demo"
             >
               <Play size={15} />
-              <span>
-                {demoOpen ? 'Ocultar demonstração' : 'Ver demonstração'}
-              </span>
+              <span>{demoOpen ? 'Fechar demo' : 'Demo'}</span>
             </button>
           </div>
 
@@ -476,9 +482,7 @@ export function LandingPage() {
             to={user ? '/dashboard' : '/register'}
             className={styles.ctaBtnLight}
           >
-            <span>
-              {user ? 'Abrir meu Dashboard' : 'Criar conta gratuita'}
-            </span>
+            <span>{user ? 'Dashboard' : 'Começar'}</span>
             <ArrowRight size={17} />
           </Link>
         </section>

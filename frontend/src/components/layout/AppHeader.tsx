@@ -35,11 +35,11 @@ export function AppHeader() {
               <nav className={styles.desktopNav} aria-label="Navegação desktop">
                 <NavLink to="/dashboard" end className={navClass}>
                   <Home size={16} />
-                  <span>Início</span>
+                  <span>Painel</span>
                 </NavLink>
                 <NavLink to="/new" className={navClass}>
                   <PlusCircle size={16} />
-                  <span>Nova Triagem</span>
+                  <span>Nova</span>
                 </NavLink>
                 <NavLink to="/history" className={navClass}>
                   <Clock size={16} />
