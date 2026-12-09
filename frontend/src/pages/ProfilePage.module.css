@@ -1,17 +1,20 @@
 .container {
   max-width: 720px;
   margin: 0 auto;
-  padding: 1.25rem 1rem 2.5rem;
+  padding: 1.4rem 1rem 2.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.1rem;
 }
 
 .card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  padding: 1.35rem;
+  padding: 1.45rem;
+  box-shadow: var(--glass-shadow);
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -23,6 +26,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  letter-spacing: -0.02em;
 }
 
 .row {
@@ -30,8 +34,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.65rem 0;
-  border-bottom: 1px solid var(--color-border);
+  padding: 0.68rem 0;
+  border-bottom: 1px solid var(--glass-border-outer);
   font-size: 0.92rem;
 }
 
@@ -49,11 +53,11 @@
 }
 
 .statusOnline {
-  color: #15803d;
+  color: var(--color-urgency-baixa-text);
 }
 
 .statusOffline {
-  color: #b45309;
+  color: var(--color-urgency-media-text);
 }
 
 .primaryBtn,
@@ -62,23 +66,36 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.65rem 1rem;
-  border-radius: var(--radius-sm);
+  padding: 0.7rem 1.15rem;
+  border-radius: var(--radius-pill);
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .primaryBtn {
-  border: none;
-  background: var(--color-primary);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   color: #ffffff;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+}
+
+.primaryBtn:hover {
+  transform: translateY(-1px);
 }
 
 .dangerBtn {
-  border: 1px solid #fecaca;
-  background: #fef2f2;
-  color: #b91c1c;
+  border: 1px solid rgba(254, 202, 202, 0.9);
+  background: var(--color-urgency-alta-bg);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  color: var(--color-urgency-alta-text);
+  box-shadow: var(--glass-shadow);
+}
+
+.dangerBtn:hover {
+  transform: translateY(-1px);
 }
 
 .profileHeader {
@@ -88,19 +105,21 @@
 }
 
 .avatar {
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   border-radius: 999px;
   object-fit: cover;
-  border: 2px solid var(--color-border);
+  border: 2px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 .avatarFallback {
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   border-radius: 999px;
   background: var(--color-primary-soft);
   color: var(--color-primary);
+  border: 1px solid rgba(37, 99, 235, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -118,19 +137,19 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  background: var(--color-surface-muted);
-  border: 1px solid var(--color-border);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border-outer);
   color: var(--color-text-muted);
   font-size: 0.74rem;
   font-weight: 600;
 }
 
 .badgeVerified {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #047857;
+  background: var(--color-urgency-baixa-bg);
+  border-color: rgba(167, 243, 208, 0.9);
+  color: var(--color-urgency-baixa-text);
 }
 
 .prefRow {
@@ -156,11 +175,11 @@
 
 .switchBtn {
   position: relative;
-  width: 46px;
-  height: 26px;
+  width: 48px;
+  height: 28px;
   border-radius: 999px;
-  border: none;
-  background: #cbd5e1;
+  border: 1px solid var(--glass-border-outer);
+  background: rgba(203, 213, 225, 0.85);
   cursor: pointer;
   flex-shrink: 0;
   transition: background-color 0.2s ease;
@@ -168,7 +187,8 @@
 }
 
 .switchBtnActive {
-  background: var(--color-primary);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 .switchBtn:disabled {
@@ -184,7 +204,7 @@
   height: 20px;
   border-radius: 999px;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   transition: transform 0.2s ease;
 }
 

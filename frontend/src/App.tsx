@@ -3,6 +3,7 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { AuthProvider } from './contexts/AuthContext';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomeDashboardPage } from './pages/HomeDashboardPage';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { NewTriagePage } from './pages/NewTriagePage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -15,11 +16,12 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/share/:shareToken" element={<PublicSharePage />} />
           <Route
-            path="/"
+            path="/dashboard"
             element={
               <ProtectedRoute>
                 <HomeDashboardPage />

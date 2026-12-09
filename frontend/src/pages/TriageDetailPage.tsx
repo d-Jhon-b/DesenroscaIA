@@ -182,7 +182,7 @@ export function TriageDetailPage() {
     <>
       <AppHeader />
       <main className={styles.container}>
-        <Link to="/" className={styles.backLink}>
+        <Link to="/dashboard" className={styles.backLink}>
           <ArrowLeft size={16} />
           Voltar para o dashboard
         </Link>

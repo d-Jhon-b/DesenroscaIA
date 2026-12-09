@@ -212,3 +212,12 @@
   - Criados `LoginWithGoogleUseCase` (com Account Linking automático por e-mail verificado), `UpdateUserPreferencesUseCase` e endpoints `POST /api/auth/google` e `PATCH /api/auth/preferences`.
   - Instalado `firebase` no frontend (`frontend/src/infrastructure/firebase.ts`), adicionado botão **"Continuar com Google"** nas telas `LoginPage` e `RegisterPage`, e evoluída a tela `ProfilePage` com avatar Google, badge de e-mail verificado e toggle persistido de **"Alertas de prazo por e-mail"**.
   - Adicionados 4 novos testes unitários de autenticação Google/híbrida e preferências (38 testes unitários passando).
+
+### 2026-12-08 — Sessão 15: Home Pública Interativa ("/") & Repaginação Liquid Glass (`feat/landing-home-and-liquid-glass-ui`)
+- **O que foi feito:**
+  - Criada a página inicial pública **`LandingPage`** na rota `/` com Navbar flutuante de vidro, Hero com **simulador interativo "Antes → Depois"** (alternando entre *Trabalho & Prazos* e *Evento & Ressalvas*), fluxo em 3 passos, grid de 6 recursos/engenharia, CTA final e rodapé.
+  - Migrado o Dashboard autenticado (`HomeDashboardPage`) para `/dashboard`, atualizando redirecionamentos pós-login/cadastro, `AppHeader`, `TabBar` e links de retorno.
+  - Repaginada toda a interface para o estilo **Liquid Glass** preservando 100% da paleta de cores atual (`#f8fafc`, `#2563eb`, `#1d4ed8`, `#eff6ff`, `#0f172a`, `#475569` + badges semânticos):
+    - Novos tokens de translucidez, `backdrop-filter: blur(22px) saturate(185%)`, bordas especulares e fundo ambiente fluido em `tokens.css` e `global.css`.
+    - `AppHeader` translúcido com navegação em pílula e `TabBar` flutuante em cápsula de vidro no mobile.
+    - Todas as telas (`LandingPage`, `LoginPage`, `RegisterPage`, `HomeDashboardPage`, `NewTriagePage`, `HistoryPage`, `TriageDetailPage`, `DemandCard`, `ProfilePage`, `PublicSharePage`, `ShareQrModal` e `ExportModal`) atualizadas com consistência visual.

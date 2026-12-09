@@ -8,7 +8,7 @@ export function TabBar() {
 
   return (
     <nav className={styles.tabBar} aria-label="Navegação principal">
-      <NavLink to="/" end className={linkClass}>
+      <NavLink to="/dashboard" end className={linkClass}>
         <Home size={20} />
         <span>Início</span>
       </NavLink>

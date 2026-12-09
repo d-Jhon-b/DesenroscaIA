@@ -1,7 +1,9 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,10 +14,13 @@
 .modal {
   width: 100%;
   max-width: 480px;
-  background: var(--color-surface);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--glass-shadow-float);
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -37,11 +42,16 @@
 }
 
 .closeBtn {
-  background: none;
-  border: none;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border-outer);
+  border-radius: var(--radius-pill);
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--color-text-muted);
   cursor: pointer;
-  padding: 0.25rem;
 }
 
 .description {
@@ -57,14 +67,16 @@
   gap: 1rem;
   padding: 1.25rem;
   border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border-outer);
 }
 
 .qrCanvas {
   background: #ffffff;
   padding: 0.85rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 .urlRow {
@@ -75,10 +87,10 @@
 
 .urlInput {
   flex: 1;
-  padding: 0.5rem 0.65rem;
+  padding: 0.52rem 0.75rem;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border: 1px solid var(--glass-border-outer);
+  background: rgba(255, 255, 255, 0.82);
   font-size: 0.85rem;
   color: var(--color-text);
 }
@@ -90,29 +102,30 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.55rem 0.95rem;
-  border-radius: var(--radius-sm);
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-pill);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .primaryBtn {
-  border: none;
-  background: var(--color-primary);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   color: #ffffff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26);
 }
 
 .secondaryBtn {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border: 1px solid var(--glass-border-outer);
+  background: var(--glass-bg);
   color: var(--color-text);
 }
 
 .dangerBtn {
-  border: 1px solid #fecaca;
-  background: #fef2f2;
-  color: #b91c1c;
+  border: 1px solid rgba(254, 202, 202, 0.9);
+  background: var(--color-urgency-alta-bg);
+  color: var(--color-urgency-alta-text);
 }
 
 .footerActions {
