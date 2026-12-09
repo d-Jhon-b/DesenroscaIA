@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowDown,
   ArrowRight,
   CalendarClock,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Layers,
   LayoutDashboard,
+  Play,
   QrCode,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import styles from './LandingPage.module.css';
@@ -19,7 +22,7 @@ import styles from './LandingPage.module.css';
 interface DemoScenario {
   id: 'trabalho' | 'evento';
   label: string;
-  contextBadge: string;
+  contextLabel: string;
   rawInput: string;
   caveat?: string;
   results: Array<{
@@ -36,12 +39,12 @@ const DEMO_SCENARIOS: DemoScenario[] = [
   {
     id: 'trabalho',
     label: 'Trabalho & Prazos',
-    contextBadge: 'TRABALHO (Direto)',
+    contextLabel: 'TRABALHO',
     rawInput:
       'Cliente pediu ajuste no botão de checkout que quebra no mobile antes da demo de amanhã 10h. Revisar slides do seminário de sexta e organizar pastas do semestre quando sobrar tempo.',
     results: [
       {
-        titulo: 'Corrigir botão de checkout quebrando no mobile',
+        titulo: 'Corrigir botão de checkout no mobile',
         urgencia: 'Alta',
         esforco: 'P',
         prazo: 'Amanhã',
@@ -54,33 +57,26 @@ const DEMO_SCENARIOS: DemoScenario[] = [
         esforco: 'M',
         prazo: 'Sexta-feira',
         proximoPasso:
-          'Conferir tópicos principais e alinhar divisão de falas com o grupo.',
-      },
-      {
-        titulo: 'Organizar pastas digitais do semestre',
-        urgencia: 'Baixa',
-        esforco: 'P',
-        proximoPasso:
-          'Criar pasta por disciplina e arquivar documentos antigos.',
+          'Alinhar tópicos finais e divisão de falas com o grupo.',
       },
     ],
   },
   {
     id: 'evento',
     label: 'Evento & Ressalvas',
-    contextBadge: 'EVENTO (Detalhado)',
+    contextLabel: 'EVENTO',
     rawInput:
       'Sugestões de bolo da equipe: Ana (Bolo de cenoura com cobertura de chocolate meio amargo), Diego (Bolo de chocolate intenso com brigadeiro mole) e Camila (Bolo de limão com glacê).',
-    caveat: 'Ressalva: Priorizar opções com chocolate para o café da tarde.',
+    caveat: 'Ressalva: Priorizar opções com chocolate.',
     results: [
       {
-        titulo: 'Bolo de chocolate intenso (tipo nega maluca)',
+        titulo: 'Bolo de chocolate intenso (nega maluca)',
         urgencia: 'Alta',
         esforco: 'M',
         proximoPasso:
-          'Separar farinha, chocolate em pó 50% e ingredientes do brigadeiro.',
+          'Separar chocolate em pó 50% e ingredientes do brigadeiro mole.',
         detalhes:
-          'Formato: Retangular alto com cobertura de brigadeiro mole.\nPreparo: Assar a 180 °C por 35–40 min e cobrir ainda morno.',
+          'Formato: Retangular alto com cobertura cremosa.\nPreparo: Assar a 180 °C por 35–40 min e cobrir ainda morno.',
       },
       {
         titulo: 'Bolo de cenoura com cobertura de chocolate',
@@ -89,7 +85,7 @@ const DEMO_SCENARIOS: DemoScenario[] = [
         proximoPasso:
           'Bater cenouras, ovos e óleo e derreter 200g de chocolate meio amargo.',
         detalhes:
-          'Atende à ressalva de chocolate com sinergia de ingredientes no preparo.',
+          'Atende à ressalva com sinergia de ingredientes de chocolate no preparo.',
       },
     ],
   },
@@ -98,51 +94,60 @@ const DEMO_SCENARIOS: DemoScenario[] = [
 const FEATURES = [
   {
     icon: Layers,
-    title: 'Contexto Adaptativo Inteligente',
+    title: 'Contexto Adaptativo',
     description:
-      'Escolha Trabalho, Dia a Dia, Serviço, Evento ou deixe no Automático. A IA entrega cards diretos no trabalho e preserva receitas/escopos completos em eventos.',
+      'Cards enxutos para Trabalho e Dia a Dia; receitas e escopos preservados em Evento e Serviço.',
   },
   {
     icon: SlidersHorizontal,
-    title: 'Priorização por Ressalvas & Sinergia',
+    title: 'Ressalvas & Sinergia',
     description:
-      'Defina critérios adicionais (restrições, foco de custo ou preferência). Sem ressalvas ou prazos, a IA prioriza por convergência e sinergia entre opções.',
+      'Priorize pelos seus critérios ou deixe a IA agrupar opções por semelhança estrutural.',
   },
   {
     icon: CalendarClock,
-    title: 'Dashboard & Alertas de Prazo',
+    title: 'Alertas de Prazo',
     description:
-      'Datas mencionadas no texto viram prazos estruturados com alertas automáticos de demandas vencidas ou vencendo em 48h no seu painel.',
+      'Datas extraídas automaticamente para acompanhar demandas vencidas ou próximas no painel.',
   },
   {
     icon: QrCode,
-    title: 'Compartilhamento por QR Code & Markdown',
+    title: 'QR Code & Markdown',
     description:
-      'Gere link público somente-leitura com QR Code para abrir no celular, revogue o acesso a qualquer momento ou exporte em Markdown e JSON.',
+      'Compartilhe links públicos somente-leitura com revogação imediata ou exporte em .md e .json.',
   },
   {
     icon: Smartphone,
-    title: 'PWA Instalável & Consulta Offline',
+    title: 'PWA & Modo Offline',
     description:
-      'Instale direto no celular ou desktop com navegação mobile-first em Tab Bar e cache local para consultar suas triagens mesmo sem internet.',
+      'Instale no celular com navegação em Tab Bar flutuante e consulte triagens sem internet.',
   },
   {
     icon: ShieldCheck,
-    title: 'Segurança, Google Auth & Circuit Breaker',
+    title: 'Segurança & Resiliência',
     description:
-      'Login híbrido com Google (Firebase RS256) ou e-mail, proteção em 3 camadas anti-Prompt Injection, Rate Limiting e Circuit Breaker entre provedores de IA.',
+      'Login Google (Firebase), Circuit Breaker entre provedores de IA e proteção anti-Prompt Injection.',
   },
 ];
 
 export function LandingPage() {
   const { user } = useAuth();
+  const [demoOpen, setDemoOpen] = useState(false);
   const [activeScenarioId, setActiveScenarioId] = useState<
     'trabalho' | 'evento'
   >('trabalho');
+  const [expandedDetailTitle, setExpandedDetailTitle] = useState<string | null>(
+    null
+  );
 
   const scenario =
     DEMO_SCENARIOS.find((item) => item.id === activeScenarioId) ??
     DEMO_SCENARIOS[0];
+
+  const handleSelectScenario = (id: 'trabalho' | 'evento') => {
+    setActiveScenarioId(id);
+    setExpandedDetailTitle(null);
+  };
 
   const getUrgencyBadgeClass = (urgencia: 'Alta' | 'Média' | 'Baixa') => {
     if (urgencia === 'Alta') return styles.badgeAlta;
@@ -156,7 +161,7 @@ export function LandingPage() {
         <header className={styles.navbar}>
           <Link to="/" className={styles.brand}>
             <span className={styles.brandBadge}>
-              <Sparkles size={17} />
+              <Sparkles size={16} />
             </span>
             <span>DesenroscaIA</span>
           </Link>
@@ -196,176 +201,223 @@ export function LandingPage() {
 
       <main className={styles.main}>
         <section className={styles.hero}>
-          <div className={styles.heroCopy}>
-            <span className={styles.heroPill}>
-              <Sparkles size={14} />
-              Triagem Adaptativa com IA • PWA 100% Free Tier
+          <span className={styles.heroPill}>
+            <Sparkles size={13} />
+            Triagem Adaptativa com IA • PWA 100% Free Tier
+          </span>
+
+          <h1 className={styles.heroTitle}>
+            Menos ruído.{' '}
+            <span className={styles.heroAccent}>
+              Mais clareza no que fazer agora.
             </span>
+          </h1>
 
-            <h1 className={styles.heroTitle}>
-              Transforme textos soltos em{' '}
-              <span className={styles.heroAccent}>
-                prioridades claras e acionáveis
-              </span>
-            </h1>
+          <p className={styles.heroSubtitle}>
+            Cole mensagens soltas, demandas ou ideias. O DesenroscaIA organiza
+            tudo por urgência, prazos, esforço e próximo passo concreto.
+          </p>
 
-            <p className={styles.heroSubtitle}>
-              Cole mensagens bagunçadas, demandas de clientes, listas de estudos
-              ou ideias de eventos. O DesenroscaIA organiza tudo por urgência,
-              esforço, prazos, próximo passo concreto e detalhes adaptativos.
-            </p>
-
-            <div className={styles.heroActions}>
+          <div className={styles.heroActions}>
+            <Link
+              to={user ? '/dashboard' : '/register'}
+              className={`${styles.primaryBtn} ${styles.primaryBtnLg}`}
+            >
               {user ? (
-                <Link
-                  to="/dashboard"
-                  className={`${styles.primaryBtn} ${styles.primaryBtnLg}`}
-                >
+                <>
                   <LayoutDashboard size={17} />
                   <span>Acessar meu Dashboard</span>
-                </Link>
+                </>
               ) : (
                 <>
-                  <Link
-                    to="/register"
-                    className={`${styles.primaryBtn} ${styles.primaryBtnLg}`}
-                  >
-                    <span>Criar conta gratuita</span>
-                    <ArrowRight size={17} />
-                  </Link>
-                  <Link
-                    to="/login"
-                    className={`${styles.ghostBtn} ${styles.ghostBtnLg}`}
-                  >
-                    Já tenho conta
-                  </Link>
+                  <span>Começar gratuitamente</span>
+                  <ArrowRight size={17} />
                 </>
               )}
-            </div>
+            </Link>
 
-            <div className={styles.heroHighlights}>
-              <span className={styles.highlightItem}>
-                <CheckCircle2 size={15} />
-                Login com Google ou E-mail
+            <button
+              type="button"
+              className={`${styles.demoTriggerBtn} ${
+                demoOpen ? styles.demoTriggerBtnActive : ''
+              }`}
+              onClick={() => setDemoOpen((prev) => !prev)}
+              aria-expanded={demoOpen}
+              aria-controls="liquid-glass-demo"
+            >
+              <Play size={15} />
+              <span>
+                {demoOpen ? 'Ocultar demonstração' : 'Ver demonstração'}
               </span>
-              <span className={styles.highlightItem}>
-                <CheckCircle2 size={15} />
-                Modo Demo offline integrado
-              </span>
-              <span className={styles.highlightItem}>
-                <CheckCircle2 size={15} />
-                QR Code + Exportação Markdown
-              </span>
-            </div>
+            </button>
           </div>
 
-          <div className={styles.demoShell} aria-label="Demonstração interativa">
-            <div className={styles.demoHeader}>
-              <span className={styles.demoLabel}>
-                <Sparkles size={14} />
-                Antes → Depois
-              </span>
-              <div className={styles.demoTabs} role="tablist">
-                {DEMO_SCENARIOS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeScenarioId === item.id}
-                    className={`${styles.demoTab} ${
-                      activeScenarioId === item.id ? styles.demoTabActive : ''
-                    }`}
-                    onClick={() => setActiveScenarioId(item.id)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+          <div className={styles.heroMeta}>
+            <span className={styles.heroMetaItem}>
+              <CheckCircle2 size={14} />
+              Google ou E-mail
+            </span>
+            <span className={styles.heroMetaItem}>
+              <CheckCircle2 size={14} />
+              Modo Demo offline
+            </span>
+            <span className={styles.heroMetaItem}>
+              <CheckCircle2 size={14} />
+              QR Code & Markdown
+            </span>
+          </div>
+        </section>
+
+        <section
+          id="liquid-glass-demo"
+          className={`${styles.demoCollapse} ${
+            demoOpen ? styles.demoCollapseOpen : ''
+          }`}
+          aria-hidden={!demoOpen}
+        >
+          <div className={styles.demoCollapseInner}>
+            <div className={styles.demoBox}>
+              <div className={styles.demoTopBar}>
+                <div className={styles.demoTabs} role="tablist">
+                  {DEMO_SCENARIOS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeScenarioId === item.id}
+                      className={`${styles.demoTab} ${
+                        activeScenarioId === item.id ? styles.demoTabActive : ''
+                      }`}
+                      onClick={() => handleSelectScenario(item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className={styles.demoCloseBtn}
+                  onClick={() => setDemoOpen(false)}
+                  aria-label="Recolher demonstração"
+                >
+                  <X size={16} />
+                </button>
               </div>
-            </div>
 
-            <div className={styles.demoInputCard}>
-              <span className={styles.demoMiniTag}>
-                Entrada colada • Contexto: {scenario.contextBadge}
-              </span>
-              <p className={styles.demoRawText}>{scenario.rawInput}</p>
-              {scenario.caveat && (
-                <p className={styles.demoCaveat}>{scenario.caveat}</p>
+              <div className={styles.demoPromptPreview}>
+                <span className={styles.demoPromptLabel}>
+                  Texto colado • Contexto: {scenario.contextLabel}
+                </span>
+                <p className={styles.demoPromptText}>{scenario.rawInput}</p>
+                {scenario.caveat && (
+                  <span className={styles.demoCaveatChip}>
+                    {scenario.caveat}
+                  </span>
+                )}
+              </div>
+
+              {demoOpen && (
+                <div key={scenario.id} className={styles.demoCardsGrid}>
+                  {scenario.results.map((item, idx) => {
+                    const isDetailOpen = expandedDetailTitle === item.titulo;
+                    return (
+                      <article
+                        key={item.titulo}
+                        className={styles.demoCard}
+                        style={{ animationDelay: `${90 + idx * 100}ms` }}
+                      >
+                        <h3 className={styles.demoCardTitle}>{item.titulo}</h3>
+
+                        <div className={styles.demoBadges}>
+                          <span className={getUrgencyBadgeClass(item.urgencia)}>
+                            {item.urgencia}
+                          </span>
+                          <span className={styles.badgeNeutral}>
+                            Esforço {item.esforco}
+                          </span>
+                          {item.prazo && (
+                            <span className={styles.badgeMedia}>
+                              {item.prazo}
+                            </span>
+                          )}
+                        </div>
+
+                        <p className={styles.demoNextStep}>
+                          <strong>Próximo passo:</strong> {item.proximoPasso}
+                        </p>
+
+                        {item.detalhes && (
+                          <>
+                            <button
+                              type="button"
+                              className={styles.demoDetailsToggle}
+                              onClick={() =>
+                                setExpandedDetailTitle(
+                                  isDetailOpen ? null : item.titulo
+                                )
+                              }
+                            >
+                              {isDetailOpen ? (
+                                <ChevronUp size={14} />
+                              ) : (
+                                <ChevronDown size={14} />
+                              )}
+                              <span>
+                                {isDetailOpen
+                                  ? 'Ocultar detalhes'
+                                  : 'Ver detalhes'}
+                              </span>
+                            </button>
+                            {isDetailOpen && (
+                              <p className={styles.demoDetailsBody}>
+                                {item.detalhes}
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
               )}
-            </div>
-
-            <div className={styles.demoArrow}>
-              <ArrowDown size={15} />
-              <span>Triagem gerada automaticamente pela IA</span>
-            </div>
-
-            <div className={styles.demoResults}>
-              {scenario.results.map((item) => (
-                <article key={item.titulo} className={styles.demoResultCard}>
-                  <div className={styles.demoResultTop}>
-                    <h3 className={styles.demoResultTitle}>{item.titulo}</h3>
-                  </div>
-                  <div className={styles.demoBadges}>
-                    <span className={getUrgencyBadgeClass(item.urgencia)}>
-                      Urgência: {item.urgencia}
-                    </span>
-                    <span className={styles.badgeNeutral}>
-                      Esforço: {item.esforco}
-                    </span>
-                    {item.prazo && (
-                      <span className={styles.badgeMedia}>
-                        Prazo: {item.prazo}
-                      </span>
-                    )}
-                  </div>
-                  <p className={styles.demoNextStep}>
-                    <strong>Próximo passo:</strong> {item.proximoPasso}
-                  </p>
-                  {item.detalhes && (
-                    <p className={styles.demoDetails}>{item.detalhes}</p>
-                  )}
-                </article>
-              ))}
             </div>
           </div>
         </section>
 
         <section id="como-funciona" className={styles.section}>
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionEyebrow}>Fluxo simples</span>
-            <h2 className={styles.sectionTitle}>
-              Do caos à ação em 3 passos
-            </h2>
+            <span className={styles.sectionEyebrow}>Como funciona</span>
+            <h2 className={styles.sectionTitle}>Do caos à ação em 3 passos</h2>
             <p className={styles.sectionSubtitle}>
-              Feito para estudantes, devs, freelancers e equipes pequenas que
-              precisam sair do bloco de notas para a execução imediata.
+              Simples o bastante para o dia a dia, estruturado para equipes e
+              projetos.
             </p>
           </div>
 
           <div className={styles.stepsGrid}>
             <article className={styles.stepCard}>
               <span className={styles.stepNum}>1</span>
-              <h3 className={styles.stepTitle}>Cole o texto e o contexto</h3>
+              <h3 className={styles.stepTitle}>Cole o texto livre</h3>
               <p className={styles.stepDesc}>
-                Jogue mensagens de WhatsApp, e-mails, receitas ou tarefas soltas
-                (até 15.000 caracteres) e adicione ressalvas opcionais.
+                Insira mensagens, demandas ou listas e adicione ressalvas
+                opcionais.
               </p>
             </article>
 
             <article className={styles.stepCard}>
               <span className={styles.stepNum}>2</span>
-              <h3 className={styles.stepTitle}>IA prioriza com segurança</h3>
+              <h3 className={styles.stepTitle}>IA organiza e prioriza</h3>
               <p className={styles.stepDesc}>
-                Nosso motor com Gemini, Groq, Circuit Breaker e guardrails
-                extrai prazos, urgência, esforço e o primeiro passo prático.
+                Prazos, urgência, esforço e próximo passo gerados em segundos.
               </p>
             </article>
 
             <article className={styles.stepCard}>
               <span className={styles.stepNum}>3</span>
-              <h3 className={styles.stepTitle}>Execute, compartilhe ou leve offline</h3>
+              <h3 className={styles.stepTitle}>Execute e compartilhe</h3>
               <p className={styles.stepDesc}>
-                Edite cards inline, acompanhe alertas no Dashboard, gere QR Code
-                somente-leitura ou exporte tudo em Markdown e JSON.
+                Edite cards, gere QR Code público ou leve sua triagem offline.
               </p>
             </article>
           </div>
@@ -373,14 +425,10 @@ export function LandingPage() {
 
         <section id="recursos" className={styles.section}>
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionEyebrow}>Recursos & Engenharia</span>
+            <span className={styles.sectionEyebrow}>Recursos</span>
             <h2 className={styles.sectionTitle}>
-              Tudo o que você precisa para desenroscar o dia
+              Essencial no visual, robusto na engenharia
             </h2>
-            <p className={styles.sectionSubtitle}>
-              Visual fluido em Liquid Glass combinado com arquitetura robusta,
-              proteção contra Prompt Injection e experiência mobile-first.
-            </p>
           </div>
 
           <div className={styles.featuresGrid}>
@@ -389,7 +437,7 @@ export function LandingPage() {
               return (
                 <article key={feature.title} className={styles.featureCard}>
                   <span className={styles.featureIcon}>
-                    <Icon size={20} />
+                    <Icon size={19} />
                   </span>
                   <h3 className={styles.featureTitle}>{feature.title}</h3>
                   <p className={styles.featureDesc}>{feature.description}</p>
@@ -401,18 +449,18 @@ export function LandingPage() {
 
         <section id="comecar" className={styles.ctaBanner}>
           <h2 className={styles.ctaTitle}>
-            Pronto para organizar suas próximas demandas?
+            Pronto para desenroscar sua semana?
           </h2>
           <p className={styles.ctaSubtitle}>
-            Entre com sua conta Google em 1 clique ou crie sua conta com e-mail
-            e teste inclusive no Modo Demo offline.
+            Entre com Google em um clique ou teste imediatamente com o Modo Demo
+            offline.
           </p>
           <Link
             to={user ? '/dashboard' : '/register'}
             className={styles.ctaBtnLight}
           >
             <span>
-              {user ? 'Abrir meu Dashboard' : 'Começar gratuitamente agora'}
+              {user ? 'Abrir meu Dashboard' : 'Criar conta gratuita'}
             </span>
             <ArrowRight size={17} />
           </Link>
