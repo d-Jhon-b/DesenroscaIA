@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import { GoogleSignInButton } from '../components/auth/GoogleSignInButton';
+import { ThemeToggleButton } from '../components/layout/ThemeToggleButton';
 import { useAuth } from '../hooks/useAuth';
 import { isFirebaseGoogleAuthConfigured } from '../infrastructure/firebase';
 import { ApiClientError } from '../services/api';
@@ -56,10 +57,13 @@ export function RegisterPage() {
   return (
     <main className={styles.page}>
       <section className={styles.card}>
-        <Link to="/" className={styles.brand}>
-          <Sparkles size={18} />
-          <span>DesenroscaIA</span>
-        </Link>
+        <div className={styles.cardTopRow}>
+          <Link to="/" className={styles.brand}>
+            <Sparkles size={18} />
+            <span>DesenroscaIA</span>
+          </Link>
+          <ThemeToggleButton />
+        </div>
 
         <h1 className={styles.title}>Criar conta</h1>
         <p className={styles.subtitle}>

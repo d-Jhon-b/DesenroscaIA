@@ -221,3 +221,17 @@
     - Novos tokens de translucidez, `backdrop-filter: blur(22px) saturate(185%)`, bordas especulares e fundo ambiente fluido em `tokens.css` e `global.css`.
     - `AppHeader` translúcido com navegação em pílula e `TabBar` flutuante em cápsula de vidro no mobile.
     - Todas as telas (`LandingPage`, `LoginPage`, `RegisterPage`, `HomeDashboardPage`, `NewTriagePage`, `HistoryPage`, `TriageDetailPage`, `DemandCard`, `ProfilePage`, `PublicSharePage`, `ShareQrModal` e `ExportModal`) atualizadas com consistência visual.
+
+### 2026-12-09 — Sessão 16: Paleta Vermelho/Preto/Branco (Claro ↔ Escuro) & Desfoque Dinâmico (`feat/red-black-white-theme-and-focus-blur`)
+- **O que foi feito:**
+  - Implementado sistema completo de alternância **Modo Claro ↔ Modo Escuro** (`ThemeContext`, `useTheme`, `ThemeToggleButton` + script anti-flash em `index.html`) respeitando `prefers-color-scheme` e persistindo a preferência em `localStorage`, com botões no Header da Home, `AppHeader`, Login/Cadastro e aba `Perfil`.
+  - Redefinida toda a paleta para **Vermelho Carmesim (`#dc2626`/`#ef4444`), Preto Carbono (`#09090b`) e Branco (`#fafafa`/`#ffffff`)** seguindo a regra 60-30-10 com inversão real Claro ↔ Escuro nos vidros Liquid Glass, banners Hero/CTA, modais, Paimon Loading e ícone/manifest PWA.
+  - Implementado **Desfoque Dinâmico Inteligente (*Depth-of-Field / Focus Mode*)**:
+    - Na Home (`/`), ao abrir a caixa Liquid Glass de demonstração, as seções periféricas suavizam com `blur(2.4px)` e opacidade reduzida para destacar o foco principal.
+    - Nos grids de cards (`LandingPage`, `HomeDashboardPage`, `HistoryPage`), o foco em um card atenua sutilmente os vizinhos (`blur(1.4px)`).
+    - Na tela de detalhe (`TriageDetailPage`), ao abrir um `DemandCard` em edição inline (`data-editing="true"`), os demais cards desfocam suavemente (`blur(2px)`) para concentração total.
+  - Simplificação de microcopy e modo compacto mobile-only:
+    - Botão de Dashboard pulsante na Navbar da Home (`Dashboard` no desktop; apenas ícone pulsante `38x38` no mobile `< 640px`).
+    - `AppHeader` simplificado (`Painel`, `Nova`, `Histórico`, `Perfil`) e `TabBar` mobile em cápsula flutuante somente com ícones + ponto indicador carmesim.
+    - Rótulos enxutos em `HomeDashboardPage`, `NewTriagePage` (`Automático`, `Exemplo`, `IA:`, `Desenroscar`) e `TriageDetailPage` (`Voltar` + ações só com ícone no mobile).
+  - Pull Request #2 aberto e validado com GitHub Actions CI e Vercel Preview verdes.

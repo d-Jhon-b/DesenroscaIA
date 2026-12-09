@@ -1,0 +1,25 @@
+.toggleBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border-outer);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--glass-highlight);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.toggleBtn:hover {
+  transform: translateY(-1px) scale(1.04);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--glass-bg-strong);
+}

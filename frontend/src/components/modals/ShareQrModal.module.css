@@ -1,9 +1,9 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.42);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--backdrop-overlay);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -75,7 +75,7 @@
   background: #ffffff;
   padding: 0.85rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--glass-border);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: var(--glass-shadow);
 }
 
@@ -90,7 +90,7 @@
   padding: 0.52rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--glass-border-outer);
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--color-input-bg);
   font-size: 0.85rem;
   color: var(--color-text);
 }
@@ -110,10 +110,10 @@
 }
 
 .primaryBtn {
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--gradient-primary);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26);
+  box-shadow: var(--shadow-primary);
 }
 
 .secondaryBtn {
@@ -123,7 +123,7 @@
 }
 
 .dangerBtn {
-  border: 1px solid rgba(254, 202, 202, 0.9);
+  border: 1px solid var(--color-urgency-alta-border);
   background: var(--color-urgency-alta-bg);
   color: var(--color-urgency-alta-text);
 }

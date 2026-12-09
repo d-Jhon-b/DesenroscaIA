@@ -49,7 +49,7 @@ export function HomeDashboardPage() {
           </div>
           <Link to="/new" className={styles.ctaBtn}>
             <PlusCircle size={18} />
-            <span>Nova Triagem</span>
+            <span>Nova</span>
           </Link>
         </section>
 

@@ -14,8 +14,8 @@ export default defineConfig({
         short_name: 'DesenroscaIA',
         description:
           'Cole demandas soltas e deixe a IA organizar por urgência, esforço, categoria e próximo passo.',
-        theme_color: '#0f172a',
-        background_color: '#f8fafc',
+        theme_color: '#09090b',
+        background_color: '#fafafa',
         display: 'standalone',
         start_url: '/',
         lang: 'pt-BR',

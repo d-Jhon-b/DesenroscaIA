@@ -8,21 +8,38 @@ export function TabBar() {
 
   return (
     <nav className={styles.tabBar} aria-label="Navegação principal">
-      <NavLink to="/dashboard" end className={linkClass}>
-        <Home size={20} />
-        <span>Início</span>
+      <NavLink
+        to="/dashboard"
+        end
+        className={linkClass}
+        aria-label="Painel"
+        title="Painel"
+      >
+        <Home size={22} />
       </NavLink>
-      <NavLink to="/new" className={linkClass}>
-        <PlusCircle size={20} />
-        <span>Nova</span>
+      <NavLink
+        to="/new"
+        className={linkClass}
+        aria-label="Nova triagem"
+        title="Nova triagem"
+      >
+        <PlusCircle size={22} />
       </NavLink>
-      <NavLink to="/history" className={linkClass}>
-        <Clock size={20} />
-        <span>Histórico</span>
+      <NavLink
+        to="/history"
+        className={linkClass}
+        aria-label="Histórico"
+        title="Histórico"
+      >
+        <Clock size={22} />
       </NavLink>
-      <NavLink to="/profile" className={linkClass}>
-        <User size={20} />
-        <span>Perfil</span>
+      <NavLink
+        to="/profile"
+        className={linkClass}
+        aria-label="Perfil"
+        title="Perfil"
+      >
+        <User size={22} />
       </NavLink>
     </nav>
   );
