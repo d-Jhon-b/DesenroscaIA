@@ -57,7 +57,7 @@
 
 .rateLimitBadgeCooldown {
   background: var(--color-urgency-media-bg);
-  border-color: rgba(253, 230, 138, 0.9);
+  border-color: var(--color-urgency-media-text);
   color: var(--color-urgency-media-text);
 }
 
@@ -84,16 +84,15 @@
   padding: 0.72rem 0.9rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--glass-border-outer);
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--color-input-bg);
   color: var(--color-text);
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .input:focus,
 .textarea:focus {
   border-color: var(--color-primary);
-  background: #ffffff;
+  background: var(--color-input-bg-focus);
 }
 
 .textarea {
@@ -131,15 +130,15 @@
 }
 
 .contextChip:hover {
-  border-color: rgba(37, 99, 235, 0.45);
+  border-color: var(--color-primary-border);
   color: var(--color-primary);
 }
 
 .contextChipActive {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  border-color: rgba(255, 255, 255, 0.35);
+  background: var(--gradient-primary);
+  border-color: rgba(255, 255, 255, 0.22);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  box-shadow: var(--shadow-primary);
 }
 
 .contextChipActive:hover {
@@ -184,21 +183,20 @@
 }
 
 .secondaryBtn:hover:not(:disabled) {
-  background: #ffffff;
+  background: var(--color-surface-hover);
   transform: translateY(-1px);
 }
 
 .primaryBtn {
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--gradient-primary);
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: var(--shadow-primary);
 }
 
 .primaryBtn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.38);
+  box-shadow: var(--shadow-primary-hover);
 }
 
 .primaryBtn:disabled {
@@ -228,12 +226,11 @@
   padding: 0.48rem 0.8rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border-outer);
-  background: var(--glass-bg-strong);
+  background: var(--color-input-bg);
   color: var(--color-text);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: var(--glass-highlight);
 }
 
 .providerSelect:disabled {
@@ -250,7 +247,7 @@
   padding: 0.78rem 0.95rem;
   border-radius: var(--radius-sm);
   background: var(--color-urgency-alta-bg);
-  border: 1px solid rgba(254, 202, 202, 0.9);
+  border: 1px solid var(--color-urgency-alta-border);
   color: var(--color-urgency-alta-text);
   font-size: 0.9rem;
 }
@@ -279,7 +276,7 @@
 
 .historyCard:hover {
   transform: translateY(-2px);
-  border-color: rgba(37, 99, 235, 0.4);
+  border-color: var(--color-primary-border);
   box-shadow: var(--glass-shadow-hover);
 }
 
@@ -342,8 +339,8 @@
 }
 
 .deleteBtn:hover {
-  color: #dc2626;
-  border-color: #fecaca;
+  color: var(--color-urgency-alta-text);
+  border-color: var(--color-urgency-alta-border);
   background: var(--color-urgency-alta-bg);
 }
 

@@ -11,6 +11,7 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { TabBar } from './TabBar';
+import { ThemeToggleButton } from './ThemeToggleButton';
 import styles from './AppHeader.module.css';
 
 export function AppHeader() {
@@ -50,17 +51,20 @@ export function AppHeader() {
                 </NavLink>
               </nav>
 
-              <div className={styles.actions}>
-                <span className={styles.userName}>{user.name}</span>
-                <button
-                  type="button"
-                  onClick={logout}
-                  className={styles.logoutBtn}
-                  aria-label="Sair da conta"
-                >
-                  <LogOut size={15} />
-                  <span>Sair</span>
-                </button>
+              <div className={styles.rightCluster}>
+                <ThemeToggleButton />
+                <div className={styles.actions}>
+                  <span className={styles.userName}>{user.name}</span>
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className={styles.logoutBtn}
+                    aria-label="Sair da conta"
+                  >
+                    <LogOut size={15} />
+                    <span>Sair</span>
+                  </button>
+                </div>
               </div>
             </>
           )}

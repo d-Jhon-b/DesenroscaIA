@@ -45,7 +45,7 @@
   background: var(--glass-bg-primary);
   backdrop-filter: var(--glass-blur-sm);
   -webkit-backdrop-filter: var(--glass-blur-sm);
-  border: 1px solid rgba(147, 197, 253, 0.6);
+  border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-md);
   padding: 0.9rem 1.05rem;
   font-size: 0.9rem;
@@ -67,7 +67,7 @@
   padding: 1rem;
   border-radius: var(--radius-md);
   background: var(--color-urgency-alta-bg);
-  border: 1px solid rgba(254, 202, 202, 0.9);
+  border: 1px solid var(--color-urgency-alta-border);
   color: var(--color-urgency-alta-text);
 }
 

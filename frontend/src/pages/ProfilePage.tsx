@@ -4,8 +4,10 @@ import {
   CheckCircle2,
   Download,
   LogOut,
+  Moon,
   ShieldCheck,
   Smartphone,
+  Sun,
   User,
   Wifi,
   WifiOff,
@@ -14,6 +16,7 @@ import { AppHeader } from '../components/layout/AppHeader';
 import { useAuth } from '../hooks/useAuth';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { usePwaInstall } from '../hooks/usePwaInstall';
+import { useTheme } from '../hooks/useTheme';
 import styles from './ProfilePage.module.css';
 
 function formatAuthProvider(provider?: string): string {
@@ -24,6 +27,7 @@ function formatAuthProvider(provider?: string): string {
 
 export function ProfilePage() {
   const { user, logout, updatePreferences } = useAuth();
+  const { theme, setTheme } = useTheme();
   const isOnline = useOnlineStatus();
   const { canInstall, isInstalled, install } = usePwaInstall();
 
@@ -106,6 +110,40 @@ export function ProfilePage() {
                 {isOnline ? 'Online' : 'Offline (cache ativo)'}
               </span>
             </div>
+          </div>
+        </section>
+
+        <section className={styles.card}>
+          <h2 className={styles.title}>
+            {theme === 'dark' ? <Moon size={20} /> : <Sun size={20} />}
+            Aparência
+          </h2>
+
+          <div className={styles.themeButtons} role="radiogroup" aria-label="Tema da interface">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={theme === 'light'}
+              className={`${styles.themeBtn} ${
+                theme === 'light' ? styles.themeBtnActive : ''
+              }`}
+              onClick={() => setTheme('light')}
+            >
+              <Sun size={16} />
+              <span>Modo Claro</span>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={theme === 'dark'}
+              className={`${styles.themeBtn} ${
+                theme === 'dark' ? styles.themeBtnActive : ''
+              }`}
+              onClick={() => setTheme('dark')}
+            >
+              <Moon size={16} />
+              <span>Modo Escuro</span>
+            </button>
           </div>
         </section>
 

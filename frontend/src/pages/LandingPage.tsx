@@ -16,6 +16,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { ThemeToggleButton } from '../components/layout/ThemeToggleButton';
 import { useAuth } from '../hooks/useAuth';
 import styles from './LandingPage.module.css';
 
@@ -179,6 +180,7 @@ export function LandingPage() {
           </nav>
 
           <div className={styles.navActions}>
+            <ThemeToggleButton />
             {user ? (
               <Link to="/dashboard" className={styles.primaryBtn}>
                 <LayoutDashboard size={15} />
@@ -385,7 +387,12 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="como-funciona" className={styles.section}>
+        <section
+          id="como-funciona"
+          className={`${styles.section} ${styles.ambientRegion} ${
+            demoOpen ? styles.ambientDimmed : ''
+          }`}
+        >
           <div className={styles.sectionHeader}>
             <span className={styles.sectionEyebrow}>Como funciona</span>
             <h2 className={styles.sectionTitle}>Do caos à ação em 3 passos</h2>
@@ -423,7 +430,12 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="recursos" className={styles.section}>
+        <section
+          id="recursos"
+          className={`${styles.section} ${styles.ambientRegion} ${
+            demoOpen ? styles.ambientDimmed : ''
+          }`}
+        >
           <div className={styles.sectionHeader}>
             <span className={styles.sectionEyebrow}>Recursos</span>
             <h2 className={styles.sectionTitle}>
@@ -447,7 +459,12 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="comecar" className={styles.ctaBanner}>
+        <section
+          id="comecar"
+          className={`${styles.ctaBanner} ${styles.ambientRegion} ${
+            demoOpen ? styles.ambientDimmed : ''
+          }`}
+        >
           <h2 className={styles.ctaTitle}>
             Pronto para desenroscar sua semana?
           </h2>

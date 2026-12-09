@@ -112,7 +112,7 @@ export function DemandCard({
 
   if (editing && !readOnly) {
     return (
-      <article className={styles.card}>
+      <article className={`${styles.card} ${styles.cardEditing}`} data-editing="true">
         <form onSubmit={handleSave} className={styles.editForm}>
           <div className={styles.field}>
             <label htmlFor={`titulo-${demand.id}`}>Título</label>

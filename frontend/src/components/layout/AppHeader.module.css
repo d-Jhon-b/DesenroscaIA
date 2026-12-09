@@ -6,8 +6,7 @@
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--glass-border);
-  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+  box-shadow: var(--glass-shadow);
 }
 
 .inner {
@@ -42,7 +41,6 @@
   border-radius: var(--radius-pill);
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border-outer);
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .navLink {
@@ -58,15 +56,20 @@
 }
 
 .navLink:hover {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--color-surface-hover);
   color: var(--color-text);
 }
 
 .navLinkActive {
-  background: var(--glass-bg-strong);
+  background: var(--color-surface-solid);
   color: var(--color-primary);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), var(--glass-highlight);
+}
+
+.rightCluster {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .actions {
@@ -98,16 +101,16 @@
 }
 
 .logoutBtn:hover {
-  background: var(--glass-bg-strong);
-  border-color: rgba(37, 99, 235, 0.3);
+  background: var(--color-surface-hover);
+  border-color: var(--color-primary-border);
 }
 
 .offlineBar {
-  background: rgba(254, 243, 199, 0.86);
+  background: var(--color-urgency-media-bg);
   backdrop-filter: var(--glass-blur-sm);
   -webkit-backdrop-filter: var(--glass-blur-sm);
-  color: #92400e;
-  border-top: 1px solid rgba(253, 230, 138, 0.85);
+  color: var(--color-urgency-media-text);
+  border-top: 1px solid var(--glass-border-outer);
   font-size: 0.83rem;
   padding: 0.42rem 1rem;
   display: flex;

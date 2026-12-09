@@ -76,26 +76,27 @@
 }
 
 .secondaryBtn:hover {
-  background: #ffffff;
+  background: var(--color-surface-hover);
   transform: translateY(-1px);
 }
 
 .primaryBtn {
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--gradient-primary);
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+  box-shadow: var(--shadow-primary);
 }
 
 .primaryBtn:hover {
   transform: translateY(-1px);
+  box-shadow: var(--shadow-primary-hover);
 }
 
 .caveatsBox {
   background: var(--glass-bg-primary);
   backdrop-filter: var(--glass-blur-sm);
   -webkit-backdrop-filter: var(--glass-blur-sm);
-  border: 1px solid rgba(147, 197, 253, 0.6);
+  border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-md);
   padding: 0.95rem 1.15rem;
   font-size: 0.9rem;
@@ -137,7 +138,7 @@
   padding: 0.52rem 0.72rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--glass-border-outer);
-  background: rgba(255, 255, 255, 0.78);
+  background: var(--color-input-bg);
   color: var(--color-text);
   font-size: 0.88rem;
 }
@@ -170,11 +171,17 @@
   gap: 0.9rem;
 }
 
+.list:has([data-editing='true']) > :not([data-editing='true']) {
+  filter: blur(2px);
+  opacity: 0.58;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
 .errorBox {
   padding: 0.78rem 0.95rem;
   border-radius: var(--radius-sm);
   background: var(--color-urgency-alta-bg);
-  border: 1px solid rgba(254, 202, 202, 0.9);
+  border: 1px solid var(--color-urgency-alta-border);
   color: var(--color-urgency-alta-text);
 }
 
