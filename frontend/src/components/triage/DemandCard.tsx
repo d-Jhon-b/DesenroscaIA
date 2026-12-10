@@ -17,6 +17,7 @@ import type {
   PublicDemand,
   Urgencia,
 } from '../../types/models';
+import { FormattedDetails } from './FormattedDetails';
 import styles from './DemandCard.module.css';
 
 interface DemandCardProps {
@@ -323,7 +324,7 @@ export function DemandCard({
             <span>{expanded ? 'Ocultar detalhes' : 'Ver detalhes'}</span>
           </button>
 
-          {expanded && <div className={styles.detailsContent}>{demand.detalhes}</div>}
+          {expanded && <FormattedDetails text={demand.detalhes} />}
         </>
       )}
     </article>

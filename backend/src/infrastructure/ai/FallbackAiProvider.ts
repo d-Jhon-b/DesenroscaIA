@@ -13,6 +13,7 @@ import {
   assertSafeAndInScopeInput,
   sanitizeProviderErrorForClient,
 } from './AiSecurityGuard';
+import { enrichDemandsWithSourceDetails } from './enrichDemandDetails';
 import {
   classifyProviderError,
   ProviderCircuitBreaker,
@@ -60,7 +61,11 @@ export class FallbackAiProvider implements IAiTriageProvider {
     }
 
     try {
-      const result = await provider.triage(rawText, options);
+      const rawResult = await provider.triage(rawText, options);
+      const result: AiTriageResult = {
+        ...rawResult,
+        demandas: enrichDemandsWithSourceDetails(rawText, rawResult.demandas),
+      };
       assertSafeAiOutput(result);
       this.circuitBreaker.recordSuccess(provider.name);
       return result;
@@ -146,7 +151,11 @@ export class FallbackAiProvider implements IAiTriageProvider {
       }
 
       try {
-        const result = await provider.triage(rawText, options);
+        const rawResult = await provider.triage(rawText, options);
+        const result: AiTriageResult = {
+          ...rawResult,
+          demandas: enrichDemandsWithSourceDetails(rawText, rawResult.demandas),
+        };
         assertSafeAiOutput(result);
         this.circuitBreaker.recordSuccess(provider.name);
         return result;
