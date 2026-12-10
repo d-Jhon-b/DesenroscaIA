@@ -229,4 +229,38 @@ describe('FallbackAiProvider (Circuit Breaker + Fail-Fast + Seleção de Provedo
     expect(gemini.spy).toHaveBeenCalledTimes(0);
     expect(groq.spy).toHaveBeenCalledTimes(0);
   });
+
+  it('orquestra cascata de 3 frentes (Gemini 4 Hydrogen -> Gemini 3.8 Flash -> Groq) com disjuntores independentes', async () => {
+    const breaker = new ProviderCircuitBreaker(15 * 60 * 1000);
+    const geminiFast = createFakeProvider('gemini-fast', true, async () => {
+      throw new Error('429 RESOURCE_EXHAUSTED quota exceeded');
+    });
+    const geminiFlash = createFakeProvider('gemini', true, async () => {
+      throw new Error('429 RESOURCE_EXHAUSTED quota exceeded');
+    });
+    const groq = createFakeProvider('groq', true, async () =>
+      createSampleResult('groq:openai/gpt-oss-20b')
+    );
+
+    const orchestrator = new FallbackAiProvider(
+      geminiFlash,
+      groq,
+      mockProvider,
+      breaker,
+      'gemini',
+      geminiFast
+    );
+
+    const first = await orchestrator.triage(validInput, { mode: 'auto' });
+    expect(first.provider).toBe('groq:openai/gpt-oss-20b');
+    expect(geminiFast.spy).toHaveBeenCalledTimes(1);
+    expect(geminiFlash.spy).toHaveBeenCalledTimes(1);
+    expect(groq.spy).toHaveBeenCalledTimes(1);
+
+    const second = await orchestrator.triage(validInput, { mode: 'auto' });
+    expect(second.provider).toBe('groq:openai/gpt-oss-20b');
+    expect(geminiFast.spy).toHaveBeenCalledTimes(1);
+    expect(geminiFlash.spy).toHaveBeenCalledTimes(1);
+    expect(groq.spy).toHaveBeenCalledTimes(2);
+  });
 });

@@ -30,7 +30,8 @@ export class FallbackAiProvider implements IAiTriageProvider {
     private readonly groqProvider: ConfigurableAiProvider,
     private readonly mockProvider: IAiTriageProvider,
     private readonly circuitBreaker: ProviderCircuitBreaker = new ProviderCircuitBreaker(),
-    private readonly primaryProvider: 'gemini' | 'groq' = env.AI_PRIMARY_PROVIDER
+    private readonly primaryProvider: 'gemini' | 'groq' = env.AI_PRIMARY_PROVIDER,
+    private readonly geminiFastProvider: ConfigurableAiProvider | null = null
   ) {}
 
   private async runSingleProvider(
@@ -98,6 +99,14 @@ export class FallbackAiProvider implements IAiTriageProvider {
       return demoResult;
     }
 
+    if (mode === 'gemini-fast') {
+      return this.runSingleProvider(
+        this.geminiFastProvider ?? this.geminiProvider,
+        rawText,
+        options
+      );
+    }
+
     if (mode === 'gemini') {
       return this.runSingleProvider(this.geminiProvider, rawText, options);
     }
@@ -106,10 +115,14 @@ export class FallbackAiProvider implements IAiTriageProvider {
       return this.runSingleProvider(this.groqProvider, rawText, options);
     }
 
+    const geminiChain: ConfigurableAiProvider[] = this.geminiFastProvider
+      ? [this.geminiFastProvider, this.geminiProvider]
+      : [this.geminiProvider];
+
     const orderedProviders: ConfigurableAiProvider[] =
       this.primaryProvider === 'groq'
-        ? [this.groqProvider, this.geminiProvider]
-        : [this.geminiProvider, this.groqProvider];
+        ? [this.groqProvider, ...geminiChain]
+        : [...geminiChain, this.groqProvider];
 
     const configuredProviders = orderedProviders.filter((p) => p.isConfigured());
     if (configuredProviders.length === 0) {

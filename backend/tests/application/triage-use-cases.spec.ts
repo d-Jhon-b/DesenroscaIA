@@ -1,24 +1,37 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { IEmailService } from '../../src/application/ports/IEmailService';
+import type {
+  AiTriageResult,
+  IAiTriageProvider,
+} from '../../src/application/ports/IAiTriageProvider';
 import { AddDemandUseCase } from '../../src/application/use-cases/demand/AddDemandUseCase';
 import { DeleteDemandUseCase } from '../../src/application/use-cases/demand/DeleteDemandUseCase';
 import { UpdateDemandUseCase } from '../../src/application/use-cases/demand/UpdateDemandUseCase';
 import { CreateTriageWithAiUseCase } from '../../src/application/use-cases/triage/CreateTriageWithAiUseCase';
 import { DeleteTriageUseCase } from '../../src/application/use-cases/triage/DeleteTriageUseCase';
 import { ExportTriageMarkdownUseCase } from '../../src/application/use-cases/triage/ExportTriageMarkdownUseCase';
+import { GetAiQuotaUseCase } from '../../src/application/use-cases/triage/GetAiQuotaUseCase';
 import { GetDashboardOverviewUseCase } from '../../src/application/use-cases/triage/GetDashboardOverviewUseCase';
 import { GetPublicTriageUseCase } from '../../src/application/use-cases/triage/GetPublicTriageUseCase';
 import { GetTriageByIdUseCase } from '../../src/application/use-cases/triage/GetTriageByIdUseCase';
 import { ListUserTriagesUseCase } from '../../src/application/use-cases/triage/ListUserTriagesUseCase';
+import { SendDeadlineAlertsUseCase } from '../../src/application/use-cases/triage/SendDeadlineAlertsUseCase';
 import { ToggleShareTriageUseCase } from '../../src/application/use-cases/triage/ToggleShareTriageUseCase';
 import type { Demand } from '../../src/domain/entities/Demand';
 import { Triage } from '../../src/domain/entities/Triage';
-import { NotFoundDomainError } from '../../src/domain/errors/DomainError';
+import { User } from '../../src/domain/entities/User';
+import {
+  NotFoundDomainError,
+  RateLimitDomainError,
+} from '../../src/domain/errors/DomainError';
 import type {
   DashboardDeadlineItem,
+  DashboardDemandItem,
   DashboardOverview,
   ITriageRepository,
   TriageSummary,
 } from '../../src/domain/repositories/ITriageRepository';
+import type { IUserRepository } from '../../src/domain/repositories/IUserRepository';
 import { MockAiProvider } from '../../src/infrastructure/ai/MockAiProvider';
 
 class InMemoryTriageRepository implements ITriageRepository {
@@ -91,19 +104,25 @@ class InMemoryTriageRepository implements ITriageRepository {
     let overdueCount = 0;
     let dueSoonCount = 0;
     const upcomingDeadlines: DashboardDeadlineItem[] = [];
+    const dashboardDemands: DashboardDemandItem[] = [];
 
     for (const entry of this.store.values()) {
       if (entry.triage.userId !== userId) continue;
       for (const d of entry.demands) {
         totalDemands += 1;
+        let isOverdue = false;
+        let isDueSoon = false;
         if (d.concluida) {
           completedDemands += 1;
         } else {
           if (d.urgencia === 'Alta') highUrgencyPending += 1;
           if (d.dueDate) {
-            const isOverdue = d.dueDate < startOfToday;
+            isOverdue = d.dueDate < startOfToday;
             if (isOverdue) overdueCount += 1;
-            else if (d.dueDate <= soonThreshold) dueSoonCount += 1;
+            else if (d.dueDate <= soonThreshold) {
+              isDueSoon = true;
+              dueSoonCount += 1;
+            }
             upcomingDeadlines.push({
               demandId: d.id,
               triageId: entry.triage.id,
@@ -115,6 +134,20 @@ class InMemoryTriageRepository implements ITriageRepository {
             });
           }
         }
+        dashboardDemands.push({
+          demandId: d.id,
+          triageId: entry.triage.id,
+          triageTitle: entry.triage.title,
+          titulo: d.titulo,
+          categoria: d.categoria,
+          urgencia: d.urgencia,
+          esforco: d.esforco,
+          proximoPasso: d.proximoPasso,
+          dueDate: d.dueDate,
+          concluida: d.concluida,
+          isOverdue,
+          isDueSoon,
+        });
       }
     }
 
@@ -132,7 +165,26 @@ class InMemoryTriageRepository implements ITriageRepository {
       },
       upcomingDeadlines,
       recentTriages: summaries.slice(0, 5),
+      demands: dashboardDemands,
     };
+  }
+
+  public async countDailyAiTriagesByUser(
+    userId: string,
+    since: Date
+  ): Promise<number> {
+    let count = 0;
+    for (const entry of this.store.values()) {
+      if (
+        entry.triage.userId === userId &&
+        entry.triage.createdAt >= since &&
+        entry.triage.aiProvider !== 'mock' &&
+        !entry.triage.aiProvider.startsWith('demo')
+      ) {
+        count += 1;
+      }
+    }
+    return count;
   }
 
   public async updateShareStatus(
@@ -353,5 +405,155 @@ describe('Triage and Demand Application Use Cases', () => {
     expect(overview.upcomingDeadlines[0].isOverdue).toBe(true);
     expect(overview.upcomingDeadlines[0].titulo).toBe('Enviar relatório atrasado');
     expect(overview.recentTriages).toHaveLength(1);
+    expect(overview.demands.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('enforces 3/day AI quota per user while keeping Demo mode unlimited', async () => {
+    const repo = new InMemoryTriageRepository();
+    const realProvider: IAiTriageProvider = {
+      name: 'gemini-fast',
+      triage: async (): Promise<AiTriageResult> => ({
+        provider: 'gemini-fast:gemini-4-hydrogen',
+        contextType: 'TRABALHO',
+        demandas: [
+          {
+            titulo: 'Revisar entrega do cliente',
+            descricaoOriginal: 'Revisar entrega do cliente hoje',
+            categoria: 'Freela',
+            urgencia: 'Alta',
+            esforco: 'P',
+            proximoPasso: 'Abrir PR e validar responsividade',
+            justificativa: 'Prazo imediato',
+            detalhes: null,
+            prazoEm: null,
+          },
+        ],
+      }),
+    };
+
+    const createUseCase = new CreateTriageWithAiUseCase(repo, realProvider, {
+      dailyAiLimit: 3,
+    });
+    const quotaUseCase = new GetAiQuotaUseCase(repo, 3);
+
+    for (let i = 0; i < 3; i += 1) {
+      await createUseCase.execute({
+        userId: 'user-quota',
+        rawInput: `Demanda real número ${i + 1} para priorizar com IA.`,
+        mode: 'auto',
+      });
+    }
+
+    const quota = await quotaUseCase.execute('user-quota');
+    expect(quota.usedToday).toBe(3);
+    expect(quota.remainingToday).toBe(0);
+
+    await expect(
+      createUseCase.execute({
+        userId: 'user-quota',
+        rawInput: 'Quarta demanda real no mesmo dia deve ser bloqueada.',
+        mode: 'auto',
+      })
+    ).rejects.toThrow(RateLimitDomainError);
+
+    const demoCreateUseCase = new CreateTriageWithAiUseCase(
+      repo,
+      new MockAiProvider(),
+      { dailyAiLimit: 3 }
+    );
+    const demoTriage = await demoCreateUseCase.execute({
+      userId: 'user-quota',
+      rawInput: 'No modo demo continua funcionando mesmo após atingir 3/3.',
+      mode: 'demo',
+    });
+    expect(demoTriage.aiProvider).toBe('mock');
+  });
+
+  it('sends Brevo summary on triage creation and processes daily cron alerts only for users with deadlines', async () => {
+    const repo = new InMemoryTriageRepository();
+    const userWithAlerts = User.create({
+      id: 'user-alerts',
+      name: 'Jhon Dev',
+      email: 'jhon@example.com',
+      passwordHash: 'hashed:secret123',
+      emailNotificationsEnabled: true,
+    });
+    const userNoDeadlines = User.create({
+      id: 'user-quiet',
+      name: 'Maria',
+      email: 'maria@example.com',
+      passwordHash: 'hashed:secret123',
+      emailNotificationsEnabled: true,
+    });
+
+    const userRepo: IUserRepository = {
+      findById: async (id) =>
+        id === userWithAlerts.id
+          ? userWithAlerts
+          : id === userNoDeadlines.id
+            ? userNoDeadlines
+            : null,
+      findByEmail: async () => null,
+      findByFirebaseUid: async () => null,
+      listUsersWithEmailNotificationsEnabled: async () => [
+        userWithAlerts,
+        userNoDeadlines,
+      ],
+      create: async (u) => u,
+      update: async (u) => u,
+    };
+
+    const sendTriageSummaryEmail = vi.fn(async () => true);
+    const sendDeadlineAlertEmail = vi.fn(async () => true);
+    const emailService: IEmailService = {
+      isConfigured: () => true,
+      sendTriageSummaryEmail,
+      sendDeadlineAlertEmail,
+    };
+
+    const createUseCase = new CreateTriageWithAiUseCase(
+      repo,
+      new MockAiProvider(),
+      {
+        userRepository: userRepo,
+        emailService,
+        appUrl: 'https://desenroscaia.vercel.app',
+      }
+    );
+    const addDemandUseCase = new AddDemandUseCase(repo);
+    const alertsUseCase = new SendDeadlineAlertsUseCase(
+      userRepo,
+      repo,
+      emailService,
+      'https://desenroscaia.vercel.app'
+    );
+
+    const triage = await createUseCase.execute({
+      userId: userWithAlerts.id,
+      title: 'Sprint Final',
+      rawInput: 'Ajustar checkout mobile urgente amanhã.',
+      mode: 'demo',
+    });
+    expect(sendTriageSummaryEmail).toHaveBeenCalledTimes(1);
+
+    await addDemandUseCase.execute({
+      triageId: triage.id,
+      userId: userWithAlerts.id,
+      titulo: 'Entregar relatório atrasado',
+      categoria: 'Freela',
+      urgencia: 'Alta',
+      esforco: 'P',
+      proximoPasso: 'Enviar PDF',
+      dueDate: '2020-01-10',
+    });
+
+    const manualResult = await alertsUseCase.sendForUser(userWithAlerts.id);
+    expect(manualResult.sent).toBe(true);
+    expect(manualResult.overdueCount).toBe(1);
+
+    const cronResult = await alertsUseCase.sendDailyCronBatch();
+    expect(cronResult.processedUsers).toBe(2);
+    expect(cronResult.emailsSent).toBe(1);
+    expect(cronResult.skippedNoDeadlines).toBe(1);
   });
 });

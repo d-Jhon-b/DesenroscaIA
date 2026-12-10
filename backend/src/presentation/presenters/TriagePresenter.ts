@@ -1,3 +1,4 @@
+import type { AiQuotaStatus } from '../../application/use-cases/triage/GetAiQuotaUseCase';
 import type { Demand } from '../../domain/entities/Demand';
 import type { Triage } from '../../domain/entities/Triage';
 import type {
@@ -83,7 +84,10 @@ export class TriagePresenter {
     };
   }
 
-  public static toDashboardHTTP(overview: DashboardOverview) {
+  public static toDashboardHTTP(
+    overview: DashboardOverview,
+    aiQuota?: AiQuotaStatus
+  ) {
     return {
       stats: overview.stats,
       upcomingDeadlines: overview.upcomingDeadlines.map((item) => ({
@@ -98,6 +102,21 @@ export class TriagePresenter {
       recentTriages: overview.recentTriages.map((s) =>
         TriagePresenter.toSummaryHTTP(s)
       ),
+      demands: overview.demands.map((d) => ({
+        demandId: d.demandId,
+        triageId: d.triageId,
+        triageTitle: d.triageTitle,
+        titulo: d.titulo,
+        categoria: d.categoria,
+        urgencia: d.urgencia,
+        esforco: d.esforco,
+        proximoPasso: d.proximoPasso,
+        dueDate: d.dueDate ? d.dueDate.toISOString() : null,
+        concluida: d.concluida,
+        isOverdue: d.isOverdue,
+        isDueSoon: d.isDueSoon,
+      })),
+      ...(aiQuota ? { aiQuota } : {}),
     };
   }
 }

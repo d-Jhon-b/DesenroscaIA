@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
 import { env } from '../../infrastructure/config/env';
 import type { AppContainer } from '../../main/container';
 import { createRateLimiter } from '../middlewares/rateLimiter';
@@ -33,7 +33,13 @@ export function createApiRouter(container: AppContainer): Router {
       providers: {
         databaseConfigured: Boolean(env.DATABASE_URL),
         geminiConfigured: Boolean(env.GEMINI_API_KEY),
+        geminiFastModel: env.GEMINI_FAST_MODEL,
+        geminiModel: env.GEMINI_MODEL,
         groqConfigured: Boolean(env.GROQ_API_KEY),
+        brevoConfigured: Boolean(
+          (env.PRIVATE_API_BREVO_KEY || env.BREVO_API_KEY) &&
+            env.BREVO_SENDER_EMAIL
+        ),
       },
     });
   });
@@ -60,6 +66,52 @@ export function createApiRouter(container: AppContainer): Router {
     '/public',
     createPublicRoutes(container.controllers.publicTriageController)
   );
+
+  const handleDeadlineCron = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      if (!env.CRON_SECRET) {
+        res.status(503).json({
+          error: {
+            code: 'CRON_NOT_CONFIGURED',
+            message: 'CRON_SECRET não configurado no servidor.',
+          },
+        });
+        return;
+      }
+
+      const authHeader = req.headers.authorization ?? '';
+      const bearerToken = authHeader.startsWith('Bearer ')
+        ? authHeader.slice(7).trim()
+        : '';
+      const headerSecret =
+        typeof req.headers['x-cron-secret'] === 'string'
+          ? req.headers['x-cron-secret'].trim()
+          : '';
+
+      if (bearerToken !== env.CRON_SECRET && headerSecret !== env.CRON_SECRET) {
+        res.status(401).json({
+          error: {
+            code: 'UNAUTHORIZED_CRON',
+            message: 'Credencial de cron inválida.',
+          },
+        });
+        return;
+      }
+
+      const result =
+        await container.useCases.sendDeadlineAlertsUseCase.sendDailyCronBatch();
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  apiRouter.get('/cron/deadline-alerts', handleDeadlineCron);
+  apiRouter.post('/cron/deadline-alerts', handleDeadlineCron);
 
   return apiRouter;
 }

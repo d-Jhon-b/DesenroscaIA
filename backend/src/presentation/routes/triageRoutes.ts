@@ -20,7 +20,13 @@ export function createTriageRoutes(
 
   router.post('/', aiCreateRateLimiter, triageController.create);
   router.get('/', triageController.list);
+  router.get('/ai-quota', triageController.getAiQuota);
   router.get('/dashboard/overview', triageController.dashboard);
+  router.post(
+    '/notifications/send-summary',
+    aiCreateRateLimiter,
+    triageController.sendDeadlineSummary
+  );
   router.get('/:id', triageController.getById);
   router.delete('/:id', triageController.delete);
   router.patch('/:id/share', triageController.toggleShare);
