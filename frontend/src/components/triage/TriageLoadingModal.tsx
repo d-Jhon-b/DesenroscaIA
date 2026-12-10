@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Minimize2, Sparkles } from 'lucide-react';
 import spin1 from '../../assets/paimon/paimon-spin-1.png';
 import spin2 from '../../assets/paimon/paimon-spin-2.png';
 import spin3 from '../../assets/paimon/paimon-spin-3.png';
@@ -24,14 +24,19 @@ const LOADING_STEPS = [
 interface TriageLoadingModalProps {
   open: boolean;
   contextLabel?: string;
+  ticketId?: string;
+  startedAt?: number;
+  onMinimize?: () => void;
 }
 
 export function TriageLoadingModal({
   open,
   contextLabel = 'Automático',
+  ticketId,
+  startedAt,
+  onMinimize,
 }: TriageLoadingModalProps) {
   const [frameIndex, setFrameIndex] = useState(0);
-  const [stepIndex, setStepIndex] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [animMode, setAnimMode] = useState<'full' | 'spin'>('full');
 
@@ -40,37 +45,45 @@ export function TriageLoadingModal({
   useEffect(() => {
     if (!open) {
       setFrameIndex(0);
-      setStepIndex(0);
-      setElapsedSeconds(0);
       return;
     }
+
+    const computeElapsed = () =>
+      startedAt ? Math.max(0, Math.floor((Date.now() - startedAt) / 1000)) : 0;
+
+    setElapsedSeconds(computeElapsed());
 
     const frameTimer = window.setInterval(() => {
       setFrameIndex((prev) => (prev + 1) % activeFrames.length);
     }, 240);
 
-    const stepTimer = window.setInterval(() => {
-      setStepIndex((prev) =>
-        prev < LOADING_STEPS.length - 1 ? prev + 1 : prev
-      );
-    }, 2400);
-
     const clockTimer = window.setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
+      setElapsedSeconds((prev) => (startedAt ? computeElapsed() : prev + 1));
     }, 1000);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && onMinimize) {
+        onMinimize();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
 
     return () => {
       window.clearInterval(frameTimer);
-      window.clearInterval(stepTimer);
       window.clearInterval(clockTimer);
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [open, activeFrames.length]);
+  }, [open, activeFrames.length, startedAt, onMinimize]);
 
   if (!open) {
     return null;
   }
 
   const currentSprite = activeFrames[frameIndex % activeFrames.length];
+  const stepIndex = Math.min(
+    LOADING_STEPS.length - 1,
+    Math.floor(elapsedSeconds / 2.4)
+  );
   const progressPercent = Math.min(94, 18 + stepIndex * 19);
 
   return (
@@ -80,12 +93,19 @@ export function TriageLoadingModal({
       aria-modal="true"
       aria-live="polite"
       aria-label="Processando triagem com Inteligência Artificial"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && onMinimize) {
+          onMinimize();
+        }
+      }}
     >
       <div className={styles.card}>
-        <span className={styles.badge}>
-          <Sparkles size={13} />
-          Contexto: {contextLabel}
-        </span>
+        <div className={styles.topBadges}>
+          <span className={styles.badge}>
+            <Sparkles size={13} />
+            {ticketId ? `${ticketId} • ` : ''}Contexto: {contextLabel}
+          </span>
+        </div>
 
         <div className={styles.stage}>
           <div className={styles.aura} />
@@ -110,6 +130,17 @@ export function TriageLoadingModal({
             style={{ width: `${progressPercent}%` }}
           />
         </div>
+
+        {onMinimize && (
+          <button
+            type="button"
+            className={styles.minimizeBtn}
+            onClick={onMinimize}
+          >
+            <Minimize2 size={15} />
+            <span>Continuar navegando em segundo plano</span>
+          </button>
+        )}
 
         <div className={styles.footerMeta}>
           <span>Tempo: {elapsedSeconds}s</span>

@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { TriageJobProvider } from './contexts/TriageJobContext';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomeDashboardPage } from './pages/HomeDashboardPage';
 import { LandingPage } from './pages/LandingPage';
@@ -17,7 +18,8 @@ export function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
-          <Routes>
+          <TriageJobProvider>
+            <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -62,8 +64,9 @@ export function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </TriageJobProvider>
         </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>

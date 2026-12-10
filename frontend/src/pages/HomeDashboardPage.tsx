@@ -14,7 +14,9 @@ import {
   X,
 } from 'lucide-react';
 import { AppHeader } from '../components/layout/AppHeader';
+import { PendingTriageCard } from '../components/triage/PendingTriageCard';
 import { useAuth } from '../hooks/useAuth';
+import { useTriageJobs } from '../hooks/useTriageJobs';
 import { ApiClientError } from '../services/api';
 import { triageService } from '../services/triageService';
 import type { DashboardDemandItem, DashboardOverview } from '../types/models';
@@ -94,6 +96,7 @@ function recomputeOverviewWithDemands(
 
 export function HomeDashboardPage() {
   const { user } = useAuth();
+  const { tickets, openTicketModal, dismissTicket } = useTriageJobs();
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -489,13 +492,29 @@ export function HomeDashboardPage() {
                 </Link>
               </div>
 
-              {overview.recentTriages.length === 0 ? (
+              {overview.recentTriages.length === 0 && tickets.length === 0 ? (
                 <p className={styles.emptyText}>
-                  Você ainda não criou nenhuma triagem. Toque em &quot;Nova Triagem&quot; para
+                  Você ainda não criou nenhuma triagem. Toque em &quot;Nova&quot; para
                   começar!
                 </p>
               ) : (
                 <div className={styles.recentGrid}>
+                  {tickets
+                    .filter(
+                      (ticket) =>
+                        !ticket.createdTriageId ||
+                        !overview.recentTriages.some(
+                          (item) => item.id === ticket.createdTriageId
+                        )
+                    )
+                    .map((ticket) => (
+                      <PendingTriageCard
+                        key={ticket.ticketId}
+                        ticket={ticket}
+                        onOpenModal={openTicketModal}
+                        onDismiss={dismissTicket}
+                      />
+                    ))}
                   {overview.recentTriages.map((item) => (
                     <Link
                       key={item.id}
