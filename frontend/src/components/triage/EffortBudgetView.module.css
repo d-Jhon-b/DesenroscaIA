@@ -260,3 +260,24 @@
   font-size: 0.72rem;
   font-weight: 700;
 }
+
+.detailsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.detailsToggleBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.26rem 0.64rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border-outer);
+  background: var(--glass-bg-strong);
+  color: var(--color-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}

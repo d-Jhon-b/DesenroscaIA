@@ -1,6 +1,14 @@
 import { useState } from 'react';
-import { CalendarClock, CheckCircle2, Circle, Flame } from 'lucide-react';
+import {
+  CalendarClock,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Circle,
+  Flame,
+} from 'lucide-react';
 import type { Demand, Esforco, Urgencia } from '../../types/models';
+import { FormattedDetails } from './FormattedDetails';
 import styles from './EffortBudgetView.module.css';
 
 const EFFORT_WEIGHT: Record<Esforco, number> = {
@@ -37,6 +45,18 @@ export function EffortBudgetView({
   onToggleDone,
 }: EffortBudgetViewProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [expandedDetailIds, setExpandedDetailIds] = useState<Set<string>>(
+    () => new Set()
+  );
+
+  const toggleDetail = (demandId: string) => {
+    setExpandedDetailIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(demandId)) next.delete(demandId);
+      else next.add(demandId);
+      return next;
+    });
+  };
 
   const totalPoints = demands.reduce(
     (sum, item) => sum + EFFORT_WEIGHT[item.esforco],
@@ -161,6 +181,31 @@ export function EffortBudgetView({
               </h4>
 
               <p className={styles.tileNext}>{demand.proximoPasso}</p>
+
+              {demand.detalhes && (
+                <div className={styles.detailsWrap}>
+                  <button
+                    type="button"
+                    className={styles.detailsToggleBtn}
+                    onClick={() => toggleDetail(demand.id)}
+                    aria-expanded={expandedDetailIds.has(demand.id)}
+                  >
+                    {expandedDetailIds.has(demand.id) ? (
+                      <ChevronUp size={13} />
+                    ) : (
+                      <ChevronDown size={13} />
+                    )}
+                    <span>
+                      {expandedDetailIds.has(demand.id)
+                        ? 'Ocultar detalhes'
+                        : 'Ver detalhes'}
+                    </span>
+                  </button>
+                  {expandedDetailIds.has(demand.id) && (
+                    <FormattedDetails text={demand.detalhes} compact />
+                  )}
+                </div>
+              )}
 
               <div className={styles.tileFooter}>
                 <span className={styles.metaPill}>{demand.urgencia}</span>

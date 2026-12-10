@@ -3,6 +3,8 @@ import {
   ArrowUpRight,
   CalendarClock,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Circle,
   GripVertical,
   Maximize2,
@@ -12,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Demand, Esforco, Urgencia } from '../../types/models';
+import { FormattedDetails } from './FormattedDetails';
 import styles from './CartesianMatrixView.module.css';
 
 type QuadrantId = 'do-now' | 'plan' | 'quick-wins' | 'later';
@@ -105,6 +108,18 @@ export function CartesianMatrixView({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [modalQuadId, setModalQuadId] = useState<QuadrantId | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState(false);
+  const [expandedDetailIds, setExpandedDetailIds] = useState<Set<string>>(
+    () => new Set()
+  );
+
+  const toggleDetail = (demandId: string) => {
+    setExpandedDetailIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(demandId)) next.delete(demandId);
+      else next.add(demandId);
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!modalQuadId && !mobileExpanded) return;
@@ -294,6 +309,31 @@ export function CartesianMatrixView({
                         </div>
 
                         <p className={styles.cardNextStep}>{demand.proximoPasso}</p>
+
+                        {demand.detalhes && (
+                          <div className={styles.detailsWrap}>
+                            <button
+                              type="button"
+                              className={styles.detailsToggleBtn}
+                              onClick={() => toggleDetail(demand.id)}
+                              aria-expanded={expandedDetailIds.has(demand.id)}
+                            >
+                              {expandedDetailIds.has(demand.id) ? (
+                                <ChevronUp size={13} />
+                              ) : (
+                                <ChevronDown size={13} />
+                              )}
+                              <span>
+                                {expandedDetailIds.has(demand.id)
+                                  ? 'Ocultar detalhes'
+                                  : 'Ver detalhes'}
+                              </span>
+                            </button>
+                            {expandedDetailIds.has(demand.id) && (
+                              <FormattedDetails text={demand.detalhes} compact />
+                            )}
+                          </div>
+                        )}
 
                         <div className={styles.cardFooter}>
                           <div className={styles.cardMeta}>
@@ -561,6 +601,34 @@ export function CartesianMatrixView({
                               </span>
                             )}
                           </div>
+
+                          {demand.detalhes && (
+                            <div className={styles.detailsWrap}>
+                              <button
+                                type="button"
+                                className={styles.detailsToggleBtn}
+                                onClick={() => toggleDetail(demand.id)}
+                                aria-expanded={expandedDetailIds.has(demand.id)}
+                              >
+                                {expandedDetailIds.has(demand.id) ? (
+                                  <ChevronUp size={13} />
+                                ) : (
+                                  <ChevronDown size={13} />
+                                )}
+                                <span>
+                                  {expandedDetailIds.has(demand.id)
+                                    ? 'Ocultar detalhes'
+                                    : 'Ver detalhes'}
+                                </span>
+                              </button>
+                              {expandedDetailIds.has(demand.id) && (
+                                <FormattedDetails
+                                  text={demand.detalhes}
+                                  compact
+                                />
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
 
