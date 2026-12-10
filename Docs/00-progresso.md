@@ -18,6 +18,7 @@
 | [03-api-keys-e-servicos-free.md](./03-api-keys-e-servicos-free.md) | Passo a passo para obter API Keys e serviços 100% gratuitos | Concluído (v1.1) |
 | [04-diario-de-ia.md](./04-diario-de-ia.md) | Diário de IA (melhor prompt, erros reais, correções e aprendizados) | Concluído (v1) |
 | [05-deploy-vercel-e-docker.md](./05-deploy-vercel-e-docker.md) | Guia de deploy 100% free na Vercel, Docker e GitHub Actions CI | Concluído (v2) |
+| [06-plano-de-orientacao-v2.4.md](./06-plano-de-orientacao-v2.4.md) | Plano de orientação: Brevo, IA 3 frentes, cota 3/dia e roteiro de testes | Concluído (v2.4) |
 
 ---
 
@@ -243,3 +244,17 @@
   - **`ShareQrModal` (QR Code):** corrigido o vazamento do botão **Copiar** adicionando `min-width: 0; width: 100%` ao `.urlInput`, título simplificado (**Compartilhar QR Code**), QR Code responsivo, `max-height` com scroll interno, rodapé equilibrado em 2 colunas no mobile (**Abrir** e **Revogar**; rótulos completos no desktop) e fechamento por `Esc` ou clique no backdrop.
   - **`ExportModal` (Markdown/JSON):** adicionado truncamento seguro (`text-overflow: ellipsis`) no botão de download para nomes longos, botões empilhados em largura total no mobile, quebra segura no preview, scroll interno (`max-height`), fechamento por `Esc`/backdrop e fallback de clipboard.
   - **`PublicSharePage` (`/share/:token`):** adicionados `ThemeToggleButton` no topo do banner (e na barra de fallback em carregamento/erro), link da marca `DesenroscaIA` para `/`, `flex-wrap` na linha da marca com badge `Visualização pública (somente leitura)` e `overflow-wrap: anywhere` nos textos.
+
+### 2026-12-10 — Sessão 18 (Etapa 1 — Backend): IA 3 Frentes, Cota Diária 3/dia, Mensageria Brevo e Overview Interativo (`feat/interactive-views-brevo-and-3tier-ai`)
+- **O que foi feito (Etapa 1 — Backend):**
+  - **IA em 3 frentes (`GeminiAiProvider`, `FallbackAiProvider`):** cascata configurável `GEMINI_FAST_MODEL` (`gemini-4-hydrogen`) → `GEMINI_MODEL` (`gemini-3.8-flash`) → `GROQ_MODEL` (`openai/gpt-oss-20b`), com Circuit Breaker independente por modelo (`gemini-fast`, `gemini`, `groq`).
+  - **Cota diária persistida (`3 usos/dia`):** contagem no PostgreSQL (`countDailyAiTriagesByUser` no fuso `America/Sao_Paulo`), `RateLimitDomainError` (HTTP `429`), Modo Demo ilimitado e novo endpoint `GET /api/triages/ai-quota`.
+  - **Mensageria Brevo (`IEmailService`, `BrevoEmailService`, `SendDeadlineAlertsUseCase`):** resumo automático ao criar triagem (opt-in), disparo manual (`POST /api/triages/notifications/send-summary`) e endpoint de Cron diário (`GET/POST /api/cron/deadline-alerts` protegido por `CRON_SECRET`).
+  - **Dashboard Overview estendido:** inclusão de `demands` completas e `aiQuota` em `GET /api/triages/dashboard/overview` para alimentar os KPIs interativos.
+  - **Qualidade:** **41/41 testes unitários** Vitest passando, `tsc` e ESLint zerados, além da criação do guia [Docs/06-plano-de-orientacao-v2.4.md](./06-plano-de-orientacao-v2.4.md).
+
+### 2026-12-10 — Sessão 18 (Etapa 2 — Frontend): KPIs Interativos com Contraste Invertido, Plano Cartesiano, Orçamento de Esforço e Integração Brevo/Cota (`feat/interactive-views-brevo-and-3tier-ai`)
+- **O que foi feito (Etapa 2 — Frontend):**
+  - **KPIs interativos no Painel (`HomeDashboardPage` + `tokens.css`):** os 4 cards (`Pendentes`, `Urgência Alta`, `Vencidas / 48h`, `Concluídas`) agora são clicáveis com inversão de paleta de alto contraste no estado ativo (branco natural no modo escuro / preto carbono no modo claro), abrindo logo abaixo a lista filtrada com conclusão direta em 1 clique e recálculo em tempo real, além de pill `IA hoje: X/3` e botão de envio de resumo por e-mail.
+  - **Triagem com 3 modos alternáveis (`TriageDetailPage`):** seletor persistido em `localStorage` entre **Lista**, **Plano Cartesiano (`CartesianMatrixView`)** em grade quadriculada 2×2 (Urgência × Esforço) com conclusão direta, drag-and-drop no desktop e seletor rápido de quadrante no mobile persistindo no banco, e **Orçamento de Esforço (`EffortBudgetView`)** estilo Treemap proporcional (`P = 1x`, `M = 2x`, `G = 3x`) colorido por urgência com barra de progresso em pontos.
+  - **Nova Triagem (`NewTriagePage`) e Perfil (`ProfilePage`):** badge dinâmico `IA hoje: X/3`, seletor de 5 modos (`Automático (3 frentes)`, `Hydrogen (rápido)`, `Flash (3.8)`, `Groq`, `Demo (ilimitado)`), migração automática para `Demo` ao atingir `3/3` e botão **"Enviar resumo de prazos agora"** integrado ao Brevo no Perfil.

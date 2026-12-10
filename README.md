@@ -1,6 +1,6 @@
 # DesenroscaIA — Triagem e Priorização Adaptativa com IA
 
-> **Status:** v2.3 — Monorepo Full-Stack (PWA Liquid Glass Claro/Escuro + API REST + Vercel Multi-Services + Firebase Google Auth)  
+> **Status:** v2.4 — Monorepo Full-Stack (PWA Liquid Glass Interativo + IA 3 Frentes + Brevo E-mail + Vercel Multi-Services + Firebase Google Auth)  
 > **Custo de Infraestrutura / APIs:** 100% Free Tier  
 > **Documentação viva e Diário de IA:** Pasta [`Docs/`](./Docs/00-progresso.md) | [`Diario-de-IA-DesenroscaIA.pdf`](./Docs/Diario-de-IA-DesenroscaIA.pdf)
 
@@ -97,14 +97,14 @@ npm run build      # Build de produção do backend e do frontend PWA
 
 ## 4. Decisões Técnicas
 
-1. **Isolamento dos provedores de IA via Clean Architecture (`FallbackAiProvider`):** Permite encadear **Gemini (`gemini-3.8-flash`) → Groq (`openai/gpt-oss-20b`) → Modo Demo offline** sem acoplar regras de negócio a nenhum SDK específico. Quando modelos foram depreciados durante os testes reais, a troca exigiu apenas ajuste de configuração sem tocar no domínio.
+1. **Isolamento dos provedores de IA em 3 frentes via Clean Architecture (`FallbackAiProvider`):** Encadeia **Gemini 4 Hydrogen (`gemini-4-hydrogen`) → Gemini 3.8 Flash (`gemini-3.8-flash`) → Groq (`openai/gpt-oss-20b`) → Modo Demo offline**, com Circuit Breaker independente por modelo e cota diária persistida no PostgreSQL (`3 usos/dia` de IA real por usuário; Modo Demo ilimitado).
 2. **Saída JSON estruturada com sanitização defensiva + Value Objects:** O parser (`parseAiResponse.ts`) remove cercas Markdown, valida o contrato com Zod e normaliza variações de acentuação/casing via Value Objects (`Urgency`, `Effort`, `Category`, `TriageContext`).
 3. **Priorização em 3 níveis + Profundidade adaptativa por contexto:** Após testar textos abstratos sem prazos (como 7 sugestões de receitas de bolo), adicionamos `Ressalvas` (`caveats`) como critério máximo de prioridade, priorização por semelhança/sinergia quando não há ressalvas nem prazo, e o campo expansível `detalhes` para preservar receitas/instruções completas em `EVENTO` e `SERVIÇO` mantendo `TRABALHO` e `DIA A DIA` diretos.
 4. **Compartilhamento público somente-leitura via QR Code com revogação:** A rota `/api/public/triages/:shareToken` usa um Presenter dedicado (`TriagePresenter.toPublicHTTP`) que nunca expõe dados sensíveis do autor e retorna `404` imediatamente após revogação. No frontend, o `ShareQrModal`, o `ExportModal` e a `PublicSharePage` contam com layout responsivo mobile-first (zero overflow horizontal, fechamento por `Esc`/backdrop, fallback de clipboard e alternância de tema Claro/Escuro na página pública).
 5. **100% Free Tier + Autenticação Híbrida (Google Firebase + E-mail/Senha):** Neon PostgreSQL, Google AI Studio, GroqCloud, Vercel Multi-Services e Firebase Auth operam em planos gratuitos. O backend valida criptograficamente (RS256) os ID Tokens do Google usando as chaves públicas X.509 oficiais do Firebase, vincula automaticamente contas com o mesmo e-mail verificado e já persiste preferências de notificações por e-mail.
 6. **Circuit Breaker, Fail-Fast & Defesa em 3 Camadas Anti-Prompt Injection:** Disjuntor de 15 minutos + Fail-Fast + seletor de provedor evitam consumo duplo de tokens entre Gemini e Groq; filtro determinístico pré-IA (0 tokens), System Prompt com delimitadores/recusa estruturada e scanner pós-IA bloqueiam injeções, pedidos de credenciais e perguntas fora do escopo (como `"quanto é 1+1"`).
-7. **Qualidade e Segurança Contínua:** GitHub Actions CI, Feature Branch Workflow + Pull Requests + Releases semânticas (`v1.0.0` a `v2.2.0+`), ESLint 9 flat config, TypeScript `strict`, Rate Limiting em 3 camadas, CORS estrito, validação UUID e **38 testes unitários** com Vitest.
-8. **Experiência Liquid Glass Claro ↔ Escuro & Focus Mode:** Home pública em `/` com demonstração expansível estilo Apple Spring Morph, paleta editorial Vermelho/Preto/Branco com inversão Claro/Escuro, desfoque dinâmico nas áreas fora de foco e interface enxuta com ações somente-ícone no mobile.
+7. **Qualidade e Segurança Contínua:** GitHub Actions CI, Feature Branch Workflow + Pull Requests + Releases semânticas (`v1.0.0` a `v2.4.0`), ESLint 9 flat config, TypeScript `strict`, Rate Limiting em 3 camadas, CORS estrito, validação UUID e **41 testes unitários** com Vitest.
+8. **Experiência Liquid Glass Claro ↔ Escuro, Modos Interativos & Mensageria Brevo:** Home pública em `/` com demonstração expansível, KPIs clicáveis com contraste invertido no Painel, Triagem alternável entre **Lista**, **Plano Cartesiano 2×2 quadriculado (drag-and-drop)** e **Orçamento de Esforço (Treemap proporcional)**, além de e-mails transacionais reais via **Brevo** (resumo automático, disparo sob demanda e endpoint de Cron diário — veja [`Docs/06-plano-de-orientacao-v2.4.md`](./Docs/06-plano-de-orientacao-v2.4.md)).
 
 ---
 
