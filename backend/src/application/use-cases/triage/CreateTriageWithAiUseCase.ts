@@ -1,13 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { Demand } from '../../../domain/entities/Demand';
 import { Triage } from '../../../domain/entities/Triage';
-import { ValidationDomainError } from '../../../domain/errors/DomainError';
+import {
+  RateLimitDomainError,
+  ValidationDomainError,
+} from '../../../domain/errors/DomainError';
 import type { ITriageRepository } from '../../../domain/repositories/ITriageRepository';
+import type { IUserRepository } from '../../../domain/repositories/IUserRepository';
+import { getSaoPauloDailyWindow } from '../../../domain/utils/dateRange';
 import type { TriageContextInput } from '../../../domain/value-objects/TriageContext';
 import type {
   AiTriageMode,
   IAiTriageProvider,
 } from '../../ports/IAiTriageProvider';
+import type { IEmailService } from '../../ports/IEmailService';
 
 export interface CreateTriageWithAiInput {
   userId: string;
@@ -18,11 +24,29 @@ export interface CreateTriageWithAiInput {
   mode?: AiTriageMode;
 }
 
+export interface CreateTriageWithAiOptions {
+  dailyAiLimit?: number;
+  userRepository?: IUserRepository;
+  emailService?: IEmailService;
+  appUrl?: string;
+}
+
 export class CreateTriageWithAiUseCase {
+  private readonly dailyAiLimit: number;
+  private readonly userRepository?: IUserRepository;
+  private readonly emailService?: IEmailService;
+  private readonly appUrl: string;
+
   constructor(
     private readonly triageRepository: ITriageRepository,
-    private readonly aiProvider: IAiTriageProvider
-  ) {}
+    private readonly aiProvider: IAiTriageProvider,
+    options: CreateTriageWithAiOptions = {}
+  ) {
+    this.dailyAiLimit = options.dailyAiLimit ?? 3;
+    this.userRepository = options.userRepository;
+    this.emailService = options.emailService;
+    this.appUrl = options.appUrl ?? 'https://desenroscaia.vercel.app';
+  }
 
   public async execute(input: CreateTriageWithAiInput): Promise<Triage> {
     const rawInput = input.rawInput.trim();
@@ -39,8 +63,23 @@ export class CreateTriageWithAiUseCase {
       );
     }
 
+    const mode = input.mode ?? 'auto';
+    if (mode !== 'demo') {
+      const { startOfDay } = getSaoPauloDailyWindow();
+      const usedToday = await this.triageRepository.countDailyAiTriagesByUser(
+        input.userId,
+        startOfDay
+      );
+      if (usedToday >= this.dailyAiLimit) {
+        throw new RateLimitDomainError(
+          `Você atingiu o limite diário de ${this.dailyAiLimit} triagens com IA hoje. Continue usando o Modo Demo gratuitamente ou tente novamente amanhã.`,
+          'DAILY_AI_QUOTA_EXCEEDED'
+        );
+      }
+    }
+
     const aiResult = await this.aiProvider.triage(rawInput, {
-      mode: input.mode ?? 'auto',
+      mode,
       caveats,
       contextType: input.contextType ?? 'AUTO',
     });
@@ -79,6 +118,27 @@ export class CreateTriageWithAiUseCase {
       demands,
     });
 
-    return this.triageRepository.create(triage);
+    const saved = await this.triageRepository.create(triage);
+
+    if (this.userRepository && this.emailService?.isConfigured()) {
+      try {
+        const user = await this.userRepository.findById(input.userId);
+        if (user?.emailNotificationsEnabled) {
+          await this.emailService.sendTriageSummaryEmail({
+            toEmail: user.email,
+            toName: user.name,
+            triage: saved,
+            appUrl: this.appUrl,
+          });
+        }
+      } catch (emailError) {
+        console.warn(
+          '[CreateTriageWithAiUseCase] Falha não-bloqueante ao enviar e-mail de resumo via Brevo:',
+          emailError
+        );
+      }
+    }
+
+    return saved;
   }
 }

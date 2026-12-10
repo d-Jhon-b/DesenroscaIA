@@ -1,7 +1,7 @@
 # DesenroscaIA — Arquitetura do Sistema
 
-> **Versão:** 2.3  
-> **Última atualização:** 2026-12-09  
+> **Versão:** 2.4  
+> **Última atualização:** 2026-12-10  
 
 ---
 
@@ -200,8 +200,10 @@ erDiagram
 | `POST` | `/api/auth/google` | Não | Autenticar via Firebase ID Token (RS256), criando ou vinculando conta Google |
 | `GET` | `/api/auth/me` | JWT | Dados do usuário autenticado (provider, avatar, verificação e preferências) |
 | `PATCH` | `/api/auth/preferences` | JWT | Atualizar preferências do usuário (ex.: alertas de prazo por e-mail) |
-| `GET` | `/api/triages/dashboard/overview` | JWT | KPIs do Dashboard inicial, alertas de prazos (vencidos/48h) e triagens recentes |
-| `POST` | `/api/triages` | JWT | Criar nova triagem (Auto com Circuit Breaker, Gemini, Groq ou Demo + Guardrails) |
+| `GET` | `/api/triages/ai-quota` | JWT | Cota diária de uso de IA real do usuário (`X/3` no fuso `America/Sao_Paulo`) |
+| `GET` | `/api/triages/dashboard/overview` | JWT | KPIs do Dashboard inicial, `demands` para KPIs interativos, `aiQuota`, alertas de prazos e triagens recentes |
+| `POST` | `/api/triages/notifications/send-summary` | JWT | Dispara resumo de prazos/pendências sob demanda via Brevo para o usuário autenticado |
+| `POST` | `/api/triages` | JWT | Criar nova triagem (3 frentes: Gemini 4 Hydrogen → Gemini 3.8 Flash → Groq + cota 3/dia + Demo ilimitado) |
 | `GET` | `/api/triages` | JWT | Listar histórico de triagens do usuário |
 | `GET` | `/api/triages/:id` | JWT | Obter detalhes de uma triagem e suas demandas |
 | `DELETE` | `/api/triages/:id` | JWT | Excluir triagem (cascade nas demandas) |
@@ -211,6 +213,7 @@ erDiagram
 | `PATCH` | `/api/triages/:id/demands/:demandId` | JWT | Editar campos (incluindo `dueDate` e `detalhes`) ou alternar `concluida` |
 | `DELETE` | `/api/triages/:id/demands/:demandId` | JWT | Excluir demanda |
 | `GET` | `/api/public/triages/:shareToken` | Não | Visualizar triagem pública somente-leitura (via link/QR Code) |
+| `GET/POST` | `/api/cron/deadline-alerts` | `CRON_SECRET` | Disparo diário em lote via Brevo para usuários opt-in com prazos vencidos ou em 48h |
 
 ---
 
@@ -232,7 +235,7 @@ frontend/
 │   ├── assets/
 │   ├── components/
 │   │   ├── layout/              # Header, Sidebar/Nav, OfflineBanner
-│   │   ├── triage/              # TriageForm, DemandCard, FilterBar
+│   │   ├── triage/              # DemandCard, CartesianMatrixView, EffortBudgetView, TriageLoadingModal
 │   │   └── modals/              # ShareQrModal (QRCode.react), ExportModal
 │   ├── contexts/
 │   │   ├── AuthContext.tsx      # Estado de sessão JWT + Google Firebase

@@ -41,6 +41,10 @@ class InMemoryUserRepository implements IUserRepository {
     return null;
   }
 
+  public async listUsersWithEmailNotificationsEnabled(): Promise<User[]> {
+    return [...this.users.values()].filter((u) => u.emailNotificationsEnabled);
+  }
+
   public async create(user: User): Promise<User> {
     this.users.set(user.id, user);
     return user;

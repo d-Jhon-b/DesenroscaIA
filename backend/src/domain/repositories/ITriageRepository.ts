@@ -1,5 +1,7 @@
 import type { Demand } from '../entities/Demand';
 import type { Triage } from '../entities/Triage';
+import type { CategoryValue } from '../value-objects/Category';
+import type { EffortValue } from '../value-objects/Effort';
 import type { TriageContextValue } from '../value-objects/TriageContext';
 import type { UrgencyValue } from '../value-objects/Urgency';
 
@@ -27,6 +29,21 @@ export interface DashboardDeadlineItem {
   isOverdue: boolean;
 }
 
+export interface DashboardDemandItem {
+  demandId: string;
+  triageId: string;
+  triageTitle: string;
+  titulo: string;
+  categoria: CategoryValue;
+  urgencia: UrgencyValue;
+  esforco: EffortValue;
+  proximoPasso: string;
+  dueDate: Date | null;
+  concluida: boolean;
+  isOverdue: boolean;
+  isDueSoon: boolean;
+}
+
 export interface DashboardOverview {
   stats: {
     totalTriages: number;
@@ -39,6 +56,7 @@ export interface DashboardOverview {
   };
   upcomingDeadlines: DashboardDeadlineItem[];
   recentTriages: TriageSummary[];
+  demands: DashboardDemandItem[];
 }
 
 export interface ITriageRepository {
@@ -47,6 +65,7 @@ export interface ITriageRepository {
   findByShareToken(shareToken: string): Promise<Triage | null>;
   listByUser(userId: string): Promise<TriageSummary[]>;
   getDashboardOverview(userId: string): Promise<DashboardOverview>;
+  countDailyAiTriagesByUser(userId: string, since: Date): Promise<number>;
   updateShareStatus(
     id: string,
     userId: string,

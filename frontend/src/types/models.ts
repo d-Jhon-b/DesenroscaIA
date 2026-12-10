@@ -8,7 +8,7 @@ export type TriageContextType =
   | 'EVENTO'
   | 'OUTROS';
 export type TriageContextOption = 'AUTO' | TriageContextType;
-export type AiTriageMode = 'auto' | 'gemini' | 'groq' | 'demo';
+export type AiTriageMode = 'auto' | 'gemini-fast' | 'gemini' | 'groq' | 'demo';
 
 export type AuthProviderType = 'local' | 'google' | 'hybrid';
 
@@ -105,6 +105,37 @@ export interface DashboardDeadlineItem {
   isOverdue: boolean;
 }
 
+export interface DashboardDemandItem {
+  demandId: string;
+  triageId: string;
+  triageTitle: string;
+  titulo: string;
+  categoria: Categoria;
+  urgencia: Urgencia;
+  esforco: Esforco;
+  proximoPasso: string;
+  dueDate: string | null;
+  concluida: boolean;
+  isOverdue: boolean;
+  isDueSoon: boolean;
+}
+
+export interface AiQuotaStatus {
+  usedToday: number;
+  dailyLimit: number;
+  remainingToday: number;
+  resetsAt: string;
+}
+
+export interface SendDeadlineSummaryResult {
+  sent: boolean;
+  configured: boolean;
+  overdueCount: number;
+  dueSoonCount: number;
+  pendingDemands: number;
+  message: string;
+}
+
 export interface DashboardOverview {
   stats: {
     totalTriages: number;
@@ -117,4 +148,6 @@ export interface DashboardOverview {
   };
   upcomingDeadlines: DashboardDeadlineItem[];
   recentTriages: TriageSummary[];
+  demands?: DashboardDemandItem[];
+  aiQuota?: AiQuotaStatus;
 }

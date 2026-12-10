@@ -42,3 +42,10 @@ export class ForbiddenDomainError extends DomainError {
     this.name = 'ForbiddenDomainError';
   }
 }
+
+export class RateLimitDomainError extends DomainError {
+  constructor(message: string, code: string = 'DAILY_AI_QUOTA_EXCEEDED') {
+    super(message, code);
+    this.name = 'RateLimitDomainError';
+  }
+}

@@ -5,6 +5,7 @@ import {
   DomainError,
   ForbiddenDomainError,
   NotFoundDomainError,
+  RateLimitDomainError,
   UnauthorizedDomainError,
   ValidationDomainError,
 } from '../../domain/errors/DomainError';
@@ -26,6 +27,7 @@ function mapDomainErrorStatus(err: DomainError): number {
   if (err instanceof ForbiddenDomainError) return 403;
   if (err instanceof NotFoundDomainError) return 404;
   if (err instanceof ConflictDomainError) return 409;
+  if (err instanceof RateLimitDomainError) return 429;
   return 400;
 }
 

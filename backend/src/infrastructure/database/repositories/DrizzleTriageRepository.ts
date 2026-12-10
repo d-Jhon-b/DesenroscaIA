@@ -1,12 +1,15 @@
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, ne, notLike, sql } from 'drizzle-orm';
 import { Demand } from '../../../domain/entities/Demand';
 import { Triage } from '../../../domain/entities/Triage';
 import type {
   DashboardDeadlineItem,
+  DashboardDemandItem,
   DashboardOverview,
   ITriageRepository,
   TriageSummary,
 } from '../../../domain/repositories/ITriageRepository';
+import { Category } from '../../../domain/value-objects/Category';
+import { Effort } from '../../../domain/value-objects/Effort';
 import { TriageContext } from '../../../domain/value-objects/TriageContext';
 import { Urgency } from '../../../domain/value-objects/Urgency';
 import { getDb } from '../index';
@@ -198,6 +201,7 @@ export class DrizzleTriageRepository implements ITriageRepository {
         },
         upcomingDeadlines: [],
         recentTriages: [],
+        demands: [],
       };
     }
 
@@ -218,30 +222,38 @@ export class DrizzleTriageRepository implements ITriageRepository {
     let dueSoonCount = 0;
 
     const deadlines: DashboardDeadlineItem[] = [];
+    const dashboardDemands: DashboardDemandItem[] = [];
     const demandCountsByTriage = new Map<string, { total: number; completed: number }>();
 
     for (const d of allDemands) {
       const current = demandCountsByTriage.get(d.triageId) ?? { total: 0, completed: 0 };
       current.total += 1;
+      const urgency = Urgency.create(d.urgencia).toString();
+      const effort = Effort.create(d.esforco).toString();
+      const category = Category.create(d.categoria).toString();
+      const triageTitle = triageTitleMap.get(d.triageId) ?? 'Triagem';
+      let isOverdue = false;
+      let isDueSoon = false;
+
       if (d.concluida) {
         current.completed += 1;
         completedDemands += 1;
       } else {
-        const urgency = Urgency.create(d.urgencia).toString();
         if (urgency === 'Alta') {
           highUrgencyPending += 1;
         }
         if (d.dueDate) {
-          const isOverdue = d.dueDate < startOfToday;
+          isOverdue = d.dueDate < startOfToday;
           if (isOverdue) {
             overdueCount += 1;
           } else if (d.dueDate <= soonThreshold) {
+            isDueSoon = true;
             dueSoonCount += 1;
           }
           deadlines.push({
             demandId: d.id,
             triageId: d.triageId,
-            triageTitle: triageTitleMap.get(d.triageId) ?? 'Triagem',
+            triageTitle,
             titulo: d.titulo,
             urgencia: urgency,
             dueDate: d.dueDate,
@@ -249,10 +261,39 @@ export class DrizzleTriageRepository implements ITriageRepository {
           });
         }
       }
+
+      dashboardDemands.push({
+        demandId: d.id,
+        triageId: d.triageId,
+        triageTitle,
+        titulo: d.titulo,
+        categoria: category,
+        urgencia: urgency,
+        esforco: effort,
+        proximoPasso: d.proximoPasso,
+        dueDate: d.dueDate,
+        concluida: d.concluida,
+        isOverdue,
+        isDueSoon,
+      });
+
       demandCountsByTriage.set(d.triageId, current);
     }
 
     deadlines.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
+
+    const urgencyWeight = { Alta: 3, Média: 2, Baixa: 1 } as const;
+    dashboardDemands.sort((a, b) => {
+      if (a.concluida !== b.concluida) return a.concluida ? 1 : -1;
+      if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
+      if (urgencyWeight[b.urgencia] !== urgencyWeight[a.urgencia]) {
+        return urgencyWeight[b.urgencia] - urgencyWeight[a.urgencia];
+      }
+      if (a.dueDate && b.dueDate) {
+        return a.dueDate.getTime() - b.dueDate.getTime();
+      }
+      return a.dueDate ? -1 : b.dueDate ? 1 : 0;
+    });
 
     const recentTriages: TriageSummary[] = triageRows.slice(0, 5).map((row) => {
       const counts = demandCountsByTriage.get(row.id) ?? { total: 0, completed: 0 };
@@ -283,7 +324,28 @@ export class DrizzleTriageRepository implements ITriageRepository {
       },
       upcomingDeadlines: deadlines.slice(0, 8),
       recentTriages,
+      demands: dashboardDemands,
     };
+  }
+
+  public async countDailyAiTriagesByUser(
+    userId: string,
+    since: Date
+  ): Promise<number> {
+    const db = getDb();
+    const rows = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(triages)
+      .where(
+        and(
+          eq(triages.userId, userId),
+          gte(triages.createdAt, since),
+          ne(triages.aiProvider, 'mock'),
+          notLike(triages.aiProvider, 'demo%')
+        )
+      );
+
+    return Number(rows[0]?.count ?? 0);
   }
 
   public async updateShareStatus(

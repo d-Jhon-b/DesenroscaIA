@@ -3,9 +3,11 @@ import { z } from 'zod';
 import type { CreateTriageWithAiUseCase } from '../../application/use-cases/triage/CreateTriageWithAiUseCase';
 import type { DeleteTriageUseCase } from '../../application/use-cases/triage/DeleteTriageUseCase';
 import type { ExportTriageMarkdownUseCase } from '../../application/use-cases/triage/ExportTriageMarkdownUseCase';
+import type { GetAiQuotaUseCase } from '../../application/use-cases/triage/GetAiQuotaUseCase';
 import type { GetDashboardOverviewUseCase } from '../../application/use-cases/triage/GetDashboardOverviewUseCase';
 import type { GetTriageByIdUseCase } from '../../application/use-cases/triage/GetTriageByIdUseCase';
 import type { ListUserTriagesUseCase } from '../../application/use-cases/triage/ListUserTriagesUseCase';
+import type { SendDeadlineAlertsUseCase } from '../../application/use-cases/triage/SendDeadlineAlertsUseCase';
 import type { ToggleShareTriageUseCase } from '../../application/use-cases/triage/ToggleShareTriageUseCase';
 import { UnauthorizedDomainError } from '../../domain/errors/DomainError';
 import type { AuthenticatedRequest } from '../middlewares/authMiddleware';
@@ -27,7 +29,10 @@ const createTriageSchema = z.object({
     .enum(['AUTO', 'TRABALHO', 'DIA A DIA', 'SERVIÇO', 'EVENTO', 'OUTROS'])
     .optional()
     .default('AUTO'),
-  mode: z.enum(['auto', 'gemini', 'groq', 'demo']).optional().default('auto'),
+  mode: z
+    .enum(['auto', 'gemini-fast', 'gemini', 'groq', 'demo'])
+    .optional()
+    .default('auto'),
 });
 
 const uuidParamSchema = z
@@ -46,7 +51,9 @@ export class TriageController {
     private readonly deleteTriageUseCase: DeleteTriageUseCase,
     private readonly toggleShareTriageUseCase: ToggleShareTriageUseCase,
     private readonly exportTriageMarkdownUseCase: ExportTriageMarkdownUseCase,
-    private readonly getDashboardOverviewUseCase: GetDashboardOverviewUseCase
+    private readonly getDashboardOverviewUseCase: GetDashboardOverviewUseCase,
+    private readonly getAiQuotaUseCase: GetAiQuotaUseCase,
+    private readonly sendDeadlineAlertsUseCase: SendDeadlineAlertsUseCase
   ) {}
 
   private requireUserId(req: AuthenticatedRequest): string {
@@ -169,8 +176,39 @@ export class TriageController {
   ): Promise<void> => {
     try {
       const userId = this.requireUserId(req);
-      const overview = await this.getDashboardOverviewUseCase.execute(userId);
-      res.status(200).json(TriagePresenter.toDashboardHTTP(overview));
+      const [overview, aiQuota] = await Promise.all([
+        this.getDashboardOverviewUseCase.execute(userId),
+        this.getAiQuotaUseCase.execute(userId),
+      ]);
+      res.status(200).json(TriagePresenter.toDashboardHTTP(overview, aiQuota));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public getAiQuota = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = this.requireUserId(req);
+      const quota = await this.getAiQuotaUseCase.execute(userId);
+      res.status(200).json({ quota });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public sendDeadlineSummary = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = this.requireUserId(req);
+      const result = await this.sendDeadlineAlertsUseCase.sendForUser(userId);
+      res.status(200).json(result);
     } catch (error) {
       next(error);
     }

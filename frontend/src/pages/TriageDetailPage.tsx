@@ -3,13 +3,18 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Download,
+  Grid2x2,
+  LayoutGrid,
+  List,
   Plus,
   QrCode,
 } from 'lucide-react';
 import { AppHeader } from '../components/layout/AppHeader';
 import { ExportModal } from '../components/modals/ExportModal';
 import { ShareQrModal } from '../components/modals/ShareQrModal';
+import { CartesianMatrixView } from '../components/triage/CartesianMatrixView';
 import { DemandCard } from '../components/triage/DemandCard';
+import { EffortBudgetView } from '../components/triage/EffortBudgetView';
 import { ApiClientError } from '../services/api';
 import { triageService } from '../services/triageService';
 import type {
@@ -26,12 +31,38 @@ const URGENCY_WEIGHT: Record<Urgencia, number> = {
   Baixa: 1,
 };
 
+type TriageViewMode = 'list' | 'cartesian' | 'effort';
+
+const VIEW_MODE_STORAGE_KEY = 'desenroscaia:triage_view_mode';
+
+function loadInitialViewMode(): TriageViewMode {
+  try {
+    const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    if (saved === 'list' || saved === 'cartesian' || saved === 'effort') {
+      return saved;
+    }
+  } catch {
+    return 'list';
+  }
+  return 'list';
+}
+
 export function TriageDetailPage() {
   const { id } = useParams<{ id: string }>();
 
   const [triage, setTriage] = useState<Triage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<TriageViewMode>(loadInitialViewMode);
+
+  const handleSelectViewMode = (nextMode: TriageViewMode) => {
+    setViewMode(nextMode);
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, nextMode);
+    } catch {
+      // Ignore storage errors in private browsing
+    }
+  };
 
   const [urgencyFilter, setUrgencyFilter] = useState<string>('Todas');
   const [categoryFilter, setCategoryFilter] = useState<string>('Todas');
@@ -117,6 +148,26 @@ export function TriageDetailPage() {
   ) => {
     if (!triage) return;
     const updated = await triageService.updateDemand(triage.id, demandId, changes);
+    setTriage((prev) =>
+      prev
+        ? {
+            ...prev,
+            demands: prev.demands.map((d) => (d.id === demandId ? updated : d)),
+          }
+        : prev
+    );
+  };
+
+  const handleMoveQuadrant = async (
+    demandId: string,
+    urgencia: Urgencia,
+    esforco: Esforco
+  ) => {
+    if (!triage) return;
+    const updated = await triageService.updateDemand(triage.id, demandId, {
+      urgencia,
+      esforco,
+    });
     setTriage((prev) =>
       prev
         ? {
@@ -384,10 +435,70 @@ export function TriageDetailPage() {
               </div>
             </section>
 
+            <div className={styles.viewSwitcherRow}>
+              <div
+                className={styles.viewSwitcher}
+                role="tablist"
+                aria-label="Modo de visualização das demandas"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'list'}
+                  className={`${styles.viewTab} ${
+                    viewMode === 'list' ? styles.viewTabActive : ''
+                  }`}
+                  onClick={() => handleSelectViewMode('list')}
+                >
+                  <List size={15} />
+                  <span>Lista</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'cartesian'}
+                  className={`${styles.viewTab} ${
+                    viewMode === 'cartesian' ? styles.viewTabActive : ''
+                  }`}
+                  onClick={() => handleSelectViewMode('cartesian')}
+                >
+                  <Grid2x2 size={15} />
+                  <span className={styles.viewTabDesktop}>Plano Cartesiano</span>
+                  <span className={styles.viewTabMobile}>Cartesiano</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'effort'}
+                  className={`${styles.viewTab} ${
+                    viewMode === 'effort' ? styles.viewTabActive : ''
+                  }`}
+                  onClick={() => handleSelectViewMode('effort')}
+                >
+                  <LayoutGrid size={15} />
+                  <span className={styles.viewTabDesktop}>
+                    Orçamento de Esforço
+                  </span>
+                  <span className={styles.viewTabMobile}>Esforço</span>
+                </button>
+              </div>
+            </div>
+
             {filteredDemands.length === 0 ? (
               <p className={styles.emptyState}>
                 Nenhuma demanda corresponde aos filtros selecionados.
               </p>
+            ) : viewMode === 'cartesian' ? (
+              <CartesianMatrixView
+                demands={filteredDemands}
+                onToggleDone={handleToggleDone}
+                onMoveQuadrant={handleMoveQuadrant}
+              />
+            ) : viewMode === 'effort' ? (
+              <EffortBudgetView
+                demands={filteredDemands}
+                onToggleDone={handleToggleDone}
+              />
             ) : (
               <section className={styles.list}>
                 {filteredDemands.map((demand) => (

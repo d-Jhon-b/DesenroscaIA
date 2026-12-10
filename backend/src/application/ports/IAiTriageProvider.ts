@@ -6,7 +6,7 @@ import type {
 } from '../../domain/value-objects/TriageContext';
 import type { UrgencyValue } from '../../domain/value-objects/Urgency';
 
-export type AiTriageMode = 'auto' | 'gemini' | 'groq' | 'demo';
+export type AiTriageMode = 'auto' | 'gemini-fast' | 'gemini' | 'groq' | 'demo';
 
 export interface AiTriageOptions {
   mode?: AiTriageMode;

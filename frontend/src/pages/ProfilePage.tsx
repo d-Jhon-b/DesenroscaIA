@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Download,
   LogOut,
+  Mail,
   Moon,
   ShieldCheck,
   Smartphone,
@@ -17,6 +18,8 @@ import { useAuth } from '../hooks/useAuth';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { usePwaInstall } from '../hooks/usePwaInstall';
 import { useTheme } from '../hooks/useTheme';
+import { ApiClientError } from '../services/api';
+import { triageService } from '../services/triageService';
 import styles from './ProfilePage.module.css';
 
 function formatAuthProvider(provider?: string): string {
@@ -33,6 +36,26 @@ export function ProfilePage() {
 
   const [savingPrefs, setSavingPrefs] = useState(false);
   const [prefFeedback, setPrefFeedback] = useState<string | null>(null);
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailFeedback, setEmailFeedback] = useState<string | null>(null);
+
+  const handleSendDeadlineSummary = async () => {
+    if (sendingEmail || !isOnline) return;
+    setSendingEmail(true);
+    setEmailFeedback(null);
+    try {
+      const result = await triageService.sendDeadlineSummary();
+      setEmailFeedback(result.message);
+    } catch (err) {
+      setEmailFeedback(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Não foi possível disparar o resumo por e-mail agora.'
+      );
+    } finally {
+      setSendingEmail(false);
+    }
+  };
 
   const handleToggleEmailNotifications = async () => {
     if (!user || savingPrefs) return;
@@ -155,11 +178,10 @@ export function ProfilePage() {
 
           <div className={styles.prefRow}>
             <div>
-              <div className={styles.value}>Alertas de prazo por e-mail</div>
+              <div className={styles.value}>Alertas de prazo e resumo por e-mail (Brevo)</div>
               <p className={styles.prefHint}>
-                Deixe sua preferência salva no banco para receber lembretes automáticos
-                de demandas próximas do vencimento assim que o disparador de e-mails for
-                ativado.
+                Quando ativo, você recebe automaticamente o resumo de novas triagens e
+                lembretes de prazos vencidos ou próximos (48h) direto no seu e-mail.
               </p>
             </div>
             <button
@@ -177,6 +199,24 @@ export function ProfilePage() {
           </div>
 
           {prefFeedback && <p className={styles.prefFeedback}>{prefFeedback}</p>}
+
+          <div className={styles.emailActionRow}>
+            <button
+              type="button"
+              className={styles.secondaryBtn}
+              onClick={handleSendDeadlineSummary}
+              disabled={sendingEmail || !isOnline}
+            >
+              <Mail size={16} />
+              <span>
+                {sendingEmail
+                  ? 'Enviando resumo...'
+                  : 'Enviar resumo de prazos agora'}
+              </span>
+            </button>
+          </div>
+
+          {emailFeedback && <p className={styles.prefFeedback}>{emailFeedback}</p>}
         </section>
 
         <section className={styles.card}>

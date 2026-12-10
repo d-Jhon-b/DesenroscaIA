@@ -53,6 +53,15 @@ export class DrizzleUserRepository implements IUserRepository {
     return rows[0] ? toDomain(rows[0]) : null;
   }
 
+  public async listUsersWithEmailNotificationsEnabled(): Promise<User[]> {
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(users)
+      .where(eq(users.emailNotificationsEnabled, true));
+    return rows.map(toDomain);
+  }
+
   public async create(user: User): Promise<User> {
     const db = getDb();
     const [inserted] = await db

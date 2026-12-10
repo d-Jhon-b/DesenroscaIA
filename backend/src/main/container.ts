@@ -9,17 +9,22 @@ import { UpdateDemandUseCase } from '../application/use-cases/demand/UpdateDeman
 import { CreateTriageWithAiUseCase } from '../application/use-cases/triage/CreateTriageWithAiUseCase';
 import { DeleteTriageUseCase } from '../application/use-cases/triage/DeleteTriageUseCase';
 import { ExportTriageMarkdownUseCase } from '../application/use-cases/triage/ExportTriageMarkdownUseCase';
+import { GetAiQuotaUseCase } from '../application/use-cases/triage/GetAiQuotaUseCase';
 import { GetDashboardOverviewUseCase } from '../application/use-cases/triage/GetDashboardOverviewUseCase';
 import { GetPublicTriageUseCase } from '../application/use-cases/triage/GetPublicTriageUseCase';
 import { GetTriageByIdUseCase } from '../application/use-cases/triage/GetTriageByIdUseCase';
 import { ListUserTriagesUseCase } from '../application/use-cases/triage/ListUserTriagesUseCase';
+import { SendDeadlineAlertsUseCase } from '../application/use-cases/triage/SendDeadlineAlertsUseCase';
 import { ToggleShareTriageUseCase } from '../application/use-cases/triage/ToggleShareTriageUseCase';
 import { FallbackAiProvider } from '../infrastructure/ai/FallbackAiProvider';
 import { GeminiAiProvider } from '../infrastructure/ai/GeminiAiProvider';
 import { GroqAiProvider } from '../infrastructure/ai/GroqAiProvider';
 import { MockAiProvider } from '../infrastructure/ai/MockAiProvider';
+import { ProviderCircuitBreaker } from '../infrastructure/ai/ProviderCircuitBreaker';
+import { env } from '../infrastructure/config/env';
 import { DrizzleTriageRepository } from '../infrastructure/database/repositories/DrizzleTriageRepository';
 import { DrizzleUserRepository } from '../infrastructure/database/repositories/DrizzleUserRepository';
+import { BrevoEmailService } from '../infrastructure/email/BrevoEmailService';
 import { BcryptPasswordHasher } from '../infrastructure/security/BcryptPasswordHasher';
 import { FirebaseTokenVerifier } from '../infrastructure/security/FirebaseTokenVerifier';
 import { JwtTokenService } from '../infrastructure/security/JwtTokenService';
@@ -36,10 +41,20 @@ export function createContainer() {
   const tokenService = new JwtTokenService();
   const firebaseTokenVerifier = new FirebaseTokenVerifier();
 
+  const emailService = new BrevoEmailService();
+
+  const geminiFastProvider = new GeminiAiProvider(
+    env.GEMINI_FAST_MODEL,
+    'gemini-fast'
+  );
+  const geminiProvider = new GeminiAiProvider(env.GEMINI_MODEL, 'gemini');
   const aiProvider = new FallbackAiProvider(
-    new GeminiAiProvider(),
+    geminiProvider,
     new GroqAiProvider(),
-    new MockAiProvider()
+    new MockAiProvider(),
+    new ProviderCircuitBreaker(),
+    env.AI_PRIMARY_PROVIDER,
+    geminiFastProvider
   );
 
   const registerUserUseCase = new RegisterUserUseCase(
@@ -64,7 +79,13 @@ export function createContainer() {
 
   const createTriageWithAiUseCase = new CreateTriageWithAiUseCase(
     triageRepository,
-    aiProvider
+    aiProvider,
+    {
+      dailyAiLimit: env.AI_DAILY_LIMIT_PER_USER,
+      userRepository,
+      emailService,
+      appUrl: env.APP_PUBLIC_URL,
+    }
   );
   const listUserTriagesUseCase = new ListUserTriagesUseCase(triageRepository);
   const getTriageByIdUseCase = new GetTriageByIdUseCase(triageRepository);
@@ -76,6 +97,16 @@ export function createContainer() {
   );
   const getDashboardOverviewUseCase = new GetDashboardOverviewUseCase(
     triageRepository
+  );
+  const getAiQuotaUseCase = new GetAiQuotaUseCase(
+    triageRepository,
+    env.AI_DAILY_LIMIT_PER_USER
+  );
+  const sendDeadlineAlertsUseCase = new SendDeadlineAlertsUseCase(
+    userRepository,
+    triageRepository,
+    emailService,
+    env.APP_PUBLIC_URL
   );
 
   const addDemandUseCase = new AddDemandUseCase(triageRepository);
@@ -97,7 +128,9 @@ export function createContainer() {
     deleteTriageUseCase,
     toggleShareTriageUseCase,
     exportTriageMarkdownUseCase,
-    getDashboardOverviewUseCase
+    getDashboardOverviewUseCase,
+    getAiQuotaUseCase,
+    sendDeadlineAlertsUseCase
   );
   const demandController = new DemandController(
     addDemandUseCase,
@@ -113,6 +146,9 @@ export function createContainer() {
     },
     middlewares: {
       authMiddleware,
+    },
+    useCases: {
+      sendDeadlineAlertsUseCase,
     },
     controllers: {
       authController,

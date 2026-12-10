@@ -35,6 +35,7 @@ const envSchema = z.object({
     .transform(stripQuotes),
   JWT_EXPIRES_IN: z.string().default('7d').transform(stripQuotes),
   GEMINI_API_KEY: z.string().optional().default('').transform(stripQuotes),
+  GEMINI_FAST_MODEL: z.string().default('gemini-4-hydrogen').transform(stripQuotes),
   GEMINI_MODEL: z.string().default('gemini-3.8-flash').transform(stripQuotes),
   GROQ_API_KEY: z.string().optional().default('').transform(stripQuotes),
   GROQ_MODEL: z.string().default('openai/gpt-oss-20b').transform(stripQuotes),
@@ -43,7 +44,17 @@ const envSchema = z.object({
     .default('gemini')
     .transform((value) => stripQuotes(value).toLowerCase())
     .pipe(z.enum(['gemini', 'groq'])),
+  AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().positive().default(3),
   FIREBASE_PROJECT_ID: z.string().optional().default('').transform(stripQuotes),
+  PRIVATE_API_BREVO_KEY: z.string().optional().default('').transform(stripQuotes),
+  BREVO_API_KEY: z.string().optional().default('').transform(stripQuotes),
+  BREVO_SENDER_EMAIL: z.string().optional().default('').transform(stripQuotes),
+  BREVO_SENDER_NAME: z.string().default('DesenroscaIA').transform(stripQuotes),
+  APP_PUBLIC_URL: z
+    .string()
+    .default('https://desenroscaia.vercel.app')
+    .transform(stripQuotes),
+  CRON_SECRET: z.string().optional().default('').transform(stripQuotes),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -69,7 +80,14 @@ console.info('[BOOT] Configuração carregada:', {
   nodeEnv: parsed.data.NODE_ENV,
   databaseConfigured: Boolean(parsed.data.DATABASE_URL),
   geminiConfigured: Boolean(parsed.data.GEMINI_API_KEY),
+  geminiFastModel: parsed.data.GEMINI_FAST_MODEL,
+  geminiModel: parsed.data.GEMINI_MODEL,
   groqConfigured: Boolean(parsed.data.GROQ_API_KEY),
+  brevoConfigured: Boolean(
+    (parsed.data.PRIVATE_API_BREVO_KEY || parsed.data.BREVO_API_KEY) &&
+      parsed.data.BREVO_SENDER_EMAIL
+  ),
+  aiDailyLimitPerUser: parsed.data.AI_DAILY_LIMIT_PER_USER,
   vercelUrl: parsed.data.VERCEL_URL || null,
   vercelProductionUrl: parsed.data.VERCEL_PROJECT_PRODUCTION_URL || null,
 });
