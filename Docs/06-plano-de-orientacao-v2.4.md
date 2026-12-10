@@ -30,7 +30,7 @@
   1. **Lista** (cards detalhados com edição inline).
   2. **Plano Cartesiano / Kanban Adaptativo:** no **desktop**, 4 colunas Kanban lado a lado (estilo GitHub Projects: `Fazer Agora`, `Planejar / Quebrar`, `Ganhos Rápidos`, `Quando Sobrar`) com drag-and-drop fluido e scroll independente por coluna; no **mobile**, matriz **2×2 Liquid Glass** ajustada para ~90% da tela com até 2 itens compactos por bloco + botão **`Mais (+N)`** (e cabeçalho clicável) abrindo um **Modal Liquid Glass** com lista completa e pílulas rápidas para mover tarefas entre quadrantes.
   3. **Orçamento de Esforço (Treemap proporcional):** blocos proporcionais ao peso (`G = 3x`, `M = 2x`, `P = 1x`), cor/borda por urgência, barra de progresso do esforço concluído e checkbox direto no bloco.
-- **Nova Triagem (`NewTriagePage`):** badge dinâmico `IA hoje: X/3`, seletor em 5 opções (`Automático`, `Hydrogen`, `Flash`, `Groq`, `Demo`) e migração automática para `Demo` com aviso amigável ao atingir `3/3`.
+- **Nova Triagem (`NewTriagePage`) & Tickets em Segundo Plano (`TriageJobContext`):** badge dinâmico `IA hoje: X/3` alinhado no cabeçalho, 5 modos de IA (`Automático`, `Hydrogen`, `Flash`, `Groq`, `Demo`), contextos simplificados (sem `Serviço`), modo mobile enxuto com modal de ajuda `(?)` e sistema de **tickets não-bloqueantes** (`#TK-...`) permitindo minimizar o modal da Paimon e navegar livremente enquanto um card temporário animado (*"Em construção..."*, *"Gerando cards..."*) acompanha o pedido no Dashboard e no Histórico (clicável para reabrir a animação).
 - **Perfil (`ProfilePage`):** botão **"Enviar resumo de prazos agora"** integrado ao Brevo.
 
 ---

@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -12,8 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppHeader } from '../components/layout/AppHeader';
-import { TriageLoadingModal } from '../components/triage/TriageLoadingModal';
-import { ApiClientError } from '../services/api';
+import { useTriageJobs } from '../hooks/useTriageJobs';
 import { triageService } from '../services/triageService';
 import type {
   AiQuotaStatus,
@@ -103,15 +101,13 @@ function computeRemainingCooldownSeconds(now: number): {
 }
 
 export function NewTriagePage() {
-  const navigate = useNavigate();
-  const isSubmittingRef = useRef(false);
+  const { startTriageJob, hasProcessingTicket, tickets } = useTriageJobs();
 
   const [title, setTitle] = useState('');
   const [rawInput, setRawInput] = useState('');
   const [caveats, setCaveats] = useState('');
   const [contextType, setContextType] = useState<TriageContextOption>('AUTO');
   const [mode, setMode] = useState<AiTriageMode>('auto');
-  const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [dailyQuota, setDailyQuota] = useState<AiQuotaStatus | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -122,6 +118,31 @@ export function NewTriagePage() {
   const [remainingQuota, setRemainingQuota] = useState<number>(() =>
     computeRemainingCooldownSeconds(Date.now()).remainingQuota
   );
+
+  const creating = hasProcessingTicket;
+
+  useEffect(() => {
+    const latestFailed = tickets.find((t) => t.status === 'failed');
+    if (!latestFailed) return;
+    if (latestFailed.errorCode === 'DAILY_AI_QUOTA_EXCEEDED') {
+      setDailyQuota((prev) =>
+        prev
+          ? { ...prev, usedToday: prev.dailyLimit, remainingToday: 0 }
+          : {
+              usedToday: 3,
+              dailyLimit: 3,
+              remainingToday: 0,
+              resetsAt: new Date().toISOString(),
+            }
+      );
+      setMode('demo');
+    } else if (latestFailed.errorStatus === 429) {
+      setCooldownSeconds(20);
+    }
+    if (latestFailed.errorMessage) {
+      setFormError(latestFailed.errorMessage);
+    }
+  }, [tickets]);
 
   useEffect(() => {
     if (!helpOpen) return;
@@ -169,10 +190,10 @@ export function NewTriagePage() {
     setFormError(null);
   };
 
-  const handleCreate = async (event: React.FormEvent) => {
+  const handleCreate = (event: React.FormEvent) => {
     event.preventDefault();
 
-    if (isSubmittingRef.current || creating) {
+    if (creating) {
       return;
     }
 
@@ -187,51 +208,33 @@ export function NewTriagePage() {
       return;
     }
 
-    isSubmittingRef.current = true;
     setFormError(null);
-    setCreating(true);
 
     recordRequestTimestamp(now);
     const updatedStatus = computeRemainingCooldownSeconds(Date.now());
     setCooldownSeconds(updatedStatus.cooldownSeconds);
     setRemainingQuota(updatedStatus.remainingQuota);
 
-    try {
-      const created = await triageService.create({
-        title: title.trim() || undefined,
-        rawInput,
-        caveats: caveats.trim() || undefined,
-        contextType,
-        mode,
-      });
-      navigate(`/triages/${created.id}`);
-    } catch (err) {
-      if (err instanceof ApiClientError && err.status === 429) {
-        if (err.code === 'DAILY_AI_QUOTA_EXCEEDED') {
-          setDailyQuota((prev) =>
-            prev
-              ? { ...prev, usedToday: prev.dailyLimit, remainingToday: 0 }
-              : {
-                  usedToday: 3,
-                  dailyLimit: 3,
-                  remainingToday: 0,
-                  resetsAt: new Date().toISOString(),
-                }
-          );
-          setMode('demo');
-        } else {
-          setCooldownSeconds(20);
-        }
-      }
-      setFormError(
-        err instanceof ApiClientError
-          ? err.message
-          : 'Erro ao processar a triagem. Tente novamente ou ative o Modo Demo.'
+    if (mode !== 'demo') {
+      setDailyQuota((prev) =>
+        prev
+          ? {
+              ...prev,
+              usedToday: Math.min(prev.dailyLimit, prev.usedToday + 1),
+              remainingToday: Math.max(0, prev.remainingToday - 1),
+            }
+          : prev
       );
-    } finally {
-      isSubmittingRef.current = false;
-      setCreating(false);
     }
+
+    startTriageJob({
+      title: title.trim() || undefined,
+      rawInput,
+      caveats: caveats.trim() || undefined,
+      contextType,
+      mode,
+      contextLabel: selectedContextLabel,
+    });
   };
 
   const selectedContextLabel =
@@ -250,7 +253,6 @@ export function NewTriagePage() {
   return (
     <>
       <AppHeader />
-      <TriageLoadingModal open={creating} contextLabel={selectedContextLabel} />
       <main className={styles.container}>
         <section className={styles.sectionCard}>
           <div className={styles.headerRow}>

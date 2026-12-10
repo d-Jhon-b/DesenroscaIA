@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, QrCode, Search, Trash2 } from 'lucide-react';
 import { AppHeader } from '../components/layout/AppHeader';
+import { PendingTriageCard } from '../components/triage/PendingTriageCard';
+import { useTriageJobs } from '../hooks/useTriageJobs';
 import { ApiClientError } from '../services/api';
 import { triageService } from '../services/triageService';
 import type { TriageContextType, TriageSummary } from '../types/models';
@@ -17,6 +19,7 @@ const FILTER_CONTEXTS: Array<'TODOS' | TriageContextType> = [
 ];
 
 export function HistoryPage() {
+  const { tickets, openTicketModal, dismissTicket } = useTriageJobs();
   const [triages, setTriages] = useState<TriageSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -95,12 +98,26 @@ export function HistoryPage() {
 
         {loading ? (
           <p className={styles.empty}>Carregando histórico...</p>
-        ) : filtered.length === 0 ? (
+        ) : filtered.length === 0 && tickets.length === 0 ? (
           <p className={styles.empty}>
             Nenhuma triagem encontrada para os filtros atuais.
           </p>
         ) : (
           <section className={styles.grid}>
+            {tickets
+              .filter(
+                (ticket) =>
+                  !ticket.createdTriageId ||
+                  !triages.some((item) => item.id === ticket.createdTriageId)
+              )
+              .map((ticket) => (
+                <PendingTriageCard
+                  key={ticket.ticketId}
+                  ticket={ticket}
+                  onOpenModal={openTicketModal}
+                  onDismiss={dismissTicket}
+                />
+              ))}
             {filtered.map((item) => (
               <article key={item.id} className={styles.card}>
                 <div>

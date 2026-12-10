@@ -94,6 +94,13 @@
   animation: shadowScale 1.8s ease-in-out infinite;
 }
 
+.topBadges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -107,6 +114,30 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+}
+
+.minimizeBtn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.minimizeBtn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(248, 113, 113, 0.55);
+  transform: translateY(-1px);
 }
 
 .title {
