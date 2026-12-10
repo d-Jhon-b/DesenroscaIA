@@ -5,7 +5,11 @@ import { AppHeader } from '../components/layout/AppHeader';
 import { TriageLoadingModal } from '../components/triage/TriageLoadingModal';
 import { ApiClientError } from '../services/api';
 import { triageService } from '../services/triageService';
-import type { AiTriageMode, TriageContextOption } from '../types/models';
+import type {
+  AiQuotaStatus,
+  AiTriageMode,
+  TriageContextOption,
+} from '../types/models';
 import styles from './DashboardPage.module.css';
 
 const CONTEXT_OPTIONS: Array<{ value: TriageContextOption; label: string }> = [
@@ -18,10 +22,11 @@ const CONTEXT_OPTIONS: Array<{ value: TriageContextOption; label: string }> = [
 ];
 
 const PROVIDER_OPTIONS: Array<{ value: AiTriageMode; label: string }> = [
-  { value: 'auto', label: 'Automático' },
-  { value: 'gemini', label: 'Gemini' },
+  { value: 'auto', label: 'Automático (3 frentes)' },
+  { value: 'gemini-fast', label: 'Hydrogen (rápido)' },
+  { value: 'gemini', label: 'Flash (3.8)' },
   { value: 'groq', label: 'Groq' },
-  { value: 'demo', label: 'Demo' },
+  { value: 'demo', label: 'Demo (ilimitado)' },
 ];
 
 const EXAMPLE_INPUT =
@@ -99,12 +104,27 @@ export function NewTriagePage() {
   const [mode, setMode] = useState<AiTriageMode>('auto');
   const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [dailyQuota, setDailyQuota] = useState<AiQuotaStatus | null>(null);
   const [cooldownSeconds, setCooldownSeconds] = useState<number>(() =>
     computeRemainingCooldownSeconds(Date.now()).cooldownSeconds
   );
   const [remainingQuota, setRemainingQuota] = useState<number>(() =>
     computeRemainingCooldownSeconds(Date.now()).remainingQuota
   );
+
+  useEffect(() => {
+    triageService
+      .getAiQuota()
+      .then((quota) => {
+        setDailyQuota(quota);
+        if (quota.remainingToday <= 0) {
+          setMode('demo');
+        }
+      })
+      .catch(() => {
+        // Fallback silently when offline
+      });
+  }, []);
 
   useEffect(() => {
     const syncRateLimit = () => {
@@ -164,7 +184,21 @@ export function NewTriagePage() {
       navigate(`/triages/${created.id}`);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 429) {
-        setCooldownSeconds(20);
+        if (err.code === 'DAILY_AI_QUOTA_EXCEEDED') {
+          setDailyQuota((prev) =>
+            prev
+              ? { ...prev, usedToday: prev.dailyLimit, remainingToday: 0 }
+              : {
+                  usedToday: 3,
+                  dailyLimit: 3,
+                  remainingToday: 0,
+                  resetsAt: new Date().toISOString(),
+                }
+          );
+          setMode('demo');
+        } else {
+          setCooldownSeconds(20);
+        }
       }
       setFormError(
         err instanceof ApiClientError
@@ -181,8 +215,14 @@ export function NewTriagePage() {
     CONTEXT_OPTIONS.find((item) => item.value === contextType)?.label ??
     'Automático';
 
+  const isDailyLimitReached =
+    dailyQuota !== null && dailyQuota.remainingToday <= 0;
+
   const isSubmitDisabled =
-    creating || cooldownSeconds > 0 || rawInput.trim().length < 10;
+    creating ||
+    cooldownSeconds > 0 ||
+    rawInput.trim().length < 10 ||
+    (isDailyLimitReached && mode !== 'demo');
 
   return (
     <>
@@ -203,14 +243,24 @@ export function NewTriagePage() {
             </div>
             <div
               className={`${styles.rateLimitBadge} ${
-                cooldownSeconds > 0 ? styles.rateLimitBadgeCooldown : ''
+                cooldownSeconds > 0 || isDailyLimitReached
+                  ? styles.rateLimitBadgeCooldown
+                  : ''
               }`}
-              title="Proteção contra envios múltiplos consecutivos (máx. 3 triagens por minuto)"
+              title="Política diária de uso de IA real (3 usos/dia; Modo Demo ilimitado)"
             >
               {cooldownSeconds > 0 ? (
                 <>
                   <Clock size={14} />
                   <span>Cooldown: {cooldownSeconds}s</span>
+                </>
+              ) : dailyQuota ? (
+                <>
+                  <ShieldAlert size={14} />
+                  <span>
+                    IA hoje: {dailyQuota.usedToday}/{dailyQuota.dailyLimit}
+                    {isDailyLimitReached ? ' (Demo livre)' : ''}
+                  </span>
                 </>
               ) : (
                 <>
@@ -224,6 +274,14 @@ export function NewTriagePage() {
           </div>
 
           <form onSubmit={handleCreate} className={styles.form}>
+            {isDailyLimitReached && (
+              <div className={styles.errorBox} role="status">
+                Você utilizou seus {dailyQuota.dailyLimit} usos diários de IA real hoje.
+                Alteramos automaticamente para o <strong>Modo Demo (ilimitado)</strong>{' '}
+                para você continuar testando livremente até amanhã.
+              </div>
+            )}
+
             {formError && (
               <div className={styles.errorBox} role="alert">
                 {formError}
@@ -334,7 +392,11 @@ export function NewTriagePage() {
                     disabled={creating}
                   >
                     {PROVIDER_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
+                      <option
+                        key={option.value}
+                        value={option.value}
+                        disabled={isDailyLimitReached && option.value !== 'demo'}
+                      >
                         {option.label}
                       </option>
                     ))}

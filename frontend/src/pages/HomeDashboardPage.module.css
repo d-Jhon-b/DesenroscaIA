@@ -33,6 +33,20 @@
   color: var(--hero-banner-muted);
 }
 
+.quotaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: rgba(220, 38, 38, 0.16);
+  border: 1px solid rgba(220, 38, 38, 0.36);
+  color: var(--hero-banner-text);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
 .ctaBtn {
   display: inline-flex;
   align-items: center;
@@ -73,10 +87,14 @@
   padding: 1.05rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.28rem;
+  cursor: pointer;
   box-shadow: var(--glass-shadow);
-  transition: transform 0.18s ease, box-shadow 0.18s ease,
-    border-color 0.18s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.22s ease,
+    color 0.22s ease;
 }
 
 .kpiCard:hover {
@@ -85,10 +103,39 @@
   box-shadow: var(--glass-shadow-hover);
 }
 
+.kpiCardActive {
+  background: var(--surface-inverted-bg);
+  color: var(--surface-inverted-text);
+  border-color: var(--surface-inverted-border);
+  box-shadow: var(--surface-inverted-shadow);
+  transform: translateY(-2px);
+}
+
+.kpiTopRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.kpiActiveTag {
+  padding: 0.12rem 0.48rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
 .kpiLabel {
   font-size: 0.78rem;
   color: var(--color-text-muted);
   font-weight: 600;
+}
+
+.kpiCardActive .kpiLabel {
+  color: var(--surface-inverted-muted);
 }
 
 .kpiValue {
@@ -96,6 +143,20 @@
   font-weight: 800;
   color: var(--color-text);
   letter-spacing: -0.02em;
+}
+
+.kpiCardActive .kpiValue {
+  color: var(--surface-inverted-text);
+}
+
+.kpiHint {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  opacity: 0.85;
+}
+
+.kpiCardActive .kpiHint {
+  color: var(--surface-inverted-muted);
 }
 
 .kpiDanger {
@@ -108,6 +169,190 @@
 
 .kpiSuccess {
   color: var(--color-urgency-baixa-text);
+}
+
+.kpiCardActive .kpiDanger {
+  color: #dc2626;
+}
+
+.kpiCardActive .kpiWarn {
+  color: #d97706;
+}
+
+.kpiCardActive .kpiSuccess {
+  color: #16a34a;
+}
+
+.kpiDrawer {
+  border-color: var(--color-primary-border);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.closeDrawerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border-outer);
+  background: var(--glass-bg-strong);
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.closeDrawerBtn:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary-border);
+}
+
+.kpiTaskList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.kpiTaskItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-highlight);
+}
+
+.kpiTaskItemDone {
+  opacity: 0.74;
+}
+
+.kpiTaskCheck {
+  background: none;
+  border: none;
+  padding: 0.1rem;
+  margin-top: 0.05rem;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.kpiTaskCheck:hover {
+  color: var(--color-primary);
+}
+
+.kpiTaskCheckDone {
+  color: var(--color-urgency-baixa-text);
+}
+
+.kpiTaskBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.kpiTaskTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.kpiTaskTitle {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.kpiTaskTitleDone {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+.kpiTaskBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.badgeAlta {
+  background: var(--color-urgency-alta-bg);
+  color: var(--color-urgency-alta-text);
+}
+
+.badgeMedia {
+  background: var(--color-urgency-media-bg);
+  color: var(--color-urgency-media-text);
+}
+
+.badgeBaixa {
+  background: var(--color-urgency-baixa-bg);
+  color: var(--color-urgency-baixa-text);
+}
+
+.kpiTaskNext {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
+.kpiTaskFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+.emailBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.38rem 0.78rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border-outer);
+  background: var(--glass-bg-strong);
+  color: var(--color-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--glass-highlight);
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.emailBtn:hover:not(:disabled) {
+  border-color: var(--color-primary-border);
+  color: var(--color-primary);
+}
+
+.emailBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.emailStatus {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-primary);
 }
 
 .sectionCard {
@@ -125,6 +370,7 @@
 
 .sectionHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -139,6 +385,9 @@
 }
 
 .seeAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--color-primary);

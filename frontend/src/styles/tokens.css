@@ -66,6 +66,13 @@
   --hero-banner-cta-bg: #ffffff;
   --hero-banner-cta-text: #09090b;
 
+  --surface-inverted-bg: #09090b;
+  --surface-inverted-text: #fafafa;
+  --surface-inverted-muted: #a1a1aa;
+  --surface-inverted-border: rgba(220, 38, 38, 0.55);
+  --surface-inverted-shadow: 0 14px 34px rgba(9, 9, 11, 0.28),
+    0 2px 10px rgba(220, 38, 38, 0.22);
+
   --color-urgency-alta-bg: rgba(254, 226, 226, 0.88);
   --color-urgency-alta-text: #991b1b;
   --color-urgency-alta-border: rgba(252, 165, 165, 0.85);
@@ -172,6 +179,13 @@
   --hero-banner-border: rgba(255, 255, 255, 0.95);
   --hero-banner-cta-bg: #09090b;
   --hero-banner-cta-text: #fafafa;
+
+  --surface-inverted-bg: #fafafa;
+  --surface-inverted-text: #09090b;
+  --surface-inverted-muted: #52525b;
+  --surface-inverted-border: rgba(220, 38, 38, 0.55);
+  --surface-inverted-shadow: 0 14px 36px rgba(255, 255, 255, 0.14),
+    0 4px 16px rgba(220, 38, 38, 0.28);
 
   --color-urgency-alta-bg: rgba(220, 38, 38, 0.2);
   --color-urgency-alta-text: #fca5a5;

@@ -1,10 +1,12 @@
 import type {
+  AiQuotaStatus,
   AiTriageMode,
   Categoria,
   DashboardOverview,
   Demand,
   Esforco,
   PublicTriage,
+  SendDeadlineSummaryResult,
   Triage,
   TriageContextOption,
   TriageSummary,
@@ -147,6 +149,20 @@ export const triageService = {
     return apiRequest<void>(`/triages/${triageId}/demands/${demandId}`, {
       method: 'DELETE',
     });
+  },
+
+  async getAiQuota(): Promise<AiQuotaStatus> {
+    const response = await apiRequest<{ quota: AiQuotaStatus }>(
+      '/triages/ai-quota'
+    );
+    return response.quota;
+  },
+
+  sendDeadlineSummary(): Promise<SendDeadlineSummaryResult> {
+    return apiRequest<SendDeadlineSummaryResult>(
+      '/triages/notifications/send-summary',
+      { method: 'POST' }
+    );
   },
 
   async getPublicByToken(
