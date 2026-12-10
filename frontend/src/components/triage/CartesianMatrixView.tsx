@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  ArrowUpRight,
   CalendarClock,
   CheckCircle2,
   Circle,
   GripVertical,
   MoveRight,
+  Plus,
+  X,
 } from 'lucide-react';
 import type { Demand, Esforco, Urgencia } from '../../types/models';
 import styles from './CartesianMatrixView.module.css';
@@ -14,44 +17,56 @@ type QuadrantId = 'do-now' | 'plan' | 'quick-wins' | 'later';
 interface QuadrantMeta {
   id: QuadrantId;
   title: string;
+  shortTitle: string;
   subtitle: string;
   targetUrgencia: Urgencia;
   targetEsforco: Esforco;
   accentClass: string;
+  dotClass: string;
 }
+
+const MOBILE_PREVIEW_LIMIT = 2;
 
 const QUADRANTS: QuadrantMeta[] = [
   {
     id: 'do-now',
     title: 'Fazer Agora',
-    subtitle: 'Urgência Alta • Esforço P ou M',
+    shortTitle: 'Fazer Agora',
+    subtitle: 'Alta • Esforço P/M',
     targetUrgencia: 'Alta',
     targetEsforco: 'P',
     accentClass: styles.quadDoNow,
+    dotClass: styles.dotDoNow,
   },
   {
     id: 'plan',
     title: 'Planejar / Quebrar',
-    subtitle: 'Urgência Alta • Esforço G',
+    shortTitle: 'Planejar',
+    subtitle: 'Alta • Esforço G',
     targetUrgencia: 'Alta',
     targetEsforco: 'G',
     accentClass: styles.quadPlan,
+    dotClass: styles.dotPlan,
   },
   {
     id: 'quick-wins',
     title: 'Ganhos Rápidos',
-    subtitle: 'Urgência Média/Baixa • Esforço P',
+    shortTitle: 'Rápidos',
+    subtitle: 'Média/Baixa • P',
     targetUrgencia: 'Média',
     targetEsforco: 'P',
     accentClass: styles.quadQuickWins,
+    dotClass: styles.dotQuickWins,
   },
   {
     id: 'later',
     title: 'Quando Sobrar',
-    subtitle: 'Urgência Média/Baixa • Esforço M ou G',
+    shortTitle: 'Depois',
+    subtitle: 'Média/Baixa • M/G',
     targetUrgencia: 'Baixa',
     targetEsforco: 'M',
     accentClass: styles.quadLater,
+    dotClass: styles.dotLater,
   },
 ];
 
@@ -60,6 +75,11 @@ function resolveQuadrant(demand: Demand): QuadrantId {
     return demand.esforco === 'G' ? 'plan' : 'do-now';
   }
   return demand.esforco === 'P' ? 'quick-wins' : 'later';
+}
+
+function formatDueDate(dueDate: string | null): string | null {
+  if (!dueDate) return null;
+  return new Date(dueDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
 }
 
 interface CartesianMatrixViewProps {
@@ -80,6 +100,18 @@ export function CartesianMatrixView({
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverQuad, setDragOverQuad] = useState<QuadrantId | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [modalQuadId, setModalQuadId] = useState<QuadrantId | null>(null);
+
+  useEffect(() => {
+    if (!modalQuadId) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setModalQuadId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [modalQuadId]);
 
   const grouped = new Map<QuadrantId, Demand[]>();
   for (const q of QUADRANTS) grouped.set(q.id, []);
@@ -110,27 +142,35 @@ export function CartesianMatrixView({
     }
   };
 
+  const activeModalQuad = modalQuadId
+    ? QUADRANTS.find((q) => q.id === modalQuadId) ?? null
+    : null;
+  const activeModalItems = modalQuadId ? grouped.get(modalQuadId) ?? [] : [];
+
   return (
     <section
       className={styles.boardShell}
-      aria-label="Plano Cartesiano de prioridades (Urgência por Esforço)"
+      aria-label="Quadro interativo de prioridades (Kanban no desktop e Matriz 2x2 no mobile)"
     >
       <div className={styles.axisHeader}>
-        <span className={styles.axisBadge}>Eixo Y: Urgência (Alta ↑)</span>
         <span className={styles.axisBadge}>
-          Eixo X: Esforço (Rápido P/M ← → Complexo G)
+          Arraste cards entre colunas no desktop • Toque nos blocos no mobile
+        </span>
+        <span className={styles.axisBadge}>
+          Urgência × Esforço ({demands.length} itens)
         </span>
       </div>
 
-      <div className={styles.gridCanvas}>
+      {/* DESKTOP: GitHub Projects-style 4-column Kanban */}
+      <div className={styles.desktopKanban}>
         {QUADRANTS.map((quad) => {
           const items = grouped.get(quad.id) ?? [];
           const isDropTarget = dragOverQuad === quad.id;
           return (
             <div
               key={quad.id}
-              className={`${styles.quadrant} ${quad.accentClass} ${
-                isDropTarget ? styles.quadDropTarget : ''
+              className={`${styles.kanbanColumn} ${quad.accentClass} ${
+                isDropTarget ? styles.kanbanDropTarget : ''
               }`}
               onDragOver={(event) => {
                 event.preventDefault();
@@ -150,26 +190,34 @@ export function CartesianMatrixView({
                 }
               }}
             >
-              <header className={styles.quadHeader}>
-                <div>
-                  <h3 className={styles.quadTitle}>{quad.title}</h3>
-                  <span className={styles.quadSubtitle}>{quad.subtitle}</span>
+              <header className={styles.columnHeader}>
+                <div className={styles.columnTitleWrap}>
+                  <span
+                    className={`${styles.quadDot} ${quad.dotClass}`}
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h3 className={styles.quadTitle}>{quad.title}</h3>
+                    <span className={styles.quadSubtitle}>{quad.subtitle}</span>
+                  </div>
                 </div>
                 <span className={styles.quadCount}>{items.length}</span>
               </header>
 
-              <div className={styles.cardStack}>
+              <div className={styles.columnScroll}>
+                {isDropTarget && (
+                  <div className={styles.dropHint}>
+                    Soltar para mover para {quad.shortTitle}
+                  </div>
+                )}
+
                 {items.length === 0 ? (
                   <p className={styles.quadEmpty}>
-                    Arraste um card para cá ou mova pelo seletor rápido.
+                    Arraste uma tarefa para esta coluna.
                   </p>
                 ) : (
                   items.map((demand) => {
-                    const dueLabel = demand.dueDate
-                      ? new Date(demand.dueDate).toLocaleDateString('pt-BR', {
-                          timeZone: 'UTC',
-                        })
-                      : null;
+                    const dueLabel = formatDueDate(demand.dueDate);
                     return (
                       <article
                         key={demand.id}
@@ -183,9 +231,9 @@ export function CartesianMatrixView({
                           setDraggingId(null);
                           setDragOverQuad(null);
                         }}
-                        className={`${styles.stickyCard} ${
-                          demand.concluida ? styles.stickyCardDone : ''
-                        } ${draggingId === demand.id ? styles.stickyCardDragging : ''}`}
+                        className={`${styles.kanbanCard} ${
+                          demand.concluida ? styles.cardDone : ''
+                        } ${draggingId === demand.id ? styles.cardDragging : ''}`}
                       >
                         <div className={styles.cardTop}>
                           <button
@@ -202,9 +250,9 @@ export function CartesianMatrixView({
                             }
                           >
                             {demand.concluida ? (
-                              <CheckCircle2 size={18} />
+                              <CheckCircle2 size={17} />
                             ) : (
-                              <Circle size={18} />
+                              <Circle size={17} />
                             )}
                           </button>
                           <span
@@ -217,9 +265,9 @@ export function CartesianMatrixView({
                           <span
                             className={styles.dragHandle}
                             aria-hidden="true"
-                            title="Arraste para mover de quadrante"
+                            title="Arrastar para outra coluna"
                           >
-                            <GripVertical size={15} />
+                            <GripVertical size={14} />
                           </span>
                         </div>
 
@@ -242,7 +290,7 @@ export function CartesianMatrixView({
                             <MoveRight size={12} aria-hidden="true" />
                             <select
                               className={styles.moveSelect}
-                              aria-label={`Mover ${demand.titulo} para outro quadrante`}
+                              aria-label={`Mover ${demand.titulo} para outra coluna`}
                               value={quad.id}
                               disabled={busyId === demand.id}
                               onChange={(event) =>
@@ -254,7 +302,7 @@ export function CartesianMatrixView({
                             >
                               {QUADRANTS.map((target) => (
                                 <option key={target.id} value={target.id}>
-                                  {target.title}
+                                  {target.shortTitle}
                                 </option>
                               ))}
                             </select>
@@ -269,6 +317,235 @@ export function CartesianMatrixView({
           );
         })}
       </div>
+
+      {/* MOBILE: 2x2 Liquid Glass Cartesian Grid fitted to ~90% viewport */}
+      <div className={styles.mobileMatrixShell}>
+        <div className={styles.mobileMatrixGrid}>
+          {QUADRANTS.map((quad) => {
+            const items = grouped.get(quad.id) ?? [];
+            const visibleItems = items.slice(0, MOBILE_PREVIEW_LIMIT);
+            const overflowCount = Math.max(0, items.length - MOBILE_PREVIEW_LIMIT);
+
+            return (
+              <div
+                key={quad.id}
+                className={`${styles.mobileQuad} ${quad.accentClass}`}
+              >
+                <button
+                  type="button"
+                  className={styles.mobileQuadHeader}
+                  onClick={() => setModalQuadId(quad.id)}
+                  aria-label={`Abrir lista completa de ${quad.title} (${items.length})`}
+                >
+                  <div className={styles.mobileQuadTitleGroup}>
+                    <span
+                      className={`${styles.quadDot} ${quad.dotClass}`}
+                      aria-hidden="true"
+                    />
+                    <span className={styles.mobileQuadTitle}>
+                      {quad.shortTitle}
+                    </span>
+                  </div>
+                  <span className={styles.mobileQuadCount}>
+                    {items.length}
+                    <ArrowUpRight size={11} />
+                  </span>
+                </button>
+
+                <div className={styles.mobileMiniList}>
+                  {visibleItems.length === 0 ? (
+                    <span className={styles.mobileEmpty}>Sem itens</span>
+                  ) : (
+                    visibleItems.map((demand) => (
+                      <div
+                        key={demand.id}
+                        className={`${styles.mobileMiniCard} ${
+                          demand.concluida ? styles.cardDone : ''
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          className={`${styles.miniCheckBtn} ${
+                            demand.concluida ? styles.checkBtnDone : ''
+                          }`}
+                          onClick={() => void handleToggle(demand)}
+                          disabled={busyId === demand.id}
+                          aria-label={
+                            demand.concluida
+                              ? `Reabrir ${demand.titulo}`
+                              : `Concluir ${demand.titulo}`
+                          }
+                        >
+                          {demand.concluida ? (
+                            <CheckCircle2 size={15} />
+                          ) : (
+                            <Circle size={15} />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className={`${styles.mobileMiniTitle} ${
+                            demand.concluida ? styles.cardTitleDone : ''
+                          }`}
+                          onClick={() => setModalQuadId(quad.id)}
+                        >
+                          {demand.titulo}
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {overflowCount > 0 && (
+                  <button
+                    type="button"
+                    className={styles.moreBtn}
+                    onClick={() => setModalQuadId(quad.id)}
+                  >
+                    <Plus size={12} />
+                    <span>Mais (+{overflowCount})</span>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* LIQUID GLASS MODAL FOR QUADRANT FULL LIST */}
+      {activeModalQuad && (
+        <div
+          className={styles.modalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quadrant-modal-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setModalQuadId(null);
+            }
+          }}
+        >
+          <div className={styles.modalCard}>
+            <div className={styles.modalHeader}>
+              <div className={styles.modalTitleWrap}>
+                <span
+                  className={`${styles.quadDot} ${activeModalQuad.dotClass}`}
+                  aria-hidden="true"
+                />
+                <div>
+                  <h3 id="quadrant-modal-title" className={styles.modalTitle}>
+                    {activeModalQuad.title} ({activeModalItems.length})
+                  </h3>
+                  <span className={styles.quadSubtitle}>
+                    {activeModalQuad.subtitle}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className={styles.modalCloseBtn}
+                onClick={() => setModalQuadId(null)}
+                aria-label="Fechar lista do quadrante"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className={styles.modalList}>
+              {activeModalItems.length === 0 ? (
+                <p className={styles.quadEmpty}>
+                  Nenhuma tarefa neste quadrante no momento.
+                </p>
+              ) : (
+                activeModalItems.map((demand) => {
+                  const dueLabel = formatDueDate(demand.dueDate);
+                  return (
+                    <article
+                      key={demand.id}
+                      className={`${styles.modalItem} ${
+                        demand.concluida ? styles.cardDone : ''
+                      }`}
+                    >
+                      <div className={styles.cardTop}>
+                        <button
+                          type="button"
+                          className={`${styles.checkBtn} ${
+                            demand.concluida ? styles.checkBtnDone : ''
+                          }`}
+                          onClick={() => void handleToggle(demand)}
+                          disabled={busyId === demand.id}
+                          aria-label={
+                            demand.concluida
+                              ? `Reabrir ${demand.titulo}`
+                              : `Concluir ${demand.titulo}`
+                          }
+                        >
+                          {demand.concluida ? (
+                            <CheckCircle2 size={19} />
+                          ) : (
+                            <Circle size={19} />
+                          )}
+                        </button>
+                        <div className={styles.modalItemBody}>
+                          <span
+                            className={`${styles.cardTitle} ${
+                              demand.concluida ? styles.cardTitleDone : ''
+                            }`}
+                          >
+                            {demand.titulo}
+                          </span>
+                          <p className={styles.cardNextStep}>
+                            <strong>Próximo passo:</strong> {demand.proximoPasso}
+                          </p>
+                          <div className={styles.cardMeta}>
+                            <span className={styles.metaChip}>
+                              {demand.urgencia} • Esforço {demand.esforco}
+                            </span>
+                            <span className={styles.metaChip}>
+                              {demand.categoria}
+                            </span>
+                            {dueLabel && (
+                              <span className={styles.dueChip}>
+                                <CalendarClock size={11} />
+                                {dueLabel}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className={styles.quickMoveRow}>
+                        <span className={styles.quickMoveLabel}>Mover para:</span>
+                        <div className={styles.quickMovePills}>
+                          {QUADRANTS.filter((q) => q.id !== activeModalQuad.id).map(
+                            (target) => (
+                              <button
+                                key={target.id}
+                                type="button"
+                                className={styles.quickMovePill}
+                                disabled={busyId === demand.id}
+                                onClick={() =>
+                                  void moveDemandToQuadrant(demand.id, target.id)
+                                }
+                              >
+                                <span
+                                  className={`${styles.miniDot} ${target.dotClass}`}
+                                  aria-hidden="true"
+                                />
+                                <span>{target.shortTitle}</span>
+                              </button>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
