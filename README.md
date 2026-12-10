@@ -1,6 +1,7 @@
 # DesenroscaIA — Triagem e Priorização Adaptativa com IA
 
 > **Status:** v2.4 — Monorepo Full-Stack (PWA Liquid Glass Interativo + IA 3 Frentes + Brevo E-mail + Vercel Multi-Services + Firebase Google Auth)  
+> **Aplicação em Produção:** https://desenroscaia.vercel.app  
 > **Custo de Infraestrutura / APIs:** 100% Free Tier  
 > **Documentação viva e Diário de IA:** Pasta [`Docs/`](./Docs/00-progresso.md) | [`Diario-de-IA-DesenroscaIA.pdf`](./Docs/Diario-de-IA-DesenroscaIA.pdf)
 
@@ -75,7 +76,7 @@ Depois acesse **http://localhost:5173** no navegador (ou utilize o botão **"Car
 ```bash
 npm run lint       # ESLint em todo o monorepo (backend + frontend)
 npm run typecheck  # Verificação TypeScript strict
-npm test           # 38 testes unitários DDD / Application / AI Security & Circuit Breaker (Vitest)
+npm test           # 44 testes unitários DDD / Application / AI Security, Detalhes & Circuit Breaker (Vitest)
 npm run build      # Build de produção do backend e do frontend PWA
 ```
 
@@ -103,21 +104,24 @@ npm run build      # Build de produção do backend e do frontend PWA
 4. **Compartilhamento público somente-leitura via QR Code com revogação:** A rota `/api/public/triages/:shareToken` usa um Presenter dedicado (`TriagePresenter.toPublicHTTP`) que nunca expõe dados sensíveis do autor e retorna `404` imediatamente após revogação. No frontend, o `ShareQrModal`, o `ExportModal` e a `PublicSharePage` contam com layout responsivo mobile-first (zero overflow horizontal, fechamento por `Esc`/backdrop, fallback de clipboard e alternância de tema Claro/Escuro na página pública).
 5. **100% Free Tier + Autenticação Híbrida (Google Firebase + E-mail/Senha):** Neon PostgreSQL, Google AI Studio, GroqCloud, Vercel Multi-Services e Firebase Auth operam em planos gratuitos. O backend valida criptograficamente (RS256) os ID Tokens do Google usando as chaves públicas X.509 oficiais do Firebase, vincula automaticamente contas com o mesmo e-mail verificado e já persiste preferências de notificações por e-mail.
 6. **Circuit Breaker, Fail-Fast & Defesa em 3 Camadas Anti-Prompt Injection:** Disjuntor de 15 minutos + Fail-Fast + seletor de provedor evitam consumo duplo de tokens entre Gemini e Groq; filtro determinístico pré-IA (0 tokens), System Prompt com delimitadores/recusa estruturada e scanner pós-IA bloqueiam injeções, pedidos de credenciais e perguntas fora do escopo (como `"quanto é 1+1"`).
-7. **Qualidade e Segurança Contínua:** GitHub Actions CI, Feature Branch Workflow + Pull Requests + Releases semânticas (`v1.0.0` a `v2.4.0`), ESLint 9 flat config, TypeScript `strict`, Rate Limiting em 3 camadas, CORS estrito, validação UUID e **41 testes unitários** com Vitest.
-8. **Experiência Liquid Glass Claro ↔ Escuro, Modos Interativos & Mensageria Brevo:** Home pública em `/` com demonstração expansível, KPIs clicáveis com contraste invertido no Painel, Triagem alternável entre **Lista**, **Plano Cartesiano 2×2 quadriculado (drag-and-drop)** e **Orçamento de Esforço (Treemap proporcional)**, além de e-mails transacionais reais via **Brevo** (resumo automático, disparo sob demanda e endpoint de Cron diário — veja [`Docs/06-plano-de-orientacao-v2.4.md`](./Docs/06-plano-de-orientacao-v2.4.md)).
+7. **Qualidade e Segurança Contínua:** GitHub Actions CI, Feature Branch Workflow + Pull Requests + Releases semânticas (`v1.0.0` a `v2.4.0`), ESLint 9 flat config, TypeScript `strict`, Rate Limiting em 3 camadas, CORS estrito, validação UUID e **44 testes unitários** com Vitest.
+8. **Experiência Liquid Glass Claro ↔ Escuro, Modos Interativos & Mensageria Brevo:** Home pública em `/` com demonstração expansível, KPIs clicáveis com contraste invertido no Painel, Triagem alternável entre **Lista**, **Plano Cartesiano (Kanban 4 colunas no desktop + Matriz 2×2 Liquid Glass expansível no mobile)** e **Orçamento de Esforço (Treemap proporcional)**, processamento por tickets em segundo plano sem travar o usuário e e-mails transacionais reais via **Brevo** (resumo automático, disparo sob demanda e endpoint de Cron diário — veja [`Docs/06-plano-de-orientacao-v2.4.md`](./Docs/06-plano-de-orientacao-v2.4.md)).
 
 ---
 
 ## 5. Prints da Aplicação
 
-> Adicione aqui as capturas de tela da aplicação rodando localmente antes da entrega final (salve os arquivos em `Docs/prints/` e referencie abaixo):
+### 5.1 Home Pública (`/`) — Visual Liquid Glass Claro ↔ Escuro
+![Landing Page — Home Pública Liquid Glass](./Docs/prints/01-Home.png)
 
-- **Tela Principal (Nova Triagem com Contexto, Ressalvas e Histórico):**  
-  `![Tela Principal](./Docs/prints/01-dashboard.png)`
-- **Detalhe da Triagem (Cards Priorizados, Filtros e "Ver detalhes"):**  
-  `![Detalhe da Triagem](./Docs/prints/02-triagem-detalhes.png)`
-- **Compartilhamento Público via QR Code (`QRCode.react`) e Exportação Markdown:**  
-  `![Modal QR Code e Exportação](./Docs/prints/03-qrcode-export.png)`
+### 5.2 Painel Principal (`/dashboard`) — KPIs Interativos, Cota Diária de IA e Resumo por E-mail (Brevo)
+![Painel — KPIs Interativos, Cota Diária de IA e Resumo por E-mail](./Docs/prints/01-dashboard.png)
+
+### 5.3 Detalhe da Triagem (`/triages/:id`) — Plano Cartesiano (Kanban 4 Colunas), Drag-and-Drop e "Ver detalhes"
+![Detalhe da Triagem — Plano Cartesiano Kanban e Ver Detalhes](./Docs/prints/02-triagem-detalhe.png)
+
+### 5.4 Compartilhamento Público via QR Code (`QRCode.react`) com Revogação Imediata
+![Modal Compartilhar QR Code com Link Público e Revogação](./Docs/prints/03-qrcode-export.png)
 
 ---
 
@@ -131,3 +135,4 @@ Toda a evolução do projeto está documentada na pasta `Docs/`:
 - [`Docs/03-api-keys-e-servicos-free.md`](./Docs/03-api-keys-e-servicos-free.md) — Guia passo a passo para obter todas as chaves 100% gratuitas
 - [`Docs/04-diario-de-ia.md`](./Docs/04-diario-de-ia.md) — **Diário de IA** (versões editável [`Diario-de-IA-DesenroscaIA.docx`](./Docs/Diario-de-IA-DesenroscaIA.docx) e pronta para entrega [`Diario-de-IA-DesenroscaIA.pdf`](./Docs/Diario-de-IA-DesenroscaIA.pdf))
 - [`Docs/05-deploy-vercel-e-docker.md`](./Docs/05-deploy-vercel-e-docker.md) — Guia de deploy 100% Free na Vercel (Multi-Services + Firebase Auth), Docker e camadas de segurança
+- [`Docs/06-plano-de-orientacao-v2.4.md`](./Docs/06-plano-de-orientacao-v2.4.md) — Plano de orientação v2.4: configuração do Brevo, IA em 3 frentes, cota 3/dia e roteiro de testes das telas interativas
