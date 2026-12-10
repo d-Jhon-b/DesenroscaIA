@@ -16,7 +16,6 @@ const CONTEXT_OPTIONS: Array<{ value: TriageContextOption; label: string }> = [
   { value: 'AUTO', label: 'Automático' },
   { value: 'TRABALHO', label: 'Trabalho' },
   { value: 'DIA A DIA', label: 'Dia a Dia' },
-  { value: 'SERVIÇO', label: 'Serviço' },
   { value: 'EVENTO', label: 'Evento' },
   { value: 'OUTROS', label: 'Outros' },
 ];
@@ -231,7 +230,7 @@ export function NewTriagePage() {
       <main className={styles.container}>
         <section className={styles.sectionCard}>
           <div className={styles.headerRow}>
-            <div>
+            <div className={styles.headerCopy}>
               <h1 className={styles.sectionTitle}>
                 <Sparkles size={22} />
                 Nova Triagem com IA
@@ -325,8 +324,8 @@ export function NewTriagePage() {
                 ))}
               </div>
               <span className={styles.fieldHint}>
-                Trabalho e Dia a Dia geram cards diretos; Evento e Serviço preservam
-                instruções completas nos detalhes do card.
+                Trabalho e Dia a Dia geram cards diretos; Evento preserva instruções e
+                receitas completas nos detalhes do card.
               </span>
             </div>
 

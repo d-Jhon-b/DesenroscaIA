@@ -97,7 +97,7 @@ const FEATURES = [
     icon: Layers,
     title: 'Contexto Adaptativo',
     description:
-      'Cards enxutos para Trabalho e Dia a Dia; receitas e escopos preservados em Evento e Serviço.',
+      'Cards enxutos para Trabalho e Dia a Dia; receitas e instruções completas preservadas em Evento.',
   },
   {
     icon: SlidersHorizontal,
@@ -221,7 +221,7 @@ export function LandingPage() {
         <section className={styles.hero}>
           <span className={styles.heroPill}>
             <Sparkles size={13} />
-            Triagem Adaptativa com IA • PWA 100% Free Tier
+            Triagem Adaptativa com IA • 100% Free Tier
           </span>
 
           <h1 className={styles.heroTitle}>

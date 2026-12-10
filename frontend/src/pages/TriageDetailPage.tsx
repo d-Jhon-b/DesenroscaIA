@@ -463,7 +463,8 @@ export function TriageDetailPage() {
                   onClick={() => handleSelectViewMode('cartesian')}
                 >
                   <Grid2x2 size={15} />
-                  <span>Plano Cartesiano</span>
+                  <span className={styles.viewTabDesktop}>Plano Cartesiano</span>
+                  <span className={styles.viewTabMobile}>Cartesiano</span>
                 </button>
                 <button
                   type="button"
@@ -475,7 +476,10 @@ export function TriageDetailPage() {
                   onClick={() => handleSelectViewMode('effort')}
                 >
                   <LayoutGrid size={15} />
-                  <span>Orçamento de Esforço</span>
+                  <span className={styles.viewTabDesktop}>
+                    Orçamento de Esforço
+                  </span>
+                  <span className={styles.viewTabMobile}>Esforço</span>
                 </button>
               </div>
             </div>

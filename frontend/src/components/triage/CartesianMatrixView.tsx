@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   Circle,
   GripVertical,
+  Maximize2,
+  Minimize2,
   MoveRight,
   Plus,
   X,
@@ -26,6 +28,7 @@ interface QuadrantMeta {
 }
 
 const MOBILE_PREVIEW_LIMIT = 2;
+const MOBILE_EXPANDED_PREVIEW_LIMIT = 4;
 
 const QUADRANTS: QuadrantMeta[] = [
   {
@@ -101,17 +104,22 @@ export function CartesianMatrixView({
   const [dragOverQuad, setDragOverQuad] = useState<QuadrantId | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [modalQuadId, setModalQuadId] = useState<QuadrantId | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState(false);
 
   useEffect(() => {
-    if (!modalQuadId) return;
+    if (!modalQuadId && !mobileExpanded) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setModalQuadId(null);
+        if (modalQuadId) {
+          setModalQuadId(null);
+        } else {
+          setMobileExpanded(false);
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [modalQuadId]);
+  }, [modalQuadId, mobileExpanded]);
 
   const grouped = new Map<QuadrantId, Demand[]>();
   for (const q of QUADRANTS) grouped.set(q.id, []);
@@ -147,18 +155,32 @@ export function CartesianMatrixView({
     : null;
   const activeModalItems = modalQuadId ? grouped.get(modalQuadId) ?? [] : [];
 
+  const previewLimit = mobileExpanded
+    ? MOBILE_EXPANDED_PREVIEW_LIMIT
+    : MOBILE_PREVIEW_LIMIT;
+
   return (
     <section
       className={styles.boardShell}
       aria-label="Quadro interativo de prioridades (Kanban no desktop e Matriz 2x2 no mobile)"
     >
       <div className={styles.axisHeader}>
-        <span className={styles.axisBadge}>
-          Arraste cards entre colunas no desktop • Toque nos blocos no mobile
+        <span className={`${styles.axisBadge} ${styles.desktopOnlyBadge}`}>
+          Arraste cards entre colunas para atualizar prioridade
         </span>
         <span className={styles.axisBadge}>
-          Urgência × Esforço ({demands.length} itens)
+          Urgência × Esforço ({demands.length})
         </span>
+        <button
+          type="button"
+          className={styles.mobileExpandBtn}
+          onClick={() => setMobileExpanded(true)}
+          aria-label="Expandir plano cartesiano em tela cheia"
+          title="Expandir áreas"
+        >
+          <Maximize2 size={13} />
+          <span>Expandir</span>
+        </button>
       </div>
 
       {/* DESKTOP: GitHub Projects-style 4-column Kanban */}
@@ -319,12 +341,40 @@ export function CartesianMatrixView({
       </div>
 
       {/* MOBILE: 2x2 Liquid Glass Cartesian Grid fitted to ~90% viewport */}
-      <div className={styles.mobileMatrixShell}>
-        <div className={styles.mobileMatrixGrid}>
+      <div
+        className={`${styles.mobileMatrixShell} ${
+          mobileExpanded ? styles.mobileMatrixFullscreen : ''
+        }`}
+      >
+        {mobileExpanded && (
+          <div className={styles.fullscreenTopBar}>
+            <div className={styles.fullscreenTitleWrap}>
+              <span className={styles.fullscreenTitle}>Plano Cartesiano</span>
+              <span className={styles.fullscreenSub}>
+                Urgência × Esforço ({demands.length} itens)
+              </span>
+            </div>
+            <button
+              type="button"
+              className={styles.fullscreenCloseBtn}
+              onClick={() => setMobileExpanded(false)}
+              aria-label="Recolher visualização expandida"
+            >
+              <Minimize2 size={14} />
+              <span>Recolher</span>
+            </button>
+          </div>
+        )}
+
+        <div
+          className={`${styles.mobileMatrixGrid} ${
+            mobileExpanded ? styles.mobileMatrixGridExpanded : ''
+          }`}
+        >
           {QUADRANTS.map((quad) => {
             const items = grouped.get(quad.id) ?? [];
-            const visibleItems = items.slice(0, MOBILE_PREVIEW_LIMIT);
-            const overflowCount = Math.max(0, items.length - MOBILE_PREVIEW_LIMIT);
+            const visibleItems = items.slice(0, previewLimit);
+            const overflowCount = Math.max(0, items.length - previewLimit);
 
             return (
               <div
